@@ -32,6 +32,8 @@
     <sys:Double x:Key="FontSizeBody">13</sys:Double>
     <sys:Double x:Key="FontSizeBodyLarge">14</sys:Double>
     <sys:Double x:Key="FontSizeEmphasis">15</sys:Double>
+    <sys:Double x:Key="FontSizeTitle">20</sys:Double>
+    <sys:Double x:Key="FontSizeLogBadge">11</sys:Double>
     <!--  The table of the specification is tight: its sizes are of their own so a language can shrink it without the rest of the page  -->
     <sys:Double x:Key="FontSizeSpecName">14</sys:Double>
     <sys:Double x:Key="FontSizeSpecValue">15</sys:Double>

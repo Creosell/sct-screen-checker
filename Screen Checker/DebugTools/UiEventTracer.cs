@@ -47,7 +47,7 @@ namespace ScreenChecker.DebugTools
                 DebugTrace.Write("ui", $"selection in {Describe(s)}: {Join(e.RemovedItems)} -> {Join(e.AddedItems)}");
                 }));
             Handle<TextBoxBase>(TextBoxBase.TextChangedEvent, new TextChangedEventHandler((s, _) =>
-                DebugTrace.Write("ui", $"text of {Describe(s)} = {DebugTrace.Format((s as TextBox)?.Text)}")));
+                DebugTrace.Write("ui", $"text of {Describe(s)} changed ({(s as TextBox)?.Text.Length ?? 0} characters)")));
             Handle<UIElement>(Keyboard.GotKeyboardFocusEvent, new KeyboardFocusChangedEventHandler((s, e) =>
                 {
                 if (ReferenceEquals(s, e.NewFocus)) DebugTrace.Write("ui", $"focus {Describe(e.OldFocus)} -> {Describe(e.NewFocus)}");

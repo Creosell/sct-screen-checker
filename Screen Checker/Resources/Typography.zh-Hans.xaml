@@ -12,6 +12,8 @@
     <sys:Double x:Key="FontSizeBody">15</sys:Double>
     <sys:Double x:Key="FontSizeBodyLarge">16</sys:Double>
     <sys:Double x:Key="FontSizeEmphasis">17</sys:Double>
+    <sys:Double x:Key="FontSizeTitle">22</sys:Double>
+    <sys:Double x:Key="FontSizeLogBadge">13</sys:Double>
     <sys:Double x:Key="FontSizeSpecName">15</sys:Double>
     <sys:Double x:Key="FontSizeSpecValue">16</sys:Double>
     <sys:Double x:Key="FontSizeSpecBounds">13</sys:Double>

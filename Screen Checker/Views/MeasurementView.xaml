@@ -1366,35 +1366,35 @@
                                                     Grid.Column="2"
                                                     Margin="0,0,3,0"
                                                     VerticalAlignment="Center"
-                                                    FontSize="13"
+                                                    FontSize="{DynamicResource FontSizeBody}"
                                                     Text="{Binding X}"
                                                     TextAlignment="Center" />
                                                 <TextBlock
                                                     Grid.Column="3"
                                                     Margin="0,0,3,0"
                                                     VerticalAlignment="Center"
-                                                    FontSize="13"
+                                                    FontSize="{DynamicResource FontSizeBody}"
                                                     Text="{Binding Y}"
                                                     TextAlignment="Center" />
                                                 <TextBlock
                                                     Grid.Column="4"
                                                     Margin="0,0,3,0"
                                                     VerticalAlignment="Center"
-                                                    FontSize="13"
+                                                    FontSize="{DynamicResource FontSizeBody}"
                                                     Text="{Binding Lv}"
                                                     TextAlignment="Center" />
                                                 <TextBlock
                                                     Grid.Column="5"
                                                     Margin="0,0,3,0"
                                                     VerticalAlignment="Center"
-                                                    FontSize="13"
+                                                    FontSize="{DynamicResource FontSizeBody}"
                                                     Text="{Binding T}"
                                                     TextAlignment="Center" />
                                                 <TextBlock
                                                     Grid.Column="6"
                                                     Margin="0,0,2,0"
                                                     VerticalAlignment="Center"
-                                                    FontSize="13"
+                                                    FontSize="{DynamicResource FontSizeBody}"
                                                     Style="{StaticResource TriesTextStyle}"
                                                     Text="{Binding Tries}"
                                                     TextAlignment="Center" />
@@ -1425,7 +1425,7 @@
                                 <TextBlock
                                     HorizontalAlignment="Center"
                                     VerticalAlignment="Center"
-                                    FontSize="11"
+                                    FontSize="{DynamicResource FontSizeLogBadge}"
                                     FontWeight="Bold"
                                     Foreground="#1E1E1E"
                                     Text="{Binding LogService.UnreadIssuesText}" />
