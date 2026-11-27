@@ -197,7 +197,6 @@
                         PopupAnimation="None"
                         VerticalOffset="-6">
                         <Border
-                            behaviors:UiScaled.Enabled="True"
                             Background="{DynamicResource MaterialDesignPaper}"
                             BorderBrush="{DynamicResource AppControlBorder}"
                             BorderThickness="1">

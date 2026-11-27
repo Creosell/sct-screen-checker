@@ -62,17 +62,30 @@ namespace ScreenChecker.Views
             {
             if (Child == null) return arrangeSize;
 
-            var content = ContentSize(arrangeSize);
-            Scale = Math.Min(1, Math.Min(arrangeSize.Width / content.Width, arrangeSize.Height / content.Height));
-            _transform.Matrix = new Matrix(
-                Scale, 0, 0, Scale,
-                (arrangeSize.Width - (content.Width * Scale)) / 2,
-                (arrangeSize.Height - (content.Height * Scale)) / 2);
+            Scale = ScaleFor(arrangeSize);
             Child.RenderTransform = _transform;
-            Child.Arrange(new Rect(content));
+            _transform.Matrix = new Matrix(Scale, 0, 0, Scale, 0, 0);
+            Child.Arrange(new Rect(ContentSize(arrangeSize)));
             return arrangeSize;
             }
 
-        private Size ContentSize(Size room) => new(Math.Max(room.Width, MinContentWidth), Math.Max(room.Height, MinContentHeight));
+        /// <summary>
+        /// Gets the factor that makes the design size fit the room in both directions (1 with room enough).
+        /// </summary>
+        private double ScaleFor(Size room) =>
+            Math.Min(1, Math.Min(
+                MinContentWidth > 0 ? room.Width / MinContentWidth : 1,
+                MinContentHeight > 0 ? room.Height / MinContentHeight : 1));
+
+        /// <summary>
+        /// Gets the size the content is laid out at: the room in layout units of the shrunk content, so it fills the room
+        /// in the direction the proportion of the design size leaves free instead of leaving a strip there.
+        /// </summary>
+        private Size ContentSize(Size room)
+            {
+            double scale = ScaleFor(room);
+            if (scale <= 0) return new Size(MinContentWidth, MinContentHeight);
+            return new Size(Math.Max(room.Width / scale, MinContentWidth), Math.Max(room.Height / scale, MinContentHeight));
+            }
         }
     }

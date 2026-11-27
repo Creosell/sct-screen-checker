@@ -17,7 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - A point that takes part in a failed composite check (the gamut) but has no remark of its own (red and blue at their typical coordinates) showed the attempts counter, yet its repeated measurement replaced the first one and the counter stayed at 1/3. Such a point starts the series of attempts now, by the same rule that shows its counter (`SpecEvaluation.HasRemark`)
-- Drop-down lists, context menus (the list of device configurations) and tooltips are drawn at the interface size of the settings: they are windows of their own and did not take the scale of the window
+- A window that is shrunk to the room (a large interface size or display scale on a small screen) no longer leaves a strip above and below, or at the sides, filled with the background: the page takes the room that the proportion of the design size leaves free
+- Drop-down lists, context menus (the list of device configurations) and tooltips are drawn at the interface size of the settings: they are windows of their own and did not take the scale of the window (the lists of a drop-down and the submenus of the device configuration menu are drawn at that size once, not twice)
 - Save in Settings reset the stored theme to dark (the file was rewritten without it); it keeps the theme and the interface size now
 
 ### Changed

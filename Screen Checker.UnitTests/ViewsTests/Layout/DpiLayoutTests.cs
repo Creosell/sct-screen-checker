@@ -199,8 +199,17 @@ namespace ScreenChecker.UnitTests.ViewsTests.Layout
                 Assert.That(exact.Scale, Is.EqualTo(1).Within(0.0001));
 
                 var narrow = Arrange(960, 520);
-                Assert.That(narrow.Content, Is.EqualTo(new Size(1100, 600)), "below the minimum the content keeps the design size");
                 Assert.That(narrow.Scale, Is.EqualTo(Math.Min(960 / 1100.0, 520 / 600.0)).Within(0.0001), "it is shrunk by the tighter side");
+                Assert.That(narrow.Content.Height, Is.EqualTo(600).Within(0.01), "the tighter side keeps the design size");
+
+                foreach (var (width, height) in new[] { (960.0, 520.0), (640.0, 347.0), (1900.0, 500.0), (700.0, 1000.0) })
+                    {
+                    var shown = Arrange(width, height);
+                    Assert.That(shown.Content.Width * shown.Scale, Is.EqualTo(width).Within(0.01), $"{width}x{height}: no strip is left at the sides");
+                    Assert.That(shown.Content.Height * shown.Scale, Is.EqualTo(height).Within(0.01), $"{width}x{height}: no strip is left above and below");
+                    Assert.That(shown.Content.Width, Is.GreaterThanOrEqualTo(1100 - 0.01));
+                    Assert.That(shown.Content.Height, Is.GreaterThanOrEqualTo(600 - 0.01));
+                    }
 
                 var tiny = Arrange(640, 347);
                 Assert.That(tiny.Scale, Is.EqualTo(Math.Min(640 / 1100.0, 347 / 600.0)).Within(0.0001));

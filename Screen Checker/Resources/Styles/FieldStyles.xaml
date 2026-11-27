@@ -339,7 +339,6 @@
                             PlacementTarget="{Binding ElementName=Line}"
                             PopupAnimation="Fade">
                             <Border
-                                behaviors:UiScaled.Enabled="True"
                                 MinWidth="{Binding ActualWidth, ElementName=Line}"
                                 MaxHeight="{TemplateBinding MaxDropDownHeight}"
                                 Margin="0,0,8,8"
