@@ -17,6 +17,27 @@ namespace ScreenChecker
         internal static Size? WorkAreaOverride { get; set; }
 
         private static double _uiScale = 1;
+        private static bool _isScaleLimited;
+
+        /// <summary>
+        /// Occurs when <see cref="IsScaleLimited"/> changes.
+        /// </summary>
+        internal static event Action? ScaleLimitChanged;
+
+        /// <summary>
+        /// Gets or sets whether the screen is too small for the chosen interface size: the main window already takes the whole work
+        /// area and its content is shrunk to fit, so a larger size shows no more than the current one. The main window keeps it up to date.
+        /// </summary>
+        internal static bool IsScaleLimited
+            {
+            get => _isScaleLimited;
+            set
+                {
+                if (_isScaleLimited == value) return;
+                _isScaleLimited = value;
+                ScaleLimitChanged?.Invoke();
+                }
+            }
 
         /// <summary>
         /// Occurs when <see cref="UiScale"/> changes; the windows draw their content at the new size.

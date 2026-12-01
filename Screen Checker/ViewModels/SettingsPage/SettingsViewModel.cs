@@ -230,6 +230,13 @@ namespace ScreenChecker.ViewModels.SettingsPage
                 }
             }
 
+        /// <summary>
+        /// Gets whether the screen is too small for the chosen interface size, so the interface is shrunk to fit instead of growing.
+        /// </summary>
+        public bool IsInterfaceSizeLimited => UiMetrics.IsScaleLimited;
+
+        private void UiMetrics_ScaleLimitChanged() => OnPropertyChanged(nameof(IsInterfaceSizeLimited));
+
         public class LanguageOption
             {
             public string DisplayName { get; set; }
@@ -296,6 +303,7 @@ namespace ScreenChecker.ViewModels.SettingsPage
             ResetToDefaultCommand = new RelayCommand(ExecuteResetToDefault);
             LoadSettings();
             _localizationService.LanguageChanged += LocalizationService_LanguageChanged;
+            UiMetrics.ScaleLimitChanged += UiMetrics_ScaleLimitChanged;
             _colorMeasurementService.CurrentChannelChanged += ColorMeasurementService_CurrentChannelChanged;
             _colorMeasurementService.ConnectionStatusChanged += ColorMeasurementService_ConnectionStatusChanged;
             }
@@ -500,6 +508,7 @@ namespace ScreenChecker.ViewModels.SettingsPage
         public void Dispose()
             {
             _localizationService.LanguageChanged -= LocalizationService_LanguageChanged;
+            UiMetrics.ScaleLimitChanged -= UiMetrics_ScaleLimitChanged;
             _colorMeasurementService.CurrentChannelChanged -= ColorMeasurementService_CurrentChannelChanged;
             _colorMeasurementService.ConnectionStatusChanged -= ColorMeasurementService_ConnectionStatusChanged;
             GC.SuppressFinalize(this);

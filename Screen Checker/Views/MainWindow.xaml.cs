@@ -13,6 +13,7 @@ namespace ScreenChecker.Views
     {
         private readonly double _designMinWidth;
         private readonly double _designMinHeight;
+        private double _appliedScale = 1;
 
         /// <summary>
         /// Initializes a new instance of MainWindow.
@@ -25,8 +26,9 @@ namespace ScreenChecker.Views
             FitToScreen();
             ShowMaximizeOrRestore();
             UiMetrics.ScaleContentOf(this);
-            UiMetrics.UiScaleChanged += UpdateMinimumSize;
-            Closed += (_, _) => UiMetrics.UiScaleChanged -= UpdateMinimumSize;
+            _appliedScale = UiMetrics.UiScale;
+            UiMetrics.UiScaleChanged += ResizeToScale;
+            Closed += (_, _) => UiMetrics.UiScaleChanged -= ResizeToScale;
             var version = Assembly.GetExecutingAssembly().GetName().Version;
             Title = $"Screen Checker {version?.Major}.{version?.Minor}.{version?.Build}";
         }
@@ -97,6 +99,38 @@ namespace ScreenChecker.Views
             var area = UiMetrics.WorkAreaOf(new WindowInteropHelper(this).Handle);
             MinWidth = Math.Min(_designMinWidth * UiMetrics.UiScale, area.Width);
             MinHeight = Math.Min(_designMinHeight * UiMetrics.UiScale, area.Height);
+            UiMetrics.IsScaleLimited = _designMinWidth * UiMetrics.UiScale > area.Width || _designMinHeight * UiMetrics.UiScale > area.Height;
+        }
+
+        /// <summary>
+        /// Follows a change of the interface size: the smallest size is recalculated and a window that is not maximized grows or
+        /// shrinks in proportion to the scale, within the smallest size and the work area, so no empty room is left after a decrease.
+        /// </summary>
+        private void ResizeToScale()
+        {
+            double ratio = UiMetrics.UiScale / _appliedScale;
+            _appliedScale = UiMetrics.UiScale;
+            UpdateMinimumSize();
+            if (WindowState != WindowState.Normal) return;
+
+            var area = UiMetrics.WorkAreaOf(new WindowInteropHelper(this).Handle);
+            Width = Math.Min(Math.Max(Width * ratio, MinWidth), area.Width);
+            Height = Math.Min(Math.Max(Height * ratio, MinHeight), area.Height);
+            KeepInsideWorkArea();
+        }
+
+        /// <summary>
+        /// Moves the window up and to the left by as much as it sticks out of the work area of its monitor (under the taskbar or beyond
+        /// the right edge); a window larger than the work area is put at its top left corner.
+        /// </summary>
+        private void KeepInsideWorkArea()
+        {
+            if (UiMetrics.WorkAreaOverride != null || !WindowMonitor.TryGetWorkAreaPixels(new WindowInteropHelper(this).Handle, out var work)) return;
+
+            var dpi = VisualTreeHelper.GetDpi(this);
+            double right = work.Right / dpi.DpiScaleX, bottom = work.Bottom / dpi.DpiScaleY;
+            Left = Math.Max(work.Left / dpi.DpiScaleX, Math.Min(Left, right - Width));
+            Top = Math.Max(work.Top / dpi.DpiScaleY, Math.Min(Top, bottom - Height));
         }
 
         /// <summary>

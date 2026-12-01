@@ -691,6 +691,22 @@
                         Command="{Binding DataContext.ZeroCalibrationCommand, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
                         Content="{DynamicResource ZeroCalibration}"
                         Style="{StaticResource ZeroCalibrationButtonStyle}" />
+                    <!--  Invisible card of the tallest state (three lines): the row keeps its height, so the button does not move while the real card changes its height  -->
+                    <Border
+                        Grid.Column="1"
+                        Width="0"
+                        MinHeight="52"
+                        Margin="10,5,10,5"
+                        Padding="14,8"
+                        BorderThickness="1"
+                        IsHitTestVisible="False"
+                        Visibility="Hidden">
+                        <StackPanel>
+                            <TextBlock FontWeight="SemiBold" Text="{DynamicResource ZeroCalibration}" />
+                            <TextBlock FontSize="{DynamicResource FontSizeCaption}" Text="{DynamicResource ZeroCalibration}" />
+                            <TextBlock FontSize="{DynamicResource FontSizeCaption}" Text="{DynamicResource ZeroCalibration}" />
+                        </StackPanel>
+                    </Border>
                     <Border
                         x:Name="DeviceCard"
                         Grid.Column="1"
@@ -717,7 +733,7 @@
                                 VerticalAlignment="Center"
                                 Tag="NotConnected">
                                 <!--  Not connected: hint what to do  -->
-                                <StackPanel>
+                                <StackPanel VerticalAlignment="Center">
                                     <StackPanel.Style>
                                         <Style TargetType="StackPanel">
                                             <Setter Property="Visibility" Value="Collapsed" />
@@ -740,6 +756,7 @@
                                 </StackPanel>
                                 <!--  Connected, the channel is not confirmed yet  -->
                                 <TextBlock
+                                    VerticalAlignment="Center"
                                     Foreground="{DynamicResource AppTextSecondary}"
                                     Text="{DynamicResource DeviceCardCalibrating}"
                                     TextTrimming="CharacterEllipsis">
@@ -755,7 +772,7 @@
                                     </TextBlock.Style>
                                 </TextBlock>
                                 <!--  Channel confirmed: model, channel and probe serial number  -->
-                                <StackPanel>
+                                <StackPanel VerticalAlignment="Center">
                                     <StackPanel.Style>
                                         <Style TargetType="StackPanel">
                                             <Setter Property="Visibility" Value="Collapsed" />

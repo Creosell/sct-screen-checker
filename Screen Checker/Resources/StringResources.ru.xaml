@@ -29,6 +29,7 @@
     <system:String x:Key="BottomRightPoint">9. Нижняя правая</system:String>
     <system:String x:Key="ThemeLabel">Тема</system:String>
     <system:String x:Key="InterfaceSizeLabel">Размер интерфейса</system:String>
+    <system:String x:Key="InterfaceSizeLimited">Экран мал для этого размера: интерфейс сжат до размера экрана</system:String>
     <system:String x:Key="LanguageMenu">Language / 语言 / Язык</system:String>
     <system:String x:Key="RedPoint">R. Красная</system:String>
     <system:String x:Key="GreenPoint">G. Зелёная</system:String>

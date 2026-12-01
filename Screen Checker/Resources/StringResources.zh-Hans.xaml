@@ -67,6 +67,7 @@
     <system:String x:Key="InterfaceSizeLabel">
         界面大小
     </system:String>
+    <system:String x:Key="InterfaceSizeLimited">屏幕太小，无法使用此大小：界面已缩小以适应屏幕</system:String>
     <system:String x:Key="LanguageMenu">
         Language / 语言
     </system:String>

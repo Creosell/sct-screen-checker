@@ -359,13 +359,14 @@ namespace ScreenChecker.Views
             }
 
             /// <summary>
-            /// Fades the current content out, swaps it, and eases the card to the width of the new content while
+            /// Fades the current content out, swaps it, and eases the card to the width and height of the new content while
             /// the new content fades in. A state requested meanwhile is shown right after the running transition.
             /// </summary>
             private void Run()
             {
                 _isTransitioning = true;
                 double fromWidth = _card.ActualWidth;
+                double fromHeight = _card.ActualHeight;
 
                 var fadeOut = new DoubleAnimation(0, FadeOutDuration) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseIn }, SpeedRatio = TransitionSpeed };
                 fadeOut.Completed += (_, _) =>
@@ -374,8 +375,11 @@ namespace ScreenChecker.Views
 
                     _card.BeginAnimation(FrameworkElement.WidthProperty, null);
                     _card.ClearValue(FrameworkElement.WidthProperty);
+                    _card.BeginAnimation(FrameworkElement.HeightProperty, null);
+                    _card.ClearValue(FrameworkElement.HeightProperty);
                     _card.UpdateLayout();
                     double toWidth = _card.ActualWidth;
+                    double toHeight = _card.ActualHeight;
 
                     var resize = new DoubleAnimation(fromWidth, toWidth, ResizeDuration)
                     {
@@ -384,6 +388,14 @@ namespace ScreenChecker.Views
                     };
                     resize.Completed += (_, _) => _card.BeginAnimation(FrameworkElement.WidthProperty, null);
                     _card.BeginAnimation(FrameworkElement.WidthProperty, resize);
+
+                    var grow = new DoubleAnimation(fromHeight, toHeight, ResizeDuration)
+                    {
+                        EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut },
+                        SpeedRatio = TransitionSpeed
+                    };
+                    grow.Completed += (_, _) => _card.BeginAnimation(FrameworkElement.HeightProperty, null);
+                    _card.BeginAnimation(FrameworkElement.HeightProperty, grow);
 
                     _card.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(OpacityOf(_shown), ResizeDuration) { SpeedRatio = TransitionSpeed });
 

@@ -100,6 +100,14 @@
                     DropDownClosed="ComboBox_DropDownClosed"
                     ItemsSource="{x:Static vm:SettingsViewModel.AvailableInterfaceScales}"
                     SelectedItem="{Binding SelectedInterfaceScale}" />
+                <TextBlock
+                    Margin="15,0,0,0"
+                    VerticalAlignment="Center"
+                    FontSize="{DynamicResource FontSizeCaption}"
+                    Foreground="{DynamicResource StatusWarnText}"
+                    Text="{DynamicResource InterfaceSizeLimited}"
+                    TextWrapping="Wrap"
+                    Visibility="{Binding IsInterfaceSizeLimited, Converter={StaticResource BooleanToVisibilityConverter}}" />
             </StackPanel>
 
             <StackPanel Margin="0,5" Orientation="Horizontal">

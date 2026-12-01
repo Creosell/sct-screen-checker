@@ -484,16 +484,16 @@
     <value>通道不一致</value>
   </data>
   <data name="ChannelMismatchMessage" xml:space="preserve">
-    <value>此探头上次使用的通道为 {0}，当前设备通道为 {1}。</value>
+    <value>此分析仪上次使用的通道为 {0}，但当前保存的通道为 {1}。</value>
   </data>
   <data name="UseProbeChannel" xml:space="preserve">
-    <value>使用探头通道 {0}</value>
+    <value>保留当前通道 {0} 并保存为最新通道</value>
   </data>
   <data name="SyncSettingNotSupported" xml:space="preserve">
     <value>{0} 不支持所选同步设置，改用通用同步</value>
   </data>
   <data name="UseLastChannel" xml:space="preserve">
-    <value>使用上次通道 {0}</value>
+    <value>设置为上次保存的通道 {0}</value>
   </data>
   <data name="ProbeSerialNumberLabel" xml:space="preserve">
     <value>序列号 {0}</value>

@@ -484,16 +484,16 @@
     <value>Channel mismatch</value>
   </data>
   <data name="ChannelMismatchMessage" xml:space="preserve">
-    <value>Last time this probe was used on channel {0}, but the device is currently set to channel {1}.</value>
+    <value>This analyzer was last used on channel {0}, but it is now set to channel {1}.</value>
   </data>
   <data name="UseProbeChannel" xml:space="preserve">
-    <value>Use channel {0} from probe</value>
+    <value>Keep current channel {0} and save it as the last used</value>
   </data>
   <data name="SyncSettingNotSupported" xml:space="preserve">
     <value>The selected sync setting is not supported by {0}; universal sync is used</value>
   </data>
   <data name="UseLastChannel" xml:space="preserve">
-    <value>Use last used channel {0}</value>
+    <value>Set the last saved channel {0}</value>
   </data>
   <data name="ProbeSerialNumberLabel" xml:space="preserve">
     <value>S/N {0}</value>

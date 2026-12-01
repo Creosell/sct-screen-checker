@@ -214,7 +214,7 @@ namespace ScreenChecker.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Last time this probe was used on channel {0}, but the device is currently set to channel {1}..
+        ///   This analyzer was last used on channel {0}, but it is now set to channel {1}..
         /// </summary>
         public static string ChannelMismatchMessage {
             get {
@@ -1737,7 +1737,7 @@ namespace ScreenChecker.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Use last used channel {0}.
+        ///   Looks up a localized string similar to Set the last saved channel {0}.
         /// </summary>
         public static string UseLastChannel {
             get {
@@ -1746,7 +1746,7 @@ namespace ScreenChecker.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Use channel {0} from probe.
+        ///   Looks up a localized string similar to Keep current channel {0} and save it as the last used.
         /// </summary>
         public static string UseProbeChannel {
             get {

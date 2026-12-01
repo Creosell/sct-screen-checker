@@ -83,6 +83,25 @@ namespace ScreenChecker.Views
             }
 
         /// <summary>
+        /// Gets the work area of the monitor a window is on in physical pixels of the virtual screen (with its position).
+        /// </summary>
+        /// <param name="window">The handle of the window.</param>
+        /// <param name="area">The work area of the monitor.</param>
+        /// <returns>True when the monitor of the window was found.</returns>
+        internal static bool TryGetWorkAreaPixels(IntPtr window, out Rect32 area)
+            {
+            area = default;
+            if (window == IntPtr.Zero) return false;
+
+            var monitor = MonitorFromWindow(window, MonitorDefaultToNearest);
+            var info = new MonitorInfo { Size = Marshal.SizeOf<MonitorInfo>() };
+            if (monitor == IntPtr.Zero || !GetMonitorInfo(monitor, ref info)) return false;
+
+            area = info.WorkArea;
+            return true;
+            }
+
+        /// <summary>
         /// Answers the question of the system what a maximized window takes (the work area of its monitor) and how small it may become.
         /// The whole answer is given here: left to the framework, it computes the sizes from its own idea of the display scale and the
         /// window comes out larger than the monitor.

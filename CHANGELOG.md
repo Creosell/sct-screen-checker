@@ -9,8 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.5.1] - 2026-11-30
 
+### Fixed
+- The Zero Calibration button no longer jumps when the analyzer connects or is calibrated. The analyzer card changes its content between two lines (not connected) and three lines (connected), so the row of the button grew and the button, centered in it, moved. The card now keeps the height of its tallest state through a hidden zero-width placeholder, so only its width animates
+
 ### Changed
 - The plausibility check of a measurement compares the coordinates with the typical red, green, blue and white coordinates of the selected specification (`Red_x`/`Red_y` … `White_x`/`White_y`, `typ`) instead of the fixed sRGB ones; the tolerance (0.15) is the same. They are taken once per configuration from the first specification check after it is chosen, and dropped when another one is chosen. The sRGB primaries stay as the fallback (no specification, the check not answered yet, a specification without all eight values)
+- A change of the interface size resizes the window in both directions: it grows as before and now also shrinks in proportion to the scale (within the smallest size and the work area) instead of leaving a large empty room; a maximized window is not touched; the window is also moved up and left so that it does not stick out under the taskbar or beyond the right edge of the screen
+- Settings shows a warning to the right of the interface size when the screen is too small for the chosen size (the window already fills the work area and the interface is shrunk to fit instead of growing), in English, Russian and Chinese
+- The text of the "Channel mismatch" dialog is simple and says what the two numbers are: "This analyzer was last used on channel N, but it is now set to channel M" (the first number is the channel confirmed last time, kept in the registry of the analyzers, `analyzers.json`; the second is the channel the analyzer is set to now). The Russian text spoke of "the probe worked on" and "selected in the device" and called the current channel "the probe's channel"; the buttons are now "Keep current channel N and save it as the last used" (the channel the analyzer holds now goes to the registry) and "Set the last saved channel N" (the registry value is written to the analyzer), in English, Russian and Chinese. The behaviour is unchanged
 
 ## [1.5.0] - 2026-11-27
 

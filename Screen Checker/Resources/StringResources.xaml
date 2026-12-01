@@ -69,6 +69,7 @@
     <system:String x:Key="InterfaceSizeLabel">
         Interface size
     </system:String>
+    <system:String x:Key="InterfaceSizeLimited">The screen is too small for this size: the interface is shrunk to fit</system:String>
     <system:String x:Key="LanguageMenu">
         Language / 语言
     </system:String>

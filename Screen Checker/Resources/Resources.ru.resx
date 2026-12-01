@@ -484,16 +484,16 @@
     <value>Несовпадение канала</value>
   </data>
   <data name="ChannelMismatchMessage" xml:space="preserve">
-    <value>Зонд работал на канале {0}, в приборе выбран {1}.</value>
+    <value>В последний раз на этом анализаторе использовался канал {0}, но сейчас в нём сохранён канал {1}.</value>
   </data>
   <data name="UseProbeChannel" xml:space="preserve">
-    <value>Канал зонда {0}</value>
+    <value>Оставить текущий канал {0} и сохранить его как актуальный</value>
   </data>
   <data name="SyncSettingNotSupported" xml:space="preserve">
     <value>Синхронизация не поддерживается {0}, используется универсальная</value>
   </data>
   <data name="UseLastChannel" xml:space="preserve">
-    <value>Прошлый канал {0}</value>
+    <value>Установить последний сохранённый канал {0}</value>
   </data>
   <data name="ProbeSerialNumberLabel" xml:space="preserve">
     <value>S/N {0}</value>
