@@ -82,6 +82,8 @@ dotnet test --filter "FullyQualifiedName~TestClassName.TestMethodName"
 
 **Simulated analyzer:** in the Debug configuration only, `Screen Checker.exe --simulate[=ca410|ca310] [--scenario=ok|retry|fail|reject|uniformity] [--probe-sn=NUMBER] [--channel-name=NAME]` replaces the color analyzer with `DebugTools/SimulatedColorMeasurementService`: it connects, calibrates and measures with the delays, statuses and events of the real one, the point being measured is read from the measurement button that is in the measuring state, and the values are those of a real TV batch (`retry`: white, black and red are bad at the first attempt and better at every repeat; `fail`: they stay bad; `reject`: the first attempt of every point is refused by the validation, the repeat is good; `uniformity`: the top right point is too dim for the brightness uniformity at the first attempt and brighter at every repeat). It writes `appsettings.json`, `analyzers.json` and the data folder like the real one does.
 
+**UI scenarios:** [docs/ui-scenarios.md](docs/ui-scenarios.md) is the single reference for running and driving the real window (sandbox copy of the Debug build, launch flags, state files, a tested pywinauto driver, control map, timings, recipes for shots/GIFs, pitfalls); use it instead of building a UI scenario from scratch.
+
 **Commands:** ViewModels use `RelayCommand` (in `Commands/`) for ICommand implementation binding to UI actions.
 
 ## Project Map (graphify)

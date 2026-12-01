@@ -1,4 +1,6 @@
-﻿namespace ScreenChecker.Interfaces
+﻿using ScreenChecker.Models;
+
+namespace ScreenChecker.Interfaces
     {
     /// <summary>
     /// Service interface for uploading test reports to remote storage.
@@ -13,8 +15,8 @@
         /// <summary>
         /// Scans local folders, creates upload batches, and uploads reports to remote storage.
         /// </summary>
-        /// <returns>True if all uploads completed successfully, false if any upload failed.</returns>
-        Task<bool> UploadReportsAsync();
+        /// <returns><see cref="UploadOutcome.Uploaded"/> if all uploads completed, <see cref="UploadOutcome.NothingToUpload"/> if no report was pending, <see cref="UploadOutcome.Failed"/> if any upload failed.</returns>
+        Task<UploadOutcome> UploadReportsAsync();
 
         /// <summary>
         /// Cancels the running upload: the CLI processes are killed and <see cref="UploadReportsAsync"/> throws <see cref="OperationCanceledException"/>.

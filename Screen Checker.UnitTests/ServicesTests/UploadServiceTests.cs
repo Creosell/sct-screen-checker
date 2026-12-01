@@ -2,6 +2,7 @@ using Moq;
 using System.Globalization;
 using System.IO.Abstractions.TestingHelpers;
 using ScreenChecker.Interfaces;
+using ScreenChecker.Models;
 using ScreenChecker.Services;
 using static ScreenChecker.Resources.Resources;
 
@@ -84,7 +85,7 @@ namespace ScreenChecker.UnitTests.ServicesTests
         #region ScanLocalFolders Tests (via UploadReportsAsync)
 
         [Test]
-        public async Task UploadReportsAsync_NoArchiveFolder_ReturnsTrue()
+        public async Task UploadReportsAsync_NoArchiveFolder_ReturnsNothingToUpload()
         {
             // Arrange
             var archivePath = System.IO.Path.Combine(_testBaseDirectory, "report_archive");
@@ -94,12 +95,12 @@ namespace ScreenChecker.UnitTests.ServicesTests
             var result = await _uploadService.UploadReportsAsync();
 
             // Assert
-            Assert.That(result, Is.True);
+            Assert.That(result, Is.EqualTo(UploadOutcome.NothingToUpload));
             Assert.That(_statusMessages, Has.Some.Contains("ArchiveFolderNotFound"));
         }
 
         [Test]
-        public async Task UploadReportsAsync_EmptyArchiveFolder_ReturnsTrue()
+        public async Task UploadReportsAsync_EmptyArchiveFolder_ReturnsNothingToUpload()
         {
             // Arrange
             var archivePath = System.IO.Path.Combine(_testBaseDirectory, "report_archive");
@@ -109,7 +110,7 @@ namespace ScreenChecker.UnitTests.ServicesTests
             var result = await _uploadService.UploadReportsAsync();
 
             // Assert
-            Assert.That(result, Is.True);
+            Assert.That(result, Is.EqualTo(UploadOutcome.NothingToUpload));
             Assert.That(_statusMessages, Has.Some.Contains("NoReportsFoundForUpload"));
         }
 
@@ -148,7 +149,7 @@ namespace ScreenChecker.UnitTests.ServicesTests
             var result = await _uploadService.UploadReportsAsync();
 
             // Assert - no batch created for invalid filename
-            Assert.That(result, Is.True);
+            Assert.That(result, Is.EqualTo(UploadOutcome.NothingToUpload));
             Assert.That(_statusMessages, Has.Some.Contains("NoReportsFoundForUpload"));
         }
 
@@ -201,7 +202,7 @@ namespace ScreenChecker.UnitTests.ServicesTests
         #region UploadReportsAsync Tests
 
         [Test]
-        public async Task UploadReportsAsync_NoReports_ReturnsTrue()
+        public async Task UploadReportsAsync_NoReports_ReturnsNothingToUpload()
         {
             // Arrange
             var archivePath = System.IO.Path.Combine(_testBaseDirectory, "report_archive");
@@ -211,7 +212,7 @@ namespace ScreenChecker.UnitTests.ServicesTests
             var result = await _uploadService.UploadReportsAsync();
 
             // Assert
-            Assert.That(result, Is.True);
+            Assert.That(result, Is.EqualTo(UploadOutcome.NothingToUpload));
             Assert.That(_statusMessages, Has.Some.Contains("NoReportsFoundForUpload"));
         }
 
@@ -382,9 +383,9 @@ namespace ScreenChecker.UnitTests.ServicesTests
             _mockFileSystem.AddFile(result, new MockFileData("{}"));
             GivenCliResult(0);
 
-            bool uploaded = await _uploadService.UploadReportsAsync();
+            var uploaded = await _uploadService.UploadReportsAsync();
 
-            Assert.That(uploaded, Is.True);
+            Assert.That(uploaded, Is.EqualTo(UploadOutcome.Uploaded));
             Assert.That(_mockFileSystem.File.Exists(archive), Is.False);
             Assert.That(_mockFileSystem.File.Exists(result), Is.False);
             Assert.That(_mockFileSystem.File.Exists("C:\\TestApp\\uploaded_reports\\Device_General_20230115_1430.zip"), Is.True);
@@ -397,9 +398,9 @@ namespace ScreenChecker.UnitTests.ServicesTests
             _mockFileSystem.AddFile(archive, new MockFileData("zip"));
             GivenCliResult(1, "boom");
 
-            bool uploaded = await _uploadService.UploadReportsAsync();
+            var uploaded = await _uploadService.UploadReportsAsync();
 
-            Assert.That(uploaded, Is.False);
+            Assert.That(uploaded, Is.EqualTo(UploadOutcome.Failed));
             Assert.That(_mockFileSystem.File.Exists(archive), Is.True);
         }
 
@@ -459,7 +460,7 @@ namespace ScreenChecker.UnitTests.ServicesTests
             var result = await _uploadService.UploadReportsAsync();
 
             // Assert
-            Assert.That(result, Is.True);
+            Assert.That(result, Is.EqualTo(UploadOutcome.NothingToUpload));
             Assert.That(_statusMessages, Has.Some.Contains("NoReportsFoundForUpload"));
         }
 
@@ -478,7 +479,7 @@ namespace ScreenChecker.UnitTests.ServicesTests
             var result = await _uploadService.UploadReportsAsync();
 
             // Assert
-            Assert.That(result, Is.True);
+            Assert.That(result, Is.EqualTo(UploadOutcome.NothingToUpload));
             Assert.That(_statusMessages, Has.Some.Contains("NoReportsFoundForUpload"));
         }
 

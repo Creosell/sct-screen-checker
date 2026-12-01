@@ -88,6 +88,7 @@
                             <TextBlock Text="{DynamicResource ReportButton}" Visibility="Hidden" />
                             <TextBlock Text="{DynamicResource ReportButtonBusy}" Visibility="Hidden" />
                             <TextBlock Text="{DynamicResource FeedbackDone}" Visibility="Hidden" />
+                            <TextBlock Text="{DynamicResource FeedbackNoData}" Visibility="Hidden" />
                             <TextBlock Text="{DynamicResource FeedbackFailed}" Visibility="Hidden" />
                             <TextBlock Text="{DynamicResource FeedbackCanceled}" Visibility="Hidden" />
                             <TextBlock HorizontalAlignment="Center" Text="{Binding}" />
@@ -113,6 +114,7 @@
                         <Grid>
                             <TextBlock Text="{DynamicResource UploadButtonBusy}" Visibility="Hidden" />
                             <TextBlock Text="{DynamicResource FeedbackUploaded}" Visibility="Hidden" />
+                            <TextBlock Text="{DynamicResource FeedbackNothingNew}" Visibility="Hidden" />
                             <TextBlock Text="{DynamicResource FeedbackFailed}" Visibility="Hidden" />
                             <TextBlock Text="{DynamicResource FeedbackCanceled}" Visibility="Hidden" />
                             <StackPanel Orientation="Horizontal" Visibility="Hidden">
@@ -1622,6 +1624,7 @@
                     x:Name="CreateReportButton"
                     behaviors:ActionFeedbackBehavior.Signal="{Binding ReportFeedback}"
                     behaviors:ActionFeedbackBehavior.SuccessText="FeedbackDone"
+                    behaviors:ActionFeedbackBehavior.WarningText="FeedbackNoData"
                     HorizontalAlignment="Left"
                     Command="{Binding DataContext.ReportGenerateCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                     Style="{StaticResource CreateReportButtonStyle}" />
@@ -1629,6 +1632,7 @@
                     x:Name="UploadReportsButton"
                     behaviors:ActionFeedbackBehavior.Signal="{Binding UploadFeedback}"
                     behaviors:ActionFeedbackBehavior.SuccessText="FeedbackUploaded"
+                    behaviors:ActionFeedbackBehavior.WarningText="FeedbackNothingNew"
                     HorizontalAlignment="Left"
                     Command="{Binding DataContext.UploadReportsCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                     Style="{StaticResource UploadReportsButtonStyle}" />

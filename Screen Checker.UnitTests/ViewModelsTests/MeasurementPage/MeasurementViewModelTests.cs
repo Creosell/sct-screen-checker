@@ -189,7 +189,7 @@ namespace ScreenChecker.UnitTests.ViewModelsTests.MeasurementPage
             }
 
         [TestCase(ReportGenerationStatus.Success, 0, LogSeverity.Info)]
-        [TestCase(ReportGenerationStatus.NoDataFound, 2, LogSeverity.Warning)]
+        [TestCase(ReportGenerationStatus.NoDataFound, 2, LogSeverity.Info)]
         [TestCase(ReportGenerationStatus.ConfigError, 3, LogSeverity.Error)]
         [TestCase(ReportGenerationStatus.Failed, 7, LogSeverity.Error)]
         public async Task ReportGenerateCommand_LogsTheOutcomeOfTheGeneratorWithItsSeverityAndFinishesTheRun(ReportGenerationStatus status, int exitCode, LogSeverity expected)
@@ -206,6 +206,21 @@ namespace ScreenChecker.UnitTests.ViewModelsTests.MeasurementPage
                 Assert.That(_viewModel.LogService.Entries.Count, Is.EqualTo(before), "info goes to the copyable text only");
             else
                 Assert.That(_viewModel.LogService.Entries.Last().Severity, Is.EqualTo(expected));
+            }
+
+        [TestCase(ReportGenerationStatus.Success, ActionFeedback.Success)]
+        [TestCase(ReportGenerationStatus.NoDataFound, ActionFeedback.Warning)]
+        [TestCase(ReportGenerationStatus.ConfigError, ActionFeedback.Failure)]
+        [TestCase(ReportGenerationStatus.Failed, ActionFeedback.Failure)]
+        public async Task ReportGenerateCommand_SignalsTheOutcome(ReportGenerationStatus status, ActionFeedback expected)
+            {
+            _mockReportGenerationService.Setup(r => r.IsAvailable).Returns(true);
+            _mockReportGenerationService.Setup(r => r.GenerateAsync(It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new ReportGenerationResult(status, 0));
+
+            await ((RelayCommand)_viewModel.ReportGenerateCommand).ExecuteAsync(null);
+
+            Assert.That(_viewModel.ReportFeedback.Feedback, Is.EqualTo(expected));
             }
 
         [Test]
@@ -268,7 +283,7 @@ namespace ScreenChecker.UnitTests.ViewModelsTests.MeasurementPage
         public async Task UploadReports_SecondClickWhileUploading_CancelsTheUpload()
             {
             _viewModel.SelectedDeviceConfiguration = "TestConfig";
-            var release = new TaskCompletionSource<bool>();
+            var release = new TaskCompletionSource<UploadOutcome>();
             _mockUploadService.Setup(u => u.UploadReportsAsync()).Returns(release.Task);
             var command = (RelayCommand)_viewModel.UploadReportsCommand;
 
@@ -278,7 +293,7 @@ namespace ScreenChecker.UnitTests.ViewModelsTests.MeasurementPage
 
             _mockUploadService.Verify(u => u.CancelUpload(), Times.Once);
             _mockUploadService.Verify(u => u.UploadReportsAsync(), Times.Once);
-            release.SetResult(true);
+            release.SetResult(UploadOutcome.Uploaded);
             await running;
             }
 
@@ -836,7 +851,7 @@ namespace ScreenChecker.UnitTests.ViewModelsTests.MeasurementPage
             {
             // Arrange
             _viewModel.SelectedDeviceConfiguration = string.Empty;
-            _mockUploadService.Setup(u => u.UploadReportsAsync()).ReturnsAsync(true);
+            _mockUploadService.Setup(u => u.UploadReportsAsync()).ReturnsAsync(UploadOutcome.Uploaded);
 
             // Act
             await ((RelayCommand)_viewModel.UploadReportsCommand).ExecuteAsync(null);
@@ -851,7 +866,7 @@ namespace ScreenChecker.UnitTests.ViewModelsTests.MeasurementPage
             {
             // Arrange
             _viewModel.SelectedDeviceConfiguration = "TestConfig";
-            _mockUploadService.Setup(u => u.UploadReportsAsync()).ReturnsAsync(true);
+            _mockUploadService.Setup(u => u.UploadReportsAsync()).ReturnsAsync(UploadOutcome.Uploaded);
             _viewModel.LogService.Clear();
 
             // Act
@@ -867,7 +882,7 @@ namespace ScreenChecker.UnitTests.ViewModelsTests.MeasurementPage
             {
             // Arrange
             _viewModel.SelectedDeviceConfiguration = "TestConfig";
-            _mockUploadService.Setup(u => u.UploadReportsAsync()).ReturnsAsync(false);
+            _mockUploadService.Setup(u => u.UploadReportsAsync()).ReturnsAsync(UploadOutcome.Failed);
             _viewModel.LogService.Clear();
 
             // Act
@@ -886,7 +901,7 @@ namespace ScreenChecker.UnitTests.ViewModelsTests.MeasurementPage
             bool flagWasSet = false;
             _mockUploadService.Setup(u => u.UploadReportsAsync())
                 .Callback(() => flagWasSet = _viewModel.IsUploadingReports)
-                .ReturnsAsync(true);
+                .ReturnsAsync(UploadOutcome.Uploaded);
 
             // Act
             await ((RelayCommand)_viewModel.UploadReportsCommand).ExecuteAsync(null);
@@ -1263,9 +1278,10 @@ namespace ScreenChecker.UnitTests.ViewModelsTests.MeasurementPage
             Assert.That(_viewModel.ClearFeedback.Feedback, Is.EqualTo(ActionFeedback.Success));
             }
 
-        [TestCase(true, ActionFeedback.Success)]
-        [TestCase(false, ActionFeedback.Failure)]
-        public async Task UploadReports_SignalsTheOutcome(bool uploaded, ActionFeedback expected)
+        [TestCase(UploadOutcome.Uploaded, ActionFeedback.Success)]
+        [TestCase(UploadOutcome.NothingToUpload, ActionFeedback.Warning)]
+        [TestCase(UploadOutcome.Failed, ActionFeedback.Failure)]
+        public async Task UploadReports_SignalsTheOutcome(UploadOutcome uploaded, ActionFeedback expected)
             {
             _viewModel.SelectedDeviceConfiguration = "TestConfig";
             _mockUploadService.Setup(u => u.UploadReportsAsync()).ReturnsAsync(uploaded);
@@ -1278,6 +1294,7 @@ namespace ScreenChecker.UnitTests.ViewModelsTests.MeasurementPage
         [Test]
         public async Task UploadReports_WithoutConfiguration_SignalsFailure()
             {
+            _mockUploadService.Setup(u => u.UploadReportsAsync()).ReturnsAsync(UploadOutcome.Failed);
             await ((RelayCommand)_viewModel.UploadReportsCommand).ExecuteAsync(null);
 
             Assert.That(_viewModel.UploadFeedback.Feedback, Is.EqualTo(ActionFeedback.Failure));

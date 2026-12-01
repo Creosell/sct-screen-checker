@@ -24,8 +24,10 @@
     <SolidColorBrush x:Key="AppHoverOverlay" Color="#22000000" />
     <!--  Feedback animations: the line and fill colors, the glow colors  -->
     <SolidColorBrush x:Key="FeedbackOk" Color="#FF43A047" />
+    <SolidColorBrush x:Key="FeedbackWarn" Color="#FFB45F00" />
     <SolidColorBrush x:Key="FeedbackErr" Color="#FFE53935" />
     <SolidColorBrush x:Key="FeedbackGlowOk" Color="#FF2ED15C" />
+    <SolidColorBrush x:Key="FeedbackGlowWarn" Color="#FFFFB300" />
     <SolidColorBrush x:Key="FeedbackGlowErr" Color="#FFFF453A" />
     <SolidColorBrush x:Key="StatusOkText" Color="#FF4CAF50" />
     <SolidColorBrush x:Key="StatusWarnText" Color="#FFFFC107" />

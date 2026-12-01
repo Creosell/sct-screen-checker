@@ -43,7 +43,7 @@ namespace ScreenChecker.UnitTests.ModelsTests
             {
             var page = Luminance(ColorOf(theme, "AppPageBackground"));
             var low = new List<string>();
-            foreach (var key in new[] { "FeedbackOk", "FeedbackErr", "FeedbackGlowOk", "FeedbackGlowErr" })
+            foreach (var key in new[] { "FeedbackOk", "FeedbackWarn", "FeedbackErr", "FeedbackGlowOk", "FeedbackGlowWarn", "FeedbackGlowErr" })
                 {
                 double color = Luminance(ColorOf(theme, key));
                 double ratio = (Math.Max(color, page) + 0.05) / (Math.Min(color, page) + 0.05);
@@ -53,11 +53,22 @@ namespace ScreenChecker.UnitTests.ModelsTests
             Assert.That(low, Is.Empty, $"the breathing and the glow must be seen on the {theme} page (at least {minimum}:1)");
             }
 
+        [TestCase("Light")]
+        [TestCase("Dark")]
+        public void AmberFill_KeepsTheContrastOfTheWhiteLabel(string theme)
+            {
+            // The label of a breathing button stays white while the fill holds the amber.
+            double fill = Luminance(ColorOf(theme, "FeedbackWarn"));
+            double ratio = (1.0 + 0.05) / (fill + 0.05);
+
+            Assert.That(ratio, Is.GreaterThanOrEqualTo(4.5), $"white label on FeedbackWarn in the {theme} theme");
+            }
+
         [Test]
         public void EveryFeedbackKeyOfThePaletteIsDefined()
             {
             var palette = Path.Combine(Path.GetDirectoryName(ThemeFile("Dark"))!, "..", "..", "Views", "Behaviors", "FeedbackPalette.cs");
-            var used = System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(palette), "\"(Feedback(?:Glow)?(?:Ok|Err))\"").Select(m => m.Groups[1].Value).ToHashSet();
+            var used = System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(palette), "\"(Feedback(?:Glow)?(?:Ok|Warn|Err))\"").Select(m => m.Groups[1].Value).ToHashSet();
 
             Assert.That(used, Is.Not.Empty);
             Assert.That(used.Except(Keys("Dark")), Is.Empty);

@@ -64,8 +64,8 @@ namespace ScreenChecker.Services
         /// <summary>
         /// Scans local folders, uploads all pending reports to remote storage, and moves uploaded files to archive.
         /// </summary>
-        /// <returns>True if all uploads succeeded, false if any failed.</returns>
-        public async Task<bool> UploadReportsAsync()
+        /// <returns>The outcome: everything uploaded, nothing to upload or at least one upload failed.</returns>
+        public async Task<UploadOutcome> UploadReportsAsync()
             {
             using var cts = new CancellationTokenSource();
             _uploadCts = cts;
@@ -107,14 +107,14 @@ namespace ScreenChecker.Services
                 .Count(file => regex.IsMatch(_fileSystem.Path.GetFileName(file)));
             }
 
-        private async Task<bool> UploadReportsAsync(CancellationToken cancellationToken)
+        private async Task<UploadOutcome> UploadReportsAsync(CancellationToken cancellationToken)
             {
             var uploadItems = ScanLocalFolders();
 
             if (!uploadItems.Any())
                 {
                 ReportStatus(NoReportsFoundForUpload);
-                return true;
+                return UploadOutcome.NothingToUpload;
                 }
 
             var baseDir = _pathProvider.BaseDirectory;
@@ -164,7 +164,7 @@ namespace ScreenChecker.Services
                 ReportStatus(UploadFinishedWithFail, [failedCount]);
                 }
 
-            return allSucceeded;
+            return allSucceeded ? UploadOutcome.Uploaded : UploadOutcome.Failed;
             }
 
         /// <summary>

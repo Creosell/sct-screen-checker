@@ -50,6 +50,8 @@
     <system:String x:Key="FeedbackDone">Готово</system:String>
     <system:String x:Key="FeedbackUploaded">Выгружено</system:String>
     <system:String x:Key="FeedbackCalibrated">Откалибровано</system:String>
+    <system:String x:Key="FeedbackNothingNew">Нет новых</system:String>
+    <system:String x:Key="FeedbackNoData">Нет данных</system:String>
     <system:String x:Key="FeedbackFailed">Ошибка</system:String>
     <system:String x:Key="FeedbackCanceled">Отменено</system:String>
     <system:String x:Key="DialogYes">Да</system:String>

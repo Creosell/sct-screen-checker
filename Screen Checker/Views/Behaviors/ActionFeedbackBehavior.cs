@@ -46,6 +46,10 @@ namespace ScreenChecker.Views.Behaviors
         public static readonly DependencyProperty SuccessTextProperty = DependencyProperty.RegisterAttached(
             "SuccessText", typeof(string), typeof(ActionFeedbackBehavior), new PropertyMetadata(null));
 
+        /// <summary>Resource key of the label a <see cref="ActionFeedbackMode.Fill"/> element shows when the action had nothing to do.</summary>
+        public static readonly DependencyProperty WarningTextProperty = DependencyProperty.RegisterAttached(
+            "WarningText", typeof(string), typeof(ActionFeedbackBehavior), new PropertyMetadata(null));
+
         /// <summary>How the element shows the outcome.</summary>
         public static readonly DependencyProperty ModeProperty = DependencyProperty.RegisterAttached(
             "Mode", typeof(ActionFeedbackMode), typeof(ActionFeedbackBehavior), new PropertyMetadata(ActionFeedbackMode.Fill));
@@ -65,6 +69,10 @@ namespace ScreenChecker.Views.Behaviors
         public static string? GetSuccessText(DependencyObject element) => (string?)element.GetValue(SuccessTextProperty);
 
         public static void SetSuccessText(DependencyObject element, string? value) => element.SetValue(SuccessTextProperty, value);
+
+        public static string? GetWarningText(DependencyObject element) => (string?)element.GetValue(WarningTextProperty);
+
+        public static void SetWarningText(DependencyObject element, string? value) => element.SetValue(WarningTextProperty, value);
 
         public static ActionFeedbackMode GetMode(DependencyObject element) => (ActionFeedbackMode)element.GetValue(ModeProperty);
 
@@ -109,7 +117,7 @@ namespace ScreenChecker.Views.Behaviors
                     GlowBreathing.Play(element, feedback);
                     break;
                 case ActionFeedbackMode.Fill when element is Control control:
-                    ActionFeedbackBreathing.Play(control, feedback, GetSuccessText(element));
+                    ActionFeedbackBreathing.Play(control, feedback, GetSuccessText(element), GetWarningText(element));
                     GlowBreathing.Play(control, feedback);
                     break;
             }
@@ -180,7 +188,7 @@ namespace ScreenChecker.Views.Behaviors
 
     /// <summary>
     /// Presentation-only feedback of a control button: the background breathes once between its own color and green
-    /// (the action succeeded) or red (it failed or was canceled) and the label names the outcome while the color is held.
+    /// (the action succeeded), amber (it had nothing to do) or red (it failed or was canceled) and the label names the outcome while the color is held.
     /// The exhale back to the style is slower than the inhale.
     /// </summary>
     internal static class ActionFeedbackBreathing
@@ -197,7 +205,8 @@ namespace ScreenChecker.Views.Behaviors
         /// <param name="button">The button that finished its action.</param>
         /// <param name="feedback">The outcome that selects the color and the label.</param>
         /// <param name="successTextKey">Resource key of the label shown on success.</param>
-        public static void Play(Control button, ActionFeedback feedback, string? successTextKey)
+        /// <param name="warningTextKey">Resource key of the label shown when the action had nothing to do; the failure label when null.</param>
+        public static void Play(Control button, ActionFeedback feedback, string? successTextKey, string? warningTextKey = null)
         {
             if (feedback == ActionFeedback.None) return;
 
@@ -224,6 +233,7 @@ namespace ScreenChecker.Views.Behaviors
             {
                 ActionFeedback.Success => successTextKey,
                 ActionFeedback.Canceled => "FeedbackCanceled",
+                ActionFeedback.Warning when warningTextKey != null => warningTextKey,
                 _ => "FeedbackFailed"
             };
             if (textKey != null && button is ContentControl && button.TryFindResource(textKey) is string text)

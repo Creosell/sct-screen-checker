@@ -108,6 +108,8 @@
     <system:String x:Key="FeedbackDone">完成</system:String>
     <system:String x:Key="FeedbackUploaded">已上传</system:String>
     <system:String x:Key="FeedbackCalibrated">已校准</system:String>
+    <system:String x:Key="FeedbackNothingNew">无新报告</system:String>
+    <system:String x:Key="FeedbackNoData">无数据</system:String>
     <system:String x:Key="FeedbackFailed">失败</system:String>
     <system:String x:Key="FeedbackCanceled">已取消</system:String>
     <system:String x:Key="DialogYes">是</system:String>

@@ -17,11 +17,14 @@ namespace ScreenChecker.Models
         Failure,
 
         /// <summary>The operator canceled the action.</summary>
-        Canceled
+        Canceled,
+
+        /// <summary>The action finished without an effect, nothing was to be done.</summary>
+        Warning
         }
 
     /// <summary>
-    /// Tells the view that the action of a button finished, so it can play the feedback (the button breathes green or red).
+    /// Tells the view that the action of a button finished, so it can play the feedback (the button breathes green, amber or red).
     /// The sequence number changes on every signal, so two successes in a row are both noticed.
     /// </summary>
     public sealed class ActionFeedbackSignal : BaseViewModel
@@ -61,6 +64,11 @@ namespace ScreenChecker.Models
         /// Signals that the operator canceled the action.
         /// </summary>
         public void Cancel() => Raise(ActionFeedback.Canceled);
+
+        /// <summary>
+        /// Signals that the action finished without an effect.
+        /// </summary>
+        public void Warn() => Raise(ActionFeedback.Warning);
 
         private void Raise(ActionFeedback feedback)
             {

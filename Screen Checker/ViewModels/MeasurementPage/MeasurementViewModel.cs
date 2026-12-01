@@ -806,13 +806,21 @@ namespace ScreenChecker.ViewModels.MeasurementPage
 
             try
                 {
-                bool uploaded = await _uploadService.UploadReportsAsync();
+                var outcome = await _uploadService.UploadReportsAsync();
                 RefreshPendingReports();
-                if (!uploaded)
+                if (outcome == UploadOutcome.Failed)
                     {
                     Log(UploadFailed, severity: LogSeverity.Error);
                     }
-                Flash(UploadFeedback, uploaded);
+                ExecuteThreadInUI(() =>
+                {
+                    switch (outcome)
+                        {
+                        case UploadOutcome.Uploaded: UploadFeedback.Succeed(); break;
+                        case UploadOutcome.NothingToUpload: UploadFeedback.Warn(); break;
+                        default: UploadFeedback.Fail(); break;
+                        }
+                });
                 }
             catch (OperationCanceledException)
                 {
@@ -899,12 +907,20 @@ namespace ScreenChecker.ViewModels.MeasurementPage
                 return;
                 }
 
-            Flash(ReportFeedback, result.Status == ReportGenerationStatus.Success);
+            ExecuteThreadInUI(() =>
+            {
+                switch (result.Status)
+                    {
+                    case ReportGenerationStatus.Success: ReportFeedback.Succeed(); break;
+                    case ReportGenerationStatus.NoDataFound: ReportFeedback.Warn(); break;
+                    default: ReportFeedback.Fail(); break;
+                    }
+            });
             ExecuteThreadInUI(RefreshPendingReports);
             var (message, severity) = result.Status switch
                 {
                     ReportGenerationStatus.Success => ($"{ReportGeneratedSuccessfully}", LogSeverity.Info),
-                    ReportGenerationStatus.NoDataFound => ($"{NoDataFoundForReportGenerator}", LogSeverity.Warning),
+                    ReportGenerationStatus.NoDataFound => ($"{NoDataFoundForReportGenerator}", LogSeverity.Info),
                     ReportGenerationStatus.ConfigError => ($"{InvalidReportConfiguration}", LogSeverity.Error),
                     _ => ($"{ReportGenerationFailed} ({Code}: {result.ExitCode})", LogSeverity.Error)
                     };
