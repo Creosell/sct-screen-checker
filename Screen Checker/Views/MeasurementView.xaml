@@ -828,8 +828,7 @@
                                 VerticalAlignment="Center"
                                 Click="DeviceConfigurationButton_Click"
                                 Style="{StaticResource UnderlinedDropdownButtonStyle}"
-                                Tag="{Binding}"
-                                ToolTip="{Binding SelectedDeviceConfigurationDisplayName}">
+                                Tag="{Binding}">
                                 <Button.ContextMenu>
                                     <ContextMenu
                                         DataContext="{Binding PlacementTarget.Tag, RelativeSource={RelativeSource Self}}"
@@ -859,7 +858,7 @@
                                         HorizontalAlignment="Center"
                                         VerticalAlignment="Center"
                                         TextAlignment="Center"
-                                        TextTrimming="CharacterEllipsis"
+                                        TextWrapping="Wrap"
                                         Text="{Binding SelectedDeviceConfigurationDisplayName}">
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock">
