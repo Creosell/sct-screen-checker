@@ -47,6 +47,19 @@ namespace ScreenChecker.UnitTests.ServicesTests
         }
 
         [Test]
+        public void Assess_WithSpecReference_ComparesWithItInsteadOfTheDefault()
+        {
+            var reference = new PrimaryReference((0.60, 0.30),(0.21, 0.71), (0.14, 0.08), (0.45, 0.45));
+            var red = At(MeasurementLocation.RedColor, 0.67, 0.33, 100);
+            var nearSpecWhite = At(MeasurementLocation.TopLeft, 0.58, 0.55, 300);
+
+            Assert.That(_acceptance.Assess(red), Is.InstanceOf<AcceptanceResult.Accepted>(), "the default");
+            Assert.That(_acceptance.Assess(red, reference), Is.InstanceOf<AcceptanceResult.Accepted>(), "within the tolerance of both");
+            Assert.That(_acceptance.Assess(nearSpecWhite), Is.InstanceOf<AcceptanceResult.Rejected>(), "far from the default white");
+            Assert.That(_acceptance.Assess(nearSpecWhite, reference), Is.InstanceOf<AcceptanceResult.Accepted>(), "the reference white is the target of the other points");
+        }
+
+        [Test]
         public void Assess_SecondImplausibleMeasurementInARow_AsksForConfirmationAndStartsOver()
         {
             var bad = At(MeasurementLocation.WhiteColor, 0.3127, 0.329, 1);

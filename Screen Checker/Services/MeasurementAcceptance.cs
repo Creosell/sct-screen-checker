@@ -17,14 +17,6 @@ namespace ScreenChecker.Services
         private const double MinLuminance = 5;
         private const double MaxBlackLuminance = 5;
 
-        private static readonly Dictionary<string, (double x, double y)> Primaries = new()
-            {
-            { MeasurementLocation.RedColor.ToString(), (0.67, 0.33) },
-            { MeasurementLocation.GreenColor.ToString(), (0.21, 0.71) },
-            { MeasurementLocation.BlueColor.ToString(), (0.14, 0.08) },
-            { MeasurementLocation.WhiteColor.ToString(), (0.3127, 0.3290) }
-            };
-
         private readonly IAttemptCounter _attemptCounter;
 
         /// <summary>
@@ -37,11 +29,11 @@ namespace ScreenChecker.Services
             }
 
         /// <inheritdoc />
-        public AcceptanceResult Assess(Measurement measurement)
+        public AcceptanceResult Assess(Measurement measurement, PrimaryReference? reference = null)
             {
             ArgumentNullException.ThrowIfNull(measurement);
 
-            var (isPlausible, reason) = Validate(measurement);
+            var (isPlausible, reason) = Validate(measurement, reference ?? PrimaryReference.Default);
             int rejected = _attemptCounter.Get(measurement.Location);
 
             if (isPlausible)
@@ -60,7 +52,7 @@ namespace ScreenChecker.Services
             return new AcceptanceResult.ConfirmationNeeded(reason);
             }
 
-        private static (bool IsPlausible, string Reason) Validate(Measurement measurement)
+        private static (bool IsPlausible, string Reason) Validate(Measurement measurement, PrimaryReference reference)
             {
             if (measurement.Location.Equals(MeasurementLocation.BlackColor.ToString()))
                 {
@@ -72,8 +64,7 @@ namespace ScreenChecker.Services
             if (measurement.Lv <= MinLuminance)
                 return (false, $"{LvIsTooLow}: {measurement.Lv:F1}. {CheckProbe}");
 
-            if (!Primaries.TryGetValue(measurement.Location, out var target))
-                target = Primaries[MeasurementLocation.WhiteColor.ToString()];
+            var target = reference.For(measurement.Location);
 
             bool inRange = measurement.x >= target.x - ColorCoordinatesTolerance &&
                            measurement.x <= target.x + ColorCoordinatesTolerance &&

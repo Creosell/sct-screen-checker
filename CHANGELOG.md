@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.5.1] - 2026-11-30
+
+### Changed
+- The plausibility check of a measurement compares the coordinates with the typical red, green, blue and white coordinates of the selected specification (`Red_x`/`Red_y` … `White_x`/`White_y`, `typ`) instead of the fixed sRGB ones; the tolerance (0.15) is the same. They are taken once per configuration from the first specification check after it is chosen, and dropped when another one is chosen. The sRGB primaries stay as the fallback (no specification, the check not answered yet, a specification without all eight values)
+
 ## [1.5.0] - 2026-11-27
 
 ### Added

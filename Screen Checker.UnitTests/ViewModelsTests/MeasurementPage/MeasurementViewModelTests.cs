@@ -997,6 +997,82 @@ namespace ScreenChecker.UnitTests.ViewModelsTests.MeasurementPage
             Assert.That(_viewModel.LogService.Entries.Last().Severity, Is.EqualTo(LogSeverity.Warning));
             }
 
+        private static SpecEvaluation EvaluationWithPrimaries() => new(SpecVerdict.Pass, false,
+            [
+                new SpecCheck("Red_x", null, 0.6, 0.67, 0.7, SpecStatus.Pending, ["RedColor"], ["RedColor"]),
+                new SpecCheck("Red_y", null, 0.3, 0.33, 0.4, SpecStatus.Pending, ["RedColor"], ["RedColor"]),
+                new SpecCheck("Green_x", null, 0.2, 0.21, 0.3, SpecStatus.Pending, ["GreenColor"], ["GreenColor"]),
+                new SpecCheck("Green_y", null, 0.6, 0.71, 0.8, SpecStatus.Pending, ["GreenColor"], ["GreenColor"]),
+                new SpecCheck("Blue_x", null, 0.1, 0.14, 0.2, SpecStatus.Pending, ["BlueColor"], ["BlueColor"]),
+                new SpecCheck("Blue_y", null, 0.05, 0.08, 0.1, SpecStatus.Pending, ["BlueColor"], ["BlueColor"]),
+                new SpecCheck("White_x", null, 0.5, 0.55, 0.6, SpecStatus.Pending, ["WhiteColor"], ["WhiteColor"]),
+                new SpecCheck("White_y", null, 0.5, 0.55, 0.6, SpecStatus.Pending, ["WhiteColor"], ["WhiteColor"])
+            ]);
+
+        private async Task<Measurement> MeasureWhiteAwayFromTheDefaultAsync()
+            {
+            var location = MeasurementLocation.WhiteColor.ToString();
+            var measurement = new Measurement { Location = location, x = 0.55, y = 0.55, Lv = 100, T = 6500, IsValid = true };
+            _mockColorMeasurementService.Setup(s => s.MeasureAsync(It.IsAny<int>())).ReturnsAsync(measurement);
+            await ((RelayCommand)_viewModel.MeasureCommand).ExecuteAsync(location);
+            return measurement;
+            }
+
+        [Test]
+        public async Task ExecuteMeasureAsync_AfterTheSpecCheck_ComparesTheCoordinatesWithThoseOfTheSpecification()
+            {
+            _mockFileService.Setup(f => f.SerializeDevice(It.IsAny<DeviceUnderTest>())).Returns("{}");
+            _mockSpecEvaluationService.Setup(s => s.EvaluateAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new SpecEvaluationOutcome(EvaluationWithPrimaries(), null));
+            _viewModel.SelectedDeviceConfiguration = "TestConfig";
+            _viewModel.ExecuteApplySerialNumber("SN12345");
+            _viewModel.IsDeviceConnected = true;
+            _viewModel.IsDeviceCalibrated = true;
+            await Task.Delay(50);
+
+            await MeasureWhiteAwayFromTheDefaultAsync();
+
+            _mockDialogService.Verify(d => d.ShowMessage(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+            Assert.That(_viewModel.Results.Single(r => r.Location == MeasurementLocation.WhiteColor.ToString()).Lv, Is.EqualTo("100"));
+            }
+
+        [Test]
+        public async Task ExecuteMeasureAsync_BeforeTheSpecCheckAnswers_UsesTheDefaultCoordinates()
+            {
+            _mockFileService.Setup(f => f.SerializeDevice(It.IsAny<DeviceUnderTest>())).Returns("{}");
+            _mockSpecEvaluationService.Setup(s => s.EvaluateAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+                .Returns(new TaskCompletionSource<SpecEvaluationOutcome>().Task);
+            _viewModel.SelectedDeviceConfiguration = "TestConfig";
+            _viewModel.ExecuteApplySerialNumber("SN12345");
+            _viewModel.IsDeviceConnected = true;
+            _viewModel.IsDeviceCalibrated = true;
+
+            await MeasureWhiteAwayFromTheDefaultAsync();
+
+            _mockDialogService.Verify(d => d.ShowMessage(It.IsAny<string>(), It.IsAny<string>()), Times.Once);
+            }
+
+        [Test]
+        public async Task ExecuteMeasureAsync_AfterAnotherConfigurationIsChosen_ForgetsTheCoordinatesOfThePreviousOne()
+            {
+            _mockFileService.Setup(f => f.SerializeDevice(It.IsAny<DeviceUnderTest>())).Returns("{}");
+            bool answers = true;
+            var never = new TaskCompletionSource<SpecEvaluationOutcome>().Task;
+            _mockSpecEvaluationService.Setup(s => s.EvaluateAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+                .Returns(() => answers ? Task.FromResult(new SpecEvaluationOutcome(EvaluationWithPrimaries(), null)) : never);
+            _viewModel.SelectedDeviceConfiguration = "TestConfig";
+            _viewModel.ExecuteApplySerialNumber("SN12345");
+            _viewModel.IsDeviceConnected = true;
+            _viewModel.IsDeviceCalibrated = true;
+            await Task.Delay(50);
+
+            answers = false;
+            _viewModel.SelectedDeviceConfiguration = "OtherConfig";
+            await MeasureWhiteAwayFromTheDefaultAsync();
+
+            _mockDialogService.Verify(d => d.ShowMessage(It.IsAny<string>(), It.IsAny<string>()), Times.Once);
+            }
+
         [Test]
         public void UnreadIssues_CountWarningsWhileTheLogTabIsHiddenAndResetWhenItOpens()
             {

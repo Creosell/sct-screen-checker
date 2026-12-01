@@ -30,7 +30,8 @@ namespace ScreenChecker.Interfaces
         /// the rejected attempts of the point in a row.
         /// </summary>
         /// <param name="measurement">The measurement with its location.</param>
+        /// <param name="reference">Expected coordinates from the specification; null falls back to the sRGB primaries.</param>
         /// <returns>The verdict.</returns>
-        AcceptanceResult Assess(Measurement measurement);
+        AcceptanceResult Assess(Measurement measurement, PrimaryReference? reference = null);
     }
 }

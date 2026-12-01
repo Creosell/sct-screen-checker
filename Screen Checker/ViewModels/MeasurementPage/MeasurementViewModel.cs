@@ -34,6 +34,7 @@ namespace ScreenChecker.ViewModels.MeasurementPage
         private string _serialNumber = string.Empty;
         private bool _isSerialNumberConfirmed;
         private readonly IMeasurementAcceptance _acceptance;
+        private PrimaryReference? _specPrimaries;
         private readonly IDeviceConfigurationService _deviceConfigurationService;
         private readonly IReportGenerationService _reportGenerationService;
         private int _measurementTime = 2;
@@ -133,6 +134,7 @@ namespace ScreenChecker.ViewModels.MeasurementPage
                     OnPropertyChanged(nameof(HasSelectedDeviceConfiguration));
                     UpdateCommandsCanExecute();
                     UpdateSelectedConfigNodeHighlight();
+                    _specPrimaries = null;
                     RequestSpecCheck();
                     }
                 }
@@ -850,7 +852,7 @@ namespace ScreenChecker.ViewModels.MeasurementPage
 
         private void ProcessValidMeasurement(Measurement measurement, ref bool isSuccess, ref string message)
             {
-            switch (_acceptance.Assess(measurement))
+            switch (_acceptance.Assess(measurement, _specPrimaries))
                 {
                 case AcceptanceResult.Accepted:
                     ApplyMeasurementResult(measurement, ref message);
@@ -968,6 +970,7 @@ namespace ScreenChecker.ViewModels.MeasurementPage
                     break;
 
                 case SpecCheckResult.Evaluated evaluated:
+                    _specPrimaries ??= PrimaryReference.FromEvaluation(evaluated.Evaluation);
                     evaluated.Device.ApplyAttemptChoices(evaluated.Evaluation);
                     ShowAttempts(evaluated.Evaluation);
                     Spec.Show(evaluated.Evaluation, evaluated.MeasuredPoints, evaluated.TotalPoints);

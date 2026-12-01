@@ -54,7 +54,7 @@ dotnet test --filter "FullyQualifiedName~TestClassName.TestMethodName"
 | IDialogService | File dialogs, message boxes |
 | IMeasurementStatusService | Measurement state tracking |
 | IAttemptCounter | Rejected measurement attempts per point (instance state, no statics) |
-| IMeasurementAcceptance | Plausibility of a measurement (luminance, coordinates) and the retry policy: returns `Accepted`, `Rejected(reason, attempt)` or `ConfirmationNeeded(reason)`; dialogs and log stay in the view model |
+| IMeasurementAcceptance | Plausibility of a measurement (luminance, coordinates) and the retry policy; the expected coordinates are the `PrimaryReference` the view model passes in (typical values of the selected specification, read once from the first `Evaluated` after the configuration is chosen, reset when another is chosen) or `PrimaryReference.Default` (sRGB) as the fallback: returns `Accepted`, `Rejected(reason, attempt)` or `ConfirmationNeeded(reason)`; dialogs and log stay in the view model |
 | IDeviceConfigurationService | Scans the config directory and builds the device configuration tree (`IFileSystem`) |
 | IReportGenerationService | Runs `Report Generator.exe` through `IProcessRunner`: exit code to status, cancellation kills the process tree |
 | ISpecCheckCoordinator | Specification check of the measurement page (transient): builds the request, runs `ISpecEvaluationService`, answers only the latest request and delivers a typed `SpecCheckResult` on the UI thread |
