@@ -858,7 +858,7 @@
                                         HorizontalAlignment="Center"
                                         VerticalAlignment="Center"
                                         TextAlignment="Center"
-                                        TextWrapping="Wrap"
+                                        TextTrimming="CharacterEllipsis"
                                         Text="{Binding SelectedDeviceConfigurationDisplayName}">
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock">

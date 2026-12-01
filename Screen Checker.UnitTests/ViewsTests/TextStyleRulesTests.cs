@@ -178,7 +178,9 @@ namespace ScreenChecker.UnitTests.ViewsTests
             {
             // A text that is cut with an ellipsis must be readable whole somewhere: the tooltip of the text or of the control around it.
             // The fixed hints of the analyzer card are short constants that the layout tests keep whole.
-            string[] fixedHints = ["{DynamicResource DeviceCardNoAnalyzer}", "{DynamicResource DeviceCardPressCalibration}", "{DynamicResource DeviceCardCalibrating}"];
+            // The name on the device configuration button is cut with an ellipsis on purpose, without a tooltip.
+            string[] fixedHints = ["{DynamicResource DeviceCardNoAnalyzer}", "{DynamicResource DeviceCardPressCalibration}", "{DynamicResource DeviceCardCalibrating}",
+                "{Binding SelectedDeviceConfigurationDisplayName}"];
             var trimmed = Pages()
                 .SelectMany(p => p.Document.Descendants().Where(e => e.Name.LocalName == "TextBlock" && e.Attribute("TextTrimming") != null).Select(e => (p.File, Element: e)))
                 .Where(t => !fixedHints.Contains((string?)t.Element.Attribute("Text") ?? ""))
