@@ -11,9 +11,10 @@ namespace ScreenChecker.Interfaces
 
     /// <summary>
     /// Checks the measurements of a device against its specification using the report generator,
-    /// so that the rules of the final report and of the live check are the same.
+    /// so that the rules of the final report and of the live check are the same. Disposing it ends the generator
+    /// process that the service keeps between the requests.
     /// </summary>
-    public interface ISpecEvaluationService
+    public interface ISpecEvaluationService : IDisposable
         {
         /// <summary>
         /// Evaluates the device JSON (as saved by the application; measurements may be incomplete).

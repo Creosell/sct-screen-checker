@@ -57,6 +57,7 @@ dotnet test --filter "FullyQualifiedName~TestClassName.TestMethodName"
 | IMeasurementAcceptance | Plausibility of a measurement (luminance, coordinates) and the retry policy; the expected coordinates are the `PrimaryReference` the view model passes in (typical values of the selected specification, read once from the first `Evaluated` after the configuration is chosen, reset when another is chosen) or `PrimaryReference.Default` (sRGB) as the fallback: returns `Accepted`, `Rejected(reason, attempt)` or `ConfirmationNeeded(reason)`; dialogs and log stay in the view model |
 | IDeviceConfigurationService | Scans the config directory and builds the device configuration tree (`IFileSystem`) |
 | IReportGenerationService | Runs `Report Generator.exe` through `IProcessRunner`: exit code to status, cancellation kills the process tree |
+| ISpecEvaluationService | Specification check through `Report Generator.exe --evaluate-server`: the process stays alive (`ILineProcess`, one JSON line per request and per answer, answers matched by order, killed on timeout or cancelled write and started again by the next request); when the server cannot be used (older generator, start failure) every request runs `--evaluate -` through `IProcessRunner` |
 | ISpecCheckCoordinator | Specification check of the measurement page (transient): builds the request, runs `ISpecEvaluationService`, answers only the latest request and delivers a typed `SpecCheckResult` on the UI thread |
 | ILogService | Application log (singleton, registered without `TracingProxy`): text, warning/error entries of the Log tab, unread counter; the view model exposes it as `LogService` |
 | IPathProvider | Centralized path resolution (BaseDirectory, ConfigDirectory, DataDirectory) |
@@ -100,7 +101,7 @@ Device test specifications are YAML files in `Screen Checker/config/device_confi
 
 ## Version
 
-Current version: **1.5.0** (set in `Screen Checker\Screen Checker.csproj` — `AssemblyVersion` / `FileVersion`). See [CHANGELOG.md](CHANGELOG.md) for history.
+Current version: **1.5.1** (unreleased) (set in `Screen Checker\Screen Checker.csproj` — `AssemblyVersion` / `FileVersion`). See [CHANGELOG.md](CHANGELOG.md) for history.
 
 ## Localization
 

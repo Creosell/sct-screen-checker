@@ -34,6 +34,7 @@ namespace ScreenChecker
             services.AddSingleton<IDispatcher, WpfDispatcher>();
             services.AddSingleton<IPathProvider>(new PathProvider());
             services.AddSingleton<IProcessRunner, ProcessRunner>();
+            services.AddSingleton<ILineProcessFactory, LineProcessFactory>();
 
             // Core services
             AddService<ISettingsService, SettingsService>(services);

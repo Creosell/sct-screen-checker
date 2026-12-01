@@ -13,24 +13,7 @@ namespace ScreenChecker.Wrappers
         /// <inheritdoc/>
         public async Task<ProcessResult> RunAsync(string fileName, IReadOnlyList<string> arguments, string workingDirectory, string standardInput, TimeSpan timeout, CancellationToken cancellationToken)
             {
-            var startInfo = new ProcessStartInfo(fileName)
-                {
-                WorkingDirectory = workingDirectory,
-                UseShellExecute = false,
-                CreateNoWindow = true,
-                RedirectStandardInput = true,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
-                StandardInputEncoding = new UTF8Encoding(false),
-                StandardOutputEncoding = Encoding.UTF8,
-                StandardErrorEncoding = Encoding.UTF8
-                };
-            foreach (var argument in arguments)
-                {
-                startInfo.ArgumentList.Add(argument);
-                }
-
-            using var process = new Process { StartInfo = startInfo };
+            using var process = new Process { StartInfo = CreateStartInfo(fileName, arguments, workingDirectory) };
             process.Start();
 
             using var timeoutSource = new CancellationTokenSource(timeout);
@@ -54,6 +37,36 @@ namespace ScreenChecker.Wrappers
                 Kill(process);
                 throw;
                 }
+            }
+
+        /// <summary>
+        /// Builds the start info of a hidden console program whose standard streams are redirected and read as UTF-8
+        /// (the input is written without a BOM).
+        /// </summary>
+        /// <param name="fileName">Executable path.</param>
+        /// <param name="arguments">Command line arguments.</param>
+        /// <param name="workingDirectory">Working directory of the process.</param>
+        /// <returns>The start info.</returns>
+        internal static ProcessStartInfo CreateStartInfo(string fileName, IReadOnlyList<string> arguments, string workingDirectory)
+            {
+            var startInfo = new ProcessStartInfo(fileName)
+                {
+                WorkingDirectory = workingDirectory,
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardInput = true,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                StandardInputEncoding = new UTF8Encoding(false),
+                StandardOutputEncoding = Encoding.UTF8,
+                StandardErrorEncoding = Encoding.UTF8
+                };
+            foreach (var argument in arguments)
+                {
+                startInfo.ArgumentList.Add(argument);
+                }
+
+            return startInfo;
             }
 
         private static void Kill(Process process)
