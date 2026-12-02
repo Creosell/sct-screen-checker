@@ -8,7 +8,9 @@ namespace ScreenChecker.Views.Behaviors
     /// <summary>
     /// Draws an element at the interface size of the settings. A popup (the list of a combo box, a context menu, a tooltip) is a window
     /// of its own and does not take the scale the window draws its content with, so the root of a popup asks for it here. A menu or a tooltip
-    /// is also shrunk like the page of the window it opens over when that window is shrunk to the room (<see cref="MinimumSizeViewbox"/>).
+    /// is also shrunk like the page of the window it opens over when that window is shrunk to the room (<see cref="MinimumSizeViewbox"/>);
+    /// the shrink is read again every time the menu or the tooltip opens, because one that is opened again before its previous popup is
+    /// unloaded (the popup fades out) does not load again and would keep the shrink of the window of that time.
     /// </summary>
     internal static class UiScaled
         {
@@ -30,16 +32,38 @@ namespace ScreenChecker.Views.Behaviors
 
             element.Loaded -= OnLoaded;
             element.Unloaded -= OnUnloaded;
+            RemoveOpenedHandler(element);
             if ((bool)e.NewValue)
                 {
                 element.Loaded += OnLoaded;
                 element.Unloaded += OnUnloaded;
+                AddOpenedHandler(element);
                 if (element.IsLoaded) Attach(element);
                 }
             else
                 {
                 Detach(element);
                 }
+            }
+
+        private static void AddOpenedHandler(FrameworkElement element)
+            {
+            if (element is ContextMenu menu) menu.Opened += OnOpened;
+            else if (element is ToolTip tip) tip.Opened += OnOpened;
+            }
+
+        private static void RemoveOpenedHandler(FrameworkElement element)
+            {
+            if (element is ContextMenu menu) menu.Opened -= OnOpened;
+            else if (element is ToolTip tip) tip.Opened -= OnOpened;
+            }
+
+        /// <summary>
+        /// Draws a menu or a tooltip again at the scale of the moment it opens; one that is not attached yet is drawn when it loads.
+        /// </summary>
+        private static void OnOpened(object sender, RoutedEventArgs e)
+            {
+            if (Handlers.TryGetValue((FrameworkElement)sender, out var apply)) apply();
             }
 
         private static void OnLoaded(object sender, RoutedEventArgs e) => Attach((FrameworkElement)sender);
