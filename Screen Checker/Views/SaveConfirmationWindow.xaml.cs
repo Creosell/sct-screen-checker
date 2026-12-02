@@ -36,12 +36,12 @@ namespace ScreenChecker.Views
             if (confirmation.Incomplete)
                 {
                 IncompleteNote.Text = SaveNotFullNote;
-                IncompleteNote.Visibility = Visibility.Visible;
+                IncompleteBar.Visibility = Visibility.Visible;
                 }
 
             if (confirmation.Repeat.Count > 0)
                 {
-                RepeatHeader.Text = $"\u26A0 {SaveRepeatHeader}";
+                RepeatHeader.Text = SaveRepeatHeader;
                 RepeatHint.Text = SaveRepeatHint;
                 BuildRepeatTable(confirmation.Repeat);
                 RepeatSection.Visibility = Visibility.Visible;

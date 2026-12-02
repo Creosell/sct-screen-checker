@@ -162,7 +162,7 @@ namespace ScreenChecker.UnitTests.ServicesTests
 
             await _session.CalibrateAsync(_outcomes.Add);
 
-            _dialog.Verify(d => d.ShowMessage(It.Is<string>(m => m.Contains("com")), It.IsAny<string>()), Times.Once);
+            _dialog.Verify(d => d.ShowError(It.Is<string>(m => m.Contains("com")), It.IsAny<string>()), Times.Once);
             Assert.That(_outcomes.Single(), Is.InstanceOf<CalibrationOutcome.CalibrationFailed>());
         }
 

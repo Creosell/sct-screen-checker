@@ -541,7 +541,7 @@ namespace ScreenChecker.ViewModels.MeasurementPage
                 case CalibrationOutcome.CalibrationFailed:
                 case CalibrationOutcome.Faulted:
                     Flash(ZeroCalibrationFeedback, false);
-                    _dialogService.ShowMessage($"{ErrAtCalibration}", $"{Err}");
+                    _dialogService.ShowError($"{ErrAtCalibration}", $"{Err}");
                     break;
 
                 case CalibrationOutcome.ChannelNotConfirmed:
@@ -564,7 +564,7 @@ namespace ScreenChecker.ViewModels.MeasurementPage
                 {
                 if (_currentDevice == null || string.IsNullOrWhiteSpace(_currentDevice.SerialNumber) || _currentDevice.Measurements.Count == 0)
                     {
-                    _dialogService.ShowMessage($"{SaveJSONErrDeviceIsEmpty}", $"{Err}");
+                    _dialogService.ShowError($"{SaveJSONErrDeviceIsEmpty}", $"{Err}");
                     Flash(SaveFeedback, false);
                     return false;
                     }
@@ -588,7 +588,7 @@ namespace ScreenChecker.ViewModels.MeasurementPage
             catch (Exception ex)
                 {
                 Log(ErrUnexpected, [ex.Message], LogSeverity.Error);
-                _dialogService.ShowMessage($"{SaveJSONErrForSN}: {ex.Message}", $"{Err}");
+                _dialogService.ShowError($"{SaveJSONErrForSN}\n{ex.Message}", $"{Err}");
                 Flash(SaveFeedback, false);
                 return false;
                 }
@@ -634,7 +634,7 @@ namespace ScreenChecker.ViewModels.MeasurementPage
                     }
                 catch (Exception ex)
                     {
-                    _dialogService.ShowMessage($"{ErrMsgLangSwitchFailed}: {ex.Message}", $"{Err}");
+                    _dialogService.ShowError($"{ErrMsgLangSwitchFailed}\n{ex.Message}", $"{Err}");
                     }
                 }
             }
@@ -671,7 +671,7 @@ namespace ScreenChecker.ViewModels.MeasurementPage
                 }
             catch (Exception ex)
                 {
-                _dialogService.ShowMessage($"{UnexpectedMeasurementErr} '{measurementLocation}': {ex.Message}", $"{Err}");
+                _dialogService.ShowError($"{UnexpectedMeasurementErr} '{measurementLocation}'\n{ex.Message}", $"{Err}");
                 messageWithMeasuredValues = $"{Err}: {ex.Message}";
                 }
             finally
@@ -703,7 +703,7 @@ namespace ScreenChecker.ViewModels.MeasurementPage
                 {
                 IsSerialNumberConfirmed = false;
                 Flash(SerialFeedback, false);
-                _dialogService.ShowMessage($"{IncorrectFormatForSNErr}", $"{Err}");
+                _dialogService.ShowError($"{IncorrectFormatForSNErr}", $"{Err}");
                 return;
                 }
 
@@ -719,7 +719,7 @@ namespace ScreenChecker.ViewModels.MeasurementPage
                     {
                     IsSerialNumberConfirmed = false;
                     Log(ErrWithArg, [ex.Message], LogSeverity.Error);
-                    _dialogService.ShowMessage(ex.Message, $"{Err} SN");
+                    _dialogService.ShowError(ex.Message, $"{Err} SN");
                     SerialNumber = "";
                     _currentDevice = null;
                     }
@@ -844,7 +844,7 @@ namespace ScreenChecker.ViewModels.MeasurementPage
                 {
                 if (string.IsNullOrWhiteSpace(SerialNumber))
                     {
-                    _dialogService.ShowMessage($"{FillSN}", $"{Err}");
+                    _dialogService.ShowError($"{FillSN}", $"{Err}");
                     message = $"{NoSNErr}";
                     UpdateMeasurementStatus(location, false, message);
                     return false;
@@ -868,7 +868,7 @@ namespace ScreenChecker.ViewModels.MeasurementPage
                     break;
 
                 case AcceptanceResult.Rejected rejected:
-                    _dialogService.ShowMessage($"{rejected.Reason} \n{PleaseTryToMeasureAgain}", $"{Warning}");
+                    _dialogService.ShowWarning($"{rejected.Reason} \n{PleaseTryToMeasureAgain}", $"{Warning}");
                     message = $"{FailedMeasurementForLocation}: {measurement.Location}.\n ({Attempt} {rejected.Attempt}). {PleaseTryToMeasureAgain}";
                     string reason = System.Text.RegularExpressions.Regex.Replace(rejected.Reason, @"\s+", " ").Trim();
                     Log($"{FailedMeasurementForLocation}: {LocalizedLocation(measurement.Location)} ({Attempt} {rejected.Attempt}). {reason}", severity: LogSeverity.Warning);

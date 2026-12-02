@@ -28,21 +28,29 @@ namespace ScreenChecker.Services
             }
 
         /// <summary>
-        /// Displays Yes/No question dialog and returns user's choice.
+        /// Displays Yes/No question dialog (yellow bar, it asks to confirm an action) and returns user's choice.
         /// </summary>
         /// <param name="message">Question message text.</param>
         /// <param name="caption">Dialog window caption.</param>
         /// <returns>True if user clicked Yes, false if user clicked No.</returns>
         public bool ShowQuestion(string message, string caption) =>
-            _messageBox.Show(message, caption, MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
+            _messageBox.Show(message, caption, MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes;
 
         /// <summary>
-        /// Displays information message dialog with OK button.
+        /// Displays an error dialog with OK button (red bar).
         /// </summary>
-        /// <param name="message">Information message text.</param>
+        /// <param name="message">Error message text.</param>
         /// <param name="caption">Dialog window caption.</param>
-        public void ShowMessage(string message, string caption) =>
-            _messageBox.Show(message, caption, MessageBoxButton.OK, MessageBoxImage.Information);
+        public void ShowError(string message, string caption) =>
+            _messageBox.Show(message, caption, MessageBoxButton.OK, MessageBoxImage.Error);
+
+        /// <summary>
+        /// Displays a warning dialog with OK button (yellow bar).
+        /// </summary>
+        /// <param name="message">Warning message text.</param>
+        /// <param name="caption">Dialog window caption.</param>
+        public void ShowWarning(string message, string caption) =>
+            _messageBox.Show(message, caption, MessageBoxButton.OK, MessageBoxImage.Warning);
 
         /// <summary>
         /// Displays a modal dialog with two custom-labelled buttons.

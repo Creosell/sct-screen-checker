@@ -58,12 +58,16 @@
         <!--  The remarks scroll when they do not fit the screen; the question and the buttons stay in view  -->
         <ScrollViewer VerticalScrollBarVisibility="Auto">
             <StackPanel Grid.IsSharedSizeScope="True">
-                <TextBlock
-                    x:Name="IncompleteNote"
-                    Margin="0,0,0,14"
-                    Foreground="{DynamicResource StatusWarnText}"
-                    TextWrapping="Wrap"
-                    Visibility="Collapsed" />
+                <!--  The bar on the left has the color of the kind of the message, like in the other dialogs  -->
+                <Border
+                    x:Name="IncompleteBar"
+                    Margin="0,0,0,18"
+                    Padding="14,2,0,2"
+                    BorderBrush="{DynamicResource StatusWarnDot}"
+                    BorderThickness="4,0,0,0"
+                    Visibility="Collapsed">
+                    <TextBlock x:Name="IncompleteNote" TextWrapping="Wrap" />
+                </Border>
                 <StackPanel x:Name="RepeatSection" Margin="0,0,0,16" Visibility="Collapsed">
                     <TextBlock
                         x:Name="RepeatHeader"

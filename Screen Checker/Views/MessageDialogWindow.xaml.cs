@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Controls;
 
 namespace ScreenChecker.Views
     {
@@ -25,12 +26,14 @@ namespace ScreenChecker.Views
         /// <param name="message">Message text.</param>
         /// <param name="caption">Window title.</param>
         /// <param name="buttons">OK or YesNo; other sets are shown as OK.</param>
-        public MessageDialogWindow(string message, string caption, MessageBoxButton buttons)
+        /// <param name="icon">The kind of the message: Error and Warning color the bar on the left, any other kind keeps it neutral.</param>
+        public MessageDialogWindow(string message, string caption, MessageBoxButton buttons, MessageBoxImage icon = MessageBoxImage.None)
             {
             InitializeComponent();
             Title = caption;
             UiMetrics.ScaleDialog(this, MaxWidth, Math.Min(UiMetrics.WorkArea.Height - 40, MaxDialogHeight));
-            ShowMessage(message);
+            AccentBar.SetResourceReference(Border.BorderBrushProperty, DialogText.AccentKey(icon));
+            DialogText.Show(TitleText, MessageText, message);
 
             if (buttons == MessageBoxButton.YesNo)
                 {
@@ -47,25 +50,6 @@ namespace ScreenChecker.Views
                 }
 
             Result = _secondaryResult;
-            }
-
-        /// <summary>
-        /// Shows the message; when it has several paragraphs the last one (the question) is shown apart at the bottom.
-        /// </summary>
-        private void ShowMessage(string message)
-            {
-            var normalized = message.Replace("\r\n", "\n");
-            int split = normalized.LastIndexOf("\n\n", StringComparison.Ordinal);
-            if (split < 0)
-                {
-                MessageText.Text = message;
-                return;
-                }
-
-            MessageText.Text = normalized[..split].TrimEnd();
-            QuestionText.Text = normalized[(split + 2)..].Trim();
-            QuestionText.Visibility = QuestionSeparator.Visibility = Visibility.Visible;
-            MessageText.Margin = new Thickness(0, 0, 0, 16);
             }
 
         private static string Caption(string resourceKey, string fallback) =>

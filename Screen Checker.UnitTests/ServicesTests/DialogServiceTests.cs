@@ -35,7 +35,7 @@ namespace ScreenChecker.UnitTests.ServicesTests
                 It.IsAny<string>(), // Любая строка для messageBoxText
                 It.IsAny<string>(), // Любая строка для caption
                 MessageBoxButton.YesNo, // Должна быть кнопка YesNo
-                MessageBoxImage.Question // Должна быть иконка Question
+                MessageBoxImage.Warning // Должна быть иконка Warning
             )).Returns(MessageBoxResult.Yes);
 
             // Act
@@ -49,7 +49,7 @@ namespace ScreenChecker.UnitTests.ServicesTests
                 testMessage,
                 testCaption,
                 MessageBoxButton.YesNo,
-                MessageBoxImage.Question
+                MessageBoxImage.Warning
             ), Times.Once);
         }
 
@@ -62,7 +62,7 @@ namespace ScreenChecker.UnitTests.ServicesTests
 
             // Настраиваем мок для возврата No
             _mockMessageBox.Setup(m => m.Show(
-                It.IsAny<string>(), It.IsAny<string>(), MessageBoxButton.YesNo, MessageBoxImage.Question
+                It.IsAny<string>(), It.IsAny<string>(), MessageBoxButton.YesNo, MessageBoxImage.Warning
             )).Returns(MessageBoxResult.No);
 
             // Act
@@ -71,34 +71,25 @@ namespace ScreenChecker.UnitTests.ServicesTests
             // Assert
             Assert.That(result, Is.False, "ShowQuestion should return false if MessageBoxResult is No.");
             _mockMessageBox.Verify(m => m.Show(
-                testMessage, testCaption, MessageBoxButton.YesNo, MessageBoxImage.Question
+                testMessage, testCaption, MessageBoxButton.YesNo, MessageBoxImage.Warning
             ), Times.Once);
         }
 
         [Test]
-        public void ShowMessage_CallsMessageBoxShowWithCorrectParameters()
+        public void ShowError_ShowsAnOkDialogOfTheErrorKind()
         {
-            // Arrange
-            string testMessage = "Test info message.";
-            string testCaption = "Info";
+            _dialogService.ShowError("Test error.", "Error");
 
-            // Настраиваем мок: когда Show будет вызван, он ничего не должен возвращать (void метод),
-            // но мы хотим проверить, что он был вызван с правильными параметрами.
-            // Moq автоматически ничего не делает для void методов, поэтому просто настраиваем Verify.
+            _mockMessageBox.Verify(m => m.Show("Test error.", "Error", MessageBoxButton.OK, MessageBoxImage.Error), Times.Once);
+            _mockMessageBox.VerifyNoOtherCalls();
+        }
 
-            // Act
-            _dialogService.ShowMessage(testMessage, testCaption);
+        [Test]
+        public void ShowWarning_ShowsAnOkDialogOfTheWarningKind()
+        {
+            _dialogService.ShowWarning("Test warning.", "Warning");
 
-            // Assert
-            // Проверяем, что метод Show был вызван ровно один раз с нужными аргументами
-            _mockMessageBox.Verify(m => m.Show(
-                testMessage,
-                testCaption,
-                MessageBoxButton.OK,
-                MessageBoxImage.Information
-            ), Times.Once);
-
-            // Также можно убедиться, что не было других вызовов Show с другими параметрами
+            _mockMessageBox.Verify(m => m.Show("Test warning.", "Warning", MessageBoxButton.OK, MessageBoxImage.Warning), Times.Once);
             _mockMessageBox.VerifyNoOtherCalls();
         }
 

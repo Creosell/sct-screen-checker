@@ -16,27 +16,41 @@ namespace ScreenChecker.Views
         /// <summary>
         /// Initializes the dialog.
         /// </summary>
-        /// <param name="message">Message shown above the buttons.</param>
+        /// <param name="message">Message shown above the buttons: its first short line is the title, the rest explains it.</param>
         /// <param name="caption">Window title.</param>
-        /// <param name="firstOption">Caption of the first button.</param>
-        /// <param name="secondOption">Caption of the second button.</param>
+        /// <param name="firstOption">Caption of the first button: the first line is the choice, the rest says what it does.</param>
+        /// <param name="secondOption">Caption of the second button, written like the first.</param>
         public ChoiceDialogWindow(string message, string caption, string firstOption, string secondOption)
             {
             InitializeComponent();
             Title = caption;
             UiMetrics.ScaleDialog(this, MaxWidth, MaxHeight);
-            MessageText.Text = message;
-            FirstButton.Content = WrappedCaption(firstOption);
-            SecondButton.Content = WrappedCaption(secondOption);
+            DialogText.Show(TitleText, MessageText, message);
+            FirstButton.Content = OptionContent(firstOption);
+            SecondButton.Content = OptionContent(secondOption);
             }
 
         /// <summary>
-        /// Builds the content of a button so that a long caption wraps onto further lines instead of running out of the button.
+        /// Builds the content of a button: the choice in bold and, under it, what it does in a quieter line; a long text wraps onto
+        /// further lines instead of running out of the button.
         /// </summary>
-        /// <param name="caption">Caption of the button.</param>
-        /// <returns>A wrapping, centered text block.</returns>
-        private static TextBlock WrappedCaption(string caption) =>
-            new() { Text = caption, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center };
+        /// <param name="option">Caption of the button.</param>
+        /// <returns>A panel of one or two wrapping text blocks aligned to the left.</returns>
+        private static StackPanel OptionContent(string option)
+            {
+            var (title, details) = DialogText.Split(option);
+            var panel = new StackPanel();
+            panel.Children.Add(new TextBlock { Text = title ?? details, FontWeight = title == null ? FontWeights.Normal : FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap });
+            if (title != null && details.Length > 0)
+                {
+                var note = new TextBlock { Text = details, Opacity = 0.8, TextWrapping = TextWrapping.Wrap };
+                DialogText.Quiet(note);
+                note.ClearValue(TextBlock.ForegroundProperty);
+                panel.Children.Add(note);
+                }
+
+            return panel;
+            }
 
         private void FirstButton_Click(object sender, RoutedEventArgs e) => Choose(0);
 

@@ -16,11 +16,18 @@ namespace ScreenChecker.Interfaces
         bool ShowQuestion(string message, string caption);
 
         /// <summary>
-        /// Displays an informational message dialog with OK button.
+        /// Displays an error dialog with OK button: the first short line is the title, the rest explains it.
         /// </summary>
         /// <param name="message">The message to display.</param>
         /// <param name="caption">The dialog title.</param>
-        void ShowMessage(string message, string caption);
+        void ShowError(string message, string caption);
+
+        /// <summary>
+        /// Displays a warning dialog with OK button.
+        /// </summary>
+        /// <param name="message">The message to display.</param>
+        /// <param name="caption">The dialog title.</param>
+        void ShowWarning(string message, string caption);
 
         /// <summary>
         /// Displays a dialog with two custom-labelled options.

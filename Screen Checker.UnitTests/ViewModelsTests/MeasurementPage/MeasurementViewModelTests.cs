@@ -322,7 +322,7 @@ namespace ScreenChecker.UnitTests.ViewModelsTests.MeasurementPage
 
             // Assert
             Assert.That(_viewModel.IsSerialNumberConfirmed, Is.False);
-            _mockDialogService.Verify(d => d.ShowMessage(It.IsAny<string>(), It.IsAny<string>()), Times.Once);
+            _mockDialogService.Verify(d => d.ShowError(It.IsAny<string>(), It.IsAny<string>()), Times.Once);
             }
 
         [Test]
@@ -515,7 +515,7 @@ namespace ScreenChecker.UnitTests.ViewModelsTests.MeasurementPage
             await ((RelayCommand)_viewModel.ZeroCalibrationCommand).ExecuteAsync(null);
 
             // Assert
-            _mockDialogService.Verify(d => d.ShowMessage(It.IsAny<string>(), It.IsAny<string>()), Times.Once);
+            _mockDialogService.Verify(d => d.ShowError(It.IsAny<string>(), It.IsAny<string>()), Times.Once);
             // ExecuteDisconnect(force: true) is called to cleanup COM objects on calibration failure
             _mockColorMeasurementService.Verify(s => s.Disconnect(), Times.Once);
             }
@@ -722,7 +722,7 @@ namespace ScreenChecker.UnitTests.ViewModelsTests.MeasurementPage
 
             // Assert - CanExecute returns false, so method returns early without showing dialog
             Assert.That(result, Is.False);
-            _mockDialogService.Verify(d => d.ShowMessage(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+            _mockDialogService.Verify(d => d.ShowError(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
             }
 
         [Test]
@@ -737,7 +737,7 @@ namespace ScreenChecker.UnitTests.ViewModelsTests.MeasurementPage
 
             // Assert - CanExecute returns false when no measurements, so method returns early
             Assert.That(result, Is.False);
-            _mockDialogService.Verify(d => d.ShowMessage(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+            _mockDialogService.Verify(d => d.ShowError(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
             }
 
         [Test]
@@ -857,7 +857,7 @@ namespace ScreenChecker.UnitTests.ViewModelsTests.MeasurementPage
             await ((RelayCommand)_viewModel.UploadReportsCommand).ExecuteAsync(null);
 
             // Assert
-            _mockDialogService.Verify(d => d.ShowMessage(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+            _mockDialogService.Verify(d => d.ShowError(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
             _mockUploadService.Verify(u => u.UploadReportsAsync(), Times.Once);
             }
 
@@ -943,7 +943,7 @@ namespace ScreenChecker.UnitTests.ViewModelsTests.MeasurementPage
 
             // Assert - CanExecute returns false when SerialNumber is empty, so command doesn't execute
             _mockColorMeasurementService.Verify(s => s.MeasureAsync(It.IsAny<int>()), Times.Never);
-            _mockDialogService.Verify(d => d.ShowMessage(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+            _mockDialogService.Verify(d => d.ShowError(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
             }
 
         [Test]
@@ -1047,7 +1047,7 @@ namespace ScreenChecker.UnitTests.ViewModelsTests.MeasurementPage
 
             await MeasureWhiteAwayFromTheDefaultAsync();
 
-            _mockDialogService.Verify(d => d.ShowMessage(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+            _mockDialogService.Verify(d => d.ShowError(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
             Assert.That(_viewModel.Results.Single(r => r.Location == MeasurementLocation.WhiteColor.ToString()).Lv, Is.EqualTo("100"));
             }
 
@@ -1064,7 +1064,7 @@ namespace ScreenChecker.UnitTests.ViewModelsTests.MeasurementPage
 
             await MeasureWhiteAwayFromTheDefaultAsync();
 
-            _mockDialogService.Verify(d => d.ShowMessage(It.IsAny<string>(), It.IsAny<string>()), Times.Once);
+            _mockDialogService.Verify(d => d.ShowWarning(It.IsAny<string>(), It.IsAny<string>()), Times.Once);
             }
 
         [Test]
@@ -1085,7 +1085,7 @@ namespace ScreenChecker.UnitTests.ViewModelsTests.MeasurementPage
             _viewModel.SelectedDeviceConfiguration = "OtherConfig";
             await MeasureWhiteAwayFromTheDefaultAsync();
 
-            _mockDialogService.Verify(d => d.ShowMessage(It.IsAny<string>(), It.IsAny<string>()), Times.Once);
+            _mockDialogService.Verify(d => d.ShowWarning(It.IsAny<string>(), It.IsAny<string>()), Times.Once);
             }
 
         [Test]
@@ -1589,7 +1589,7 @@ namespace ScreenChecker.UnitTests.ViewModelsTests.MeasurementPage
             Assert.DoesNotThrowAsync(async () =>
                 await ((RelayCommand)_viewModel.MeasureCommand).ExecuteAsync(location));
 
-            _mockDialogService.Verify(d => d.ShowMessage(It.IsAny<string>(), It.IsAny<string>()), Times.Once);
+            _mockDialogService.Verify(d => d.ShowError(It.IsAny<string>(), It.IsAny<string>()), Times.Once);
             }
 
         // --- Тесты для MeasurementValidation ---
@@ -1613,13 +1613,13 @@ namespace ScreenChecker.UnitTests.ViewModelsTests.MeasurementPage
                 };
 
             _mockColorMeasurementService.Setup(s => s.MeasureAsync(It.IsAny<int>())).ReturnsAsync(measurement);
-            _mockDialogService.Setup(d => d.ShowMessage(It.IsAny<string>(), It.IsAny<string>()));
+            _mockDialogService.Setup(d => d.ShowWarning(It.IsAny<string>(), It.IsAny<string>()));
 
             // Act
             await ((RelayCommand)_viewModel.MeasureCommand).ExecuteAsync(location);
 
             // Assert - should show retry dialog due to validation failure
-            _mockDialogService.Verify(d => d.ShowMessage(It.Is<string>(msg => msg.Contains("unexpectedly high") || msg.Contains("too high")), It.IsAny<string>()), Times.Once);
+            _mockDialogService.Verify(d => d.ShowWarning(It.Is<string>(msg => msg.Contains("unexpectedly high") || msg.Contains("too high")), It.IsAny<string>()), Times.Once);
             }
 
         [Test]
@@ -1646,7 +1646,7 @@ namespace ScreenChecker.UnitTests.ViewModelsTests.MeasurementPage
             await ((RelayCommand)_viewModel.MeasureCommand).ExecuteAsync(location);
 
             // Assert - should not show error dialog
-            _mockDialogService.Verify(d => d.ShowMessage(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+            _mockDialogService.Verify(d => d.ShowError(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
             Assert.That(_viewModel.CurrentDevice!.Measurements.Count, Is.EqualTo(1));
             }
 
@@ -1669,13 +1669,13 @@ namespace ScreenChecker.UnitTests.ViewModelsTests.MeasurementPage
                 };
 
             _mockColorMeasurementService.Setup(s => s.MeasureAsync(It.IsAny<int>())).ReturnsAsync(measurement);
-            _mockDialogService.Setup(d => d.ShowMessage(It.IsAny<string>(), It.IsAny<string>()));
+            _mockDialogService.Setup(d => d.ShowWarning(It.IsAny<string>(), It.IsAny<string>()));
 
             // Act
             await ((RelayCommand)_viewModel.MeasureCommand).ExecuteAsync(location);
 
             // Assert
-            _mockDialogService.Verify(d => d.ShowMessage(It.IsAny<string>(), It.IsAny<string>()), Times.Once);
+            _mockDialogService.Verify(d => d.ShowWarning(It.IsAny<string>(), It.IsAny<string>()), Times.Once);
             }
 
         [Test]
@@ -1697,13 +1697,13 @@ namespace ScreenChecker.UnitTests.ViewModelsTests.MeasurementPage
                 };
 
             _mockColorMeasurementService.Setup(s => s.MeasureAsync(It.IsAny<int>())).ReturnsAsync(measurement);
-            _mockDialogService.Setup(d => d.ShowMessage(It.IsAny<string>(), It.IsAny<string>()));
+            _mockDialogService.Setup(d => d.ShowWarning(It.IsAny<string>(), It.IsAny<string>()));
 
             // Act
             await ((RelayCommand)_viewModel.MeasureCommand).ExecuteAsync(location);
 
             // Assert
-            _mockDialogService.Verify(d => d.ShowMessage(It.Is<string>(msg => msg.Contains("out of expected range")), It.IsAny<string>()), Times.Once);
+            _mockDialogService.Verify(d => d.ShowWarning(It.Is<string>(msg => msg.Contains("out of expected range")), It.IsAny<string>()), Times.Once);
             }
 
         [Test]
@@ -1730,7 +1730,7 @@ namespace ScreenChecker.UnitTests.ViewModelsTests.MeasurementPage
             await ((RelayCommand)_viewModel.MeasureCommand).ExecuteAsync(location);
 
             // Assert - should not show error dialog
-            _mockDialogService.Verify(d => d.ShowMessage(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+            _mockDialogService.Verify(d => d.ShowError(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
             Assert.That(_viewModel.CurrentDevice!.Measurements.Count, Is.EqualTo(1));
             }
 
@@ -1758,7 +1758,7 @@ namespace ScreenChecker.UnitTests.ViewModelsTests.MeasurementPage
             await ((RelayCommand)_viewModel.MeasureCommand).ExecuteAsync(location);
 
             // Assert
-            _mockDialogService.Verify(d => d.ShowMessage(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+            _mockDialogService.Verify(d => d.ShowError(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
             Assert.That(_viewModel.CurrentDevice!.Measurements.Count, Is.EqualTo(1));
             }
 
@@ -1786,7 +1786,7 @@ namespace ScreenChecker.UnitTests.ViewModelsTests.MeasurementPage
             await ((RelayCommand)_viewModel.MeasureCommand).ExecuteAsync(location);
 
             // Assert
-            _mockDialogService.Verify(d => d.ShowMessage(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+            _mockDialogService.Verify(d => d.ShowError(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
             Assert.That(_viewModel.CurrentDevice!.Measurements.Count, Is.EqualTo(1));
             }
 
@@ -1814,7 +1814,7 @@ namespace ScreenChecker.UnitTests.ViewModelsTests.MeasurementPage
             await ((RelayCommand)_viewModel.MeasureCommand).ExecuteAsync(location);
 
             // Assert
-            _mockDialogService.Verify(d => d.ShowMessage(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+            _mockDialogService.Verify(d => d.ShowError(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
             Assert.That(_viewModel.CurrentDevice!.Measurements.Count, Is.EqualTo(1));
             }
 
@@ -1839,13 +1839,13 @@ namespace ScreenChecker.UnitTests.ViewModelsTests.MeasurementPage
                 };
 
             _mockColorMeasurementService.Setup(s => s.MeasureAsync(It.IsAny<int>())).ReturnsAsync(invalidMeasurement);
-            _mockDialogService.Setup(d => d.ShowMessage(It.IsAny<string>(), It.IsAny<string>()));
+            _mockDialogService.Setup(d => d.ShowWarning(It.IsAny<string>(), It.IsAny<string>()));
 
             // Act
             await ((RelayCommand)_viewModel.MeasureCommand).ExecuteAsync(location);
 
             // Assert - first attempt should show retry dialog
-            _mockDialogService.Verify(d => d.ShowMessage(It.IsAny<string>(), It.IsAny<string>()), Times.Once);
+            _mockDialogService.Verify(d => d.ShowWarning(It.IsAny<string>(), It.IsAny<string>()), Times.Once);
             }
 
         [Test]
@@ -1867,7 +1867,7 @@ namespace ScreenChecker.UnitTests.ViewModelsTests.MeasurementPage
                 };
 
             _mockColorMeasurementService.Setup(s => s.MeasureAsync(It.IsAny<int>())).ReturnsAsync(invalidMeasurement);
-            _mockDialogService.Setup(d => d.ShowMessage(It.IsAny<string>(), It.IsAny<string>()));
+            _mockDialogService.Setup(d => d.ShowError(It.IsAny<string>(), It.IsAny<string>()));
             _mockDialogService.Setup(d => d.ShowQuestion(It.IsAny<string>(), It.IsAny<string>())).Returns(false);
 
             // Act - first attempt
@@ -1898,7 +1898,7 @@ namespace ScreenChecker.UnitTests.ViewModelsTests.MeasurementPage
                 };
 
             _mockColorMeasurementService.Setup(s => s.MeasureAsync(It.IsAny<int>())).ReturnsAsync(invalidMeasurement);
-            _mockDialogService.Setup(d => d.ShowMessage(It.IsAny<string>(), It.IsAny<string>()));
+            _mockDialogService.Setup(d => d.ShowError(It.IsAny<string>(), It.IsAny<string>()));
             _mockDialogService.Setup(d => d.ShowQuestion(It.IsAny<string>(), It.IsAny<string>())).Returns(true);
 
             // Act - first attempt (retry)
@@ -1930,7 +1930,7 @@ namespace ScreenChecker.UnitTests.ViewModelsTests.MeasurementPage
                 };
 
             _mockColorMeasurementService.Setup(s => s.MeasureAsync(It.IsAny<int>())).ReturnsAsync(invalidMeasurement);
-            _mockDialogService.Setup(d => d.ShowMessage(It.IsAny<string>(), It.IsAny<string>()));
+            _mockDialogService.Setup(d => d.ShowError(It.IsAny<string>(), It.IsAny<string>()));
             _mockDialogService.Setup(d => d.ShowQuestion(It.IsAny<string>(), It.IsAny<string>())).Returns(false);
 
             // Act - first attempt (retry)

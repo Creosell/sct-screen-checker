@@ -177,7 +177,7 @@ namespace ScreenChecker.Services
                 }
             catch (Exception ex)
                 {
-                _dialogService.ShowMessage($"{ErrUnexpected}: {ex.Message}", $"{Err}");
+                _dialogService.ShowError($"{ErrUnexpected}\n{ex.Message}", $"{Err}");
                 }
             StateRefreshed?.Invoke(this, EventArgs.Empty);
             }

@@ -35,12 +35,12 @@ namespace ScreenChecker.UnitTests.ViewsTests.Layout
                 var repeats = page.ViewModel.Spec.BuildSaveConfirmation(incomplete: true)!.Repeat;
                 page.ViewModel.Spec.Show(evaluation, measuredPoints: 14, totalPoints: 14);
                 var saveConfirmation = new SaveConfirmation(true, repeats, page.ViewModel.Spec.BuildSaveConfirmation(incomplete: true)!.Remarks);
-                string systemError = $"{SaveJSONErrForSN}: The process cannot access the file 'C:\\Users\\Operator\\Documents\\Screen Checker\\data\\12345678901234567890_20261126_123456.json' because it is being used by another process.";
+                string systemError = $"{SaveJSONErrForSN}\nThe process cannot access the file 'C:\\Users\\Operator\\Documents\\Screen Checker\\data\\12345678901234567890_20261126_123456.json' because it is being used by another process.";
 
                 var dialogs = new List<(string Name, Window Window)>
                     {
                     ("confirmation of saving", new SaveConfirmationWindow(saveConfirmation, Warning)),
-                    ("error with a system message", new MessageDialogWindow(systemError, Err, MessageBoxButton.OK)),
+                    ("error with a system message", new MessageDialogWindow(systemError, Err, MessageBoxButton.OK, MessageBoxImage.Error)),
                     ("choice of the channel", new ChoiceDialogWindow(
                         string.Format(ChannelMismatchMessage, "98 (WWWWWWWWWW)", "99 (MMMMMMMMMM)"), ChannelMismatchTitle,
                         string.Format(UseProbeChannel, "99 (MMMMMMMMMM)"), string.Format(UseLastChannel, "98 (WWWWWWWWWW)")))

@@ -21,7 +21,7 @@ namespace ScreenChecker.Wrappers
         /// <returns>A MessageBoxResult value that specifies which message box button the user clicked.</returns>
         public MessageBoxResult Show(string messageBoxText, string caption, MessageBoxButton button, MessageBoxImage icon)
         {
-            var dialog = new MessageDialogWindow(messageBoxText, caption, button);
+            var dialog = new MessageDialogWindow(messageBoxText, caption, button, icon);
             if (Application.Current?.MainWindow is { IsVisible: true } owner)
             {
                 dialog.Owner = owner;

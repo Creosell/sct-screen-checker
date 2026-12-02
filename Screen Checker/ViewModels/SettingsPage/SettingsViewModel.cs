@@ -452,7 +452,7 @@ namespace ScreenChecker.ViewModels.SettingsPage
                 }
 
             _validationFailed = true;
-            _dialogService.ShowMessage(string.Format(AllowedRange, FormatRange(range, unit)), Err);
+            _dialogService.ShowError(string.Format(AllowedRange, FormatRange(range, unit)), Err);
             result = saved is double previous && previous >= range.Min && previous <= range.Max ? previous : defaultValue;
             setText(FormatValue(result));
             return result;
@@ -468,7 +468,7 @@ namespace ScreenChecker.ViewModels.SettingsPage
             if (!int.TryParse(channel, out int result) || result < AppConstants.ColorAnalyzer.MinChannel || result > AppConstants.ColorAnalyzer.MaxChannel)
                 {
                 _validationFailed = true;
-                _dialogService.ShowMessage(
+                _dialogService.ShowError(
                     !int.TryParse(channel, out _)
                         ? InvalidChannelFormat
                         : string.Format(AvailableChannels, AppConstants.ColorAnalyzer.MinChannel, AppConstants.ColorAnalyzer.MaxChannel),

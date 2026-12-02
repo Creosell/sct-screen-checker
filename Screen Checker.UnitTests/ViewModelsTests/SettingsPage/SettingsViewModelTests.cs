@@ -467,7 +467,7 @@ namespace ScreenChecker.UnitTests.ViewModelsTests.SettingsPage
             tempViewModel.SaveSettingsCommand.Execute(null);
 
             // Проверяем, что валидация прошла без ошибки (99 допустим)
-            _mockDialogService.Verify(d => d.ShowMessage(
+            _mockDialogService.Verify(d => d.ShowError(
                 It.IsAny<string>(),
                 It.IsAny<string>()
             ), Times.Never());
@@ -485,7 +485,7 @@ namespace ScreenChecker.UnitTests.ViewModelsTests.SettingsPage
 
             _viewModel.SaveSettingsCommand.Execute(null);
 
-            _mockDialogService.Verify(d => d.ShowMessage(
+            _mockDialogService.Verify(d => d.ShowError(
                 "Invalid channel format",
                 It.IsAny<string>()
             ), Times.Once());
@@ -606,7 +606,7 @@ namespace ScreenChecker.UnitTests.ViewModelsTests.SettingsPage
 
             _viewModel.SaveSettingsCommand.Execute(null);
 
-            _mockDialogService.Verify(d => d.ShowMessage(It.Is<string>(m => m.Contains("0.5-240 Hz")), It.IsAny<string>()), Times.Once());
+            _mockDialogService.Verify(d => d.ShowError(It.Is<string>(m => m.Contains("0.5-240 Hz")), It.IsAny<string>()), Times.Once());
             Assert.That(_viewModel.SyncFrequency, Is.EqualTo("60"));
             }
 
