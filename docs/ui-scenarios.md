@@ -20,7 +20,7 @@ $o = "<repo>\Screen Checker\bin\Debug\net8.0-windows"; $d = "<sandbox>"
 foreach ($l in "ru","zh-Hans") { Copy-Item "$o\$l\*.dll" "$d\$l" -Force }
 ```
 
-- The sandbox needs `config\device_configs\*.yaml` (the specifications shown in the configuration menu), `config\configuration_example.yaml`, `config\report_template.html`, and `Report Generator.exe` / `Nextcloud CLI.exe` next to the exe (the specification check, the report and the upload run these). On the author's machine a ready sandbox is `C:\Users\Pavel\Desktop\SCT_Manual\sandbox` with the synthetic strict configuration `SIM_ALL_CHECKS` (the last item of the root menu; almost every check fails, which is what shots of remarks need) and the TV configuration `SDF-50UQM8000MBAC_CH28` (CH28 submenu, first item).
+- The sandbox needs `config\device_configs\*.yaml` (the specifications shown in the configuration menu), `config\configuration_example.yaml`, `config\report_template.html`, and `Report Generator.exe` / `Nextcloud CLI.exe` next to the exe (the specification check, the report and the upload run these). On the author's machine a ready sandbox is `C:\Users\Pavel\Desktop\SCT_Manual\sandbox` with the synthetic strict configuration `SIM_ALL_CHECKS` (the last item of the root menu; every check is on with the limits of a real specification: the `ok` batch passes, `retry` gives two remarks, at the red and the black point, which is what shots of remarks and attempts need) and the TV configuration `SDF-50UQM8000MBAC_CH28` (CH28 submenu, first item).
 
 ## 2. Launch flags (Debug only)
 
@@ -418,7 +418,7 @@ Other languages: every title is a resource key. English/Russian/Chinese texts ar
 |---|---|
 | Start of the process | 4 s before connecting to the window |
 | Zero calibration | 3.2-4 s to the "calibrated" card, 5.5 s to also see the button feedback end |
-| One measurement | 6.5-7.5 s (the button goes through "measuring", then green or red) |
+| One measurement | 6.5-7.5 s while it is recorded (the button goes through "measuring", then green or red); 1 s between clicks is enough for preparation that is not shown |
 | Dialog after a rejected measurement | `dialog(a, timeout=12)` |
 | Specification check after a measurement | ≈ 0.35 s, in the background |
 | Redraw of the Specification panel after choosing another configuration | ≈ 0.12 s with the generator server, ≈ 0.5 s with a generator without it (a process per check), see the recipe in section 7 |
@@ -427,7 +427,7 @@ Other languages: every title is a resource key. English/Russian/Chinese texts ar
 
 ## 7. Recipes
 
-**All points** (13, with the TV flag 14): `for title in point_titles: a.click(a.btn(title)); pause(6.5)` (the titles of section 5, in the language of the interface).
+**All points** (13, with the TV flag 14): `for title in point_titles: a.click(a.btn(title)); pause(1)` (the titles of section 5, in the language of the interface; the next click is accepted after about a second, wait 6.5 s only when the measurement itself is recorded).
 
 **Badge tooltip of a point** (remarks need `retry` and a configuration with bounds): measure "5. Center", then `r = btn.rectangle(); a.hover(r.right - 4, r.top + 3)` and `a.shot("tip", box=a.rel(560, 58, 1375, 330), cursor=True)`.
 
@@ -453,7 +453,8 @@ for idx in [-2, -1, -2, -1, -2, -1]:
 a.close()
 ```
 
-Measured on 1 Dec 2026 (Debug build 1.5.1, generator 1.5.4 from source, `--evaluate-server`): 116-120 ms for all six switches; the generator of 26 Nov (1.5.2, no server mode, a process per check) gave 480-580 ms. Whether the server is used is also visible in the trace `logspp_*.log`: the `ISpecEvaluationService.EvaluateAsync` lines carry the time of the call, and the application asks twice per choice. The `Report Generator.exe` of a sandbox is a launcher, the code is in `appseport_generator` (`main.py` of the generator repository is its `__main__.py`, `src` is `src`): the build copy command of section 1 does not refresh it, and `local_versions.json` may name a newer version than the files hold, so check `--evaluate-server` stays alive (`APP_VERSION` in `__main__.py`).
+Measured on 1 Dec 2026 (Debug build 1.5.1, generator 1.5.4 from source, `--evaluate-server`): 116-120 ms for all six switches; the generator of 26 Nov (1.5.2, no server mode, a process per check) gave 480-580 ms. Whether the server is used is also visible in the trace `logspp_*.log`: the `ISpecEvaluationService.EvaluateAsync` lines carry the time of the call, and the application asks twice per choice. The `Report Generator.exe` of a sandbox is a launcher, the code is in `apps
+eport_generator` (`main.py` of the generator repository is its `__main__.py`, `src` is `src`): the build copy command of section 1 does not refresh it, and `local_versions.json` may name a newer version than the files hold, so check `--evaluate-server` stays alive (`APP_VERSION` in `__main__.py`).
 
 **Language / theme / interface size live:** go to the settings page, open the combo box and pick; the whole interface changes at once; record `WINDOW` with `scale=0.5` to keep the GIF small.
 
