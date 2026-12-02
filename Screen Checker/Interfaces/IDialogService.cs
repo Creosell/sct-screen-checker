@@ -1,4 +1,6 @@
-﻿namespace ScreenChecker.Interfaces
+﻿using ScreenChecker.Models;
+
+namespace ScreenChecker.Interfaces
 {
     /// <summary>
     /// Interface for dialog operations, enabling testability through abstraction.
@@ -29,5 +31,14 @@
         /// <param name="secondOption">Caption of the second option.</param>
         /// <returns>0 or 1 for the chosen option; null if the dialog was closed without a choice.</returns>
         int? ShowChoice(string message, string caption, string firstOption, string secondOption);
+
+        /// <summary>
+        /// Displays the confirmation of saving a device that has remarks against the specification: the remarks a repeat may fix,
+        /// the remarks it will not change and the Yes/No buttons.
+        /// </summary>
+        /// <param name="confirmation">What to confirm.</param>
+        /// <param name="caption">The dialog title.</param>
+        /// <returns>True if user clicked Yes; false if user clicked No or closed the dialog.</returns>
+        bool ShowSaveConfirmation(SaveConfirmation confirmation, string caption);
     }
 }

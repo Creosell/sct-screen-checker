@@ -747,13 +747,13 @@ namespace ScreenChecker.UnitTests.ViewModelsTests.MeasurementPage
             _viewModel.ExecuteApplySerialNumber("SN12345");
             _viewModel.SelectedDeviceConfiguration = "TestConfig";
             _viewModel.CurrentDevice!.RecordAttempt(new Measurement { Location = MeasurementLocation.RedColor.ToString(), IsValid = true });
-            _mockDialogService.Setup(d => d.ShowQuestion(It.IsAny<string>(), It.IsAny<string>())).Returns(true); // User accepts
+            _mockDialogService.Setup(d => d.ShowSaveConfirmation(It.IsAny<SaveConfirmation>(), It.IsAny<string>())).Returns(true); // User accepts
 
             // Act
             var result = await ((RelayCommand)_viewModel.SaveResultsCommand).ExecuteAsync(null);
 
             // Assert
-            _mockDialogService.Verify(d => d.ShowQuestion(It.IsAny<string>(), It.IsAny<string>()), Times.Once);
+            _mockDialogService.Verify(d => d.ShowSaveConfirmation(It.IsAny<SaveConfirmation>(), It.IsAny<string>()), Times.Once);
             // Result depends on fileService.SaveDeviceDataToJsonAsync which we haven't mocked, so we can't assert result
             }
 
@@ -765,13 +765,13 @@ namespace ScreenChecker.UnitTests.ViewModelsTests.MeasurementPage
             _viewModel.SelectedDeviceConfiguration = "TestConfig";
             _viewModel.CurrentDevice!.RecordAttempt(new Measurement { Location = MeasurementLocation.RedColor.ToString(), IsValid = true, x = 0.3, y = 0.3, Lv = 100, T = 6500 });
 
-            // Verify that not all statuses are represented (this should trigger ShowQuestion)
+            // Verify that not all statuses are represented (this should trigger the confirmation)
             var allStatusesRepresented = _viewModel.AreAllStatusesRepresentedInMeasurements();
             Assert.That(allStatusesRepresented, Is.False, "Test setup error: all statuses should NOT be represented");
 
             // Setup incomplete data warning - user cancels
             bool questionResult = false; // User cancels
-            _mockDialogService.Setup(d => d.ShowQuestion(It.IsAny<string>(), It.IsAny<string>()))
+            _mockDialogService.Setup(d => d.ShowSaveConfirmation(It.IsAny<SaveConfirmation>(), It.IsAny<string>()))
                 .Returns(() => questionResult);
 
             // Setup fileService - should not be called if user cancels
@@ -782,8 +782,8 @@ namespace ScreenChecker.UnitTests.ViewModelsTests.MeasurementPage
             var result = await ((RelayCommand)_viewModel.SaveResultsCommand).ExecuteAsync(null);
 
             // Assert
-            // First verify that ShowQuestion was called (because not all measurements are complete)
-            _mockDialogService.Verify(d => d.ShowQuestion(It.IsAny<string>(), It.IsAny<string>()), Times.Once);
+            // First verify that the confirmation was shown (because not all measurements are complete)
+            _mockDialogService.Verify(d => d.ShowSaveConfirmation(It.IsAny<SaveConfirmation>(), It.IsAny<string>()), Times.Once);
             // Verify that SaveDeviceDataToJsonAsync was NOT called (because user cancelled)
             _mockFileService.Verify(f => f.SaveDeviceDataToJsonAsync(It.IsAny<DeviceUnderTest>()), Times.Never);
             // User cancelled, result should be false
@@ -1160,7 +1160,7 @@ namespace ScreenChecker.UnitTests.ViewModelsTests.MeasurementPage
             _mockDialogService.Setup(d => d.ShowQuestion(It.IsAny<string>(), It.IsAny<string>())).Returns(false);
             Assert.That(_viewModel.ConfirmClose(), Is.False);
 
-            _mockDialogService.Setup(d => d.ShowQuestion(It.IsAny<string>(), It.IsAny<string>())).Returns(true);
+            _mockDialogService.Setup(d => d.ShowSaveConfirmation(It.IsAny<SaveConfirmation>(), It.IsAny<string>())).Returns(true);
             _mockFileService.Setup(f => f.SaveDeviceDataToJsonAsync(It.IsAny<DeviceUnderTest>())).ReturnsAsync(true);
             await ((RelayCommand)_viewModel.SaveResultsCommand).ExecuteAsync(null);
             _mockDialogService.Invocations.Clear();
@@ -1234,7 +1234,7 @@ namespace ScreenChecker.UnitTests.ViewModelsTests.MeasurementPage
         public async Task SaveResults_Saved_SignalsSuccess()
             {
             await PrepareDeviceWithOneMeasurementAsync();
-            _mockDialogService.Setup(d => d.ShowQuestion(It.IsAny<string>(), It.IsAny<string>())).Returns(true);
+            _mockDialogService.Setup(d => d.ShowSaveConfirmation(It.IsAny<SaveConfirmation>(), It.IsAny<string>())).Returns(true);
             _mockFileService.Setup(f => f.SaveDeviceDataToJsonAsync(It.IsAny<DeviceUnderTest>())).ReturnsAsync(true);
 
             await ((RelayCommand)_viewModel.SaveResultsCommand).ExecuteAsync(null);
@@ -1246,7 +1246,7 @@ namespace ScreenChecker.UnitTests.ViewModelsTests.MeasurementPage
         public async Task SaveResults_FailedToSave_SignalsFailure()
             {
             await PrepareDeviceWithOneMeasurementAsync();
-            _mockDialogService.Setup(d => d.ShowQuestion(It.IsAny<string>(), It.IsAny<string>())).Returns(true);
+            _mockDialogService.Setup(d => d.ShowSaveConfirmation(It.IsAny<SaveConfirmation>(), It.IsAny<string>())).Returns(true);
             _mockFileService.Setup(f => f.SaveDeviceDataToJsonAsync(It.IsAny<DeviceUnderTest>())).ReturnsAsync(false);
 
             await ((RelayCommand)_viewModel.SaveResultsCommand).ExecuteAsync(null);
@@ -1258,7 +1258,7 @@ namespace ScreenChecker.UnitTests.ViewModelsTests.MeasurementPage
         public async Task SaveResults_DeclinedByTheOperator_SignalsNothing()
             {
             await PrepareDeviceWithOneMeasurementAsync();
-            _mockDialogService.Setup(d => d.ShowQuestion(It.IsAny<string>(), It.IsAny<string>())).Returns(false);
+            _mockDialogService.Setup(d => d.ShowSaveConfirmation(It.IsAny<SaveConfirmation>(), It.IsAny<string>())).Returns(false);
 
             await ((RelayCommand)_viewModel.SaveResultsCommand).ExecuteAsync(null);
 
@@ -1517,7 +1517,7 @@ namespace ScreenChecker.UnitTests.ViewModelsTests.MeasurementPage
             }
 
         [Test]
-        public async Task SaveResults_WithRemarks_AsksWithTheProblemsAndTheAttemptsAndDeclineCancelsTheSave()
+        public async Task SaveResults_WithRemarks_AsksWithTheRepeatsAndDeclineCancelsTheSave()
             {
             _mockDispatcher.Setup(d => d.CheckAccess()).Returns(true);
             _mockFileService.Setup(f => f.SerializeDevice(It.IsAny<DeviceUnderTest>())).Returns("{}");
@@ -1528,9 +1528,9 @@ namespace ScreenChecker.UnitTests.ViewModelsTests.MeasurementPage
                 };
             _mockSpecEvaluationService.Setup(s => s.EvaluateAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(new SpecEvaluationOutcome(evaluation, null));
-            string? asked = null;
-            _mockDialogService.Setup(d => d.ShowQuestion(It.IsAny<string>(), It.IsAny<string>()))
-                .Callback<string, string>((message, _) => asked = message).Returns(false);
+            SaveConfirmation? asked = null;
+            _mockDialogService.Setup(d => d.ShowSaveConfirmation(It.IsAny<SaveConfirmation>(), It.IsAny<string>()))
+                .Callback<SaveConfirmation, string>((confirmation, _) => asked = confirmation).Returns(false);
             _viewModel.SelectedDeviceConfiguration = "TestConfig";
             _viewModel.ExecuteApplySerialNumber("SN12345");
             _viewModel.IsDeviceConnected = true;
@@ -1543,7 +1543,7 @@ namespace ScreenChecker.UnitTests.ViewModelsTests.MeasurementPage
 
             await ((RelayCommand)_viewModel.SaveResultsCommand).ExecuteAsync(null);
 
-            Assert.That(asked, Does.Contain("White: Brightness (cd/m²) is 268, below the minimum 290 (measured once)").And.Contain("fewer than 3 times").And.Contain("Save the results anyway?"));
+            Assert.That(asked!.Repeat.Single(), Is.EqualTo(new SaveRepeat("White 1×", "Brightness (cd/m²)", "268", "min 290", SpecStatus.Fail)));
             _mockFileService.Verify(f => f.SaveDeviceDataToJsonAsync(It.IsAny<DeviceUnderTest>()), Times.Never);
             }
 

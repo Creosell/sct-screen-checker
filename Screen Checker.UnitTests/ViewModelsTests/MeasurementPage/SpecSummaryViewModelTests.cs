@@ -135,7 +135,7 @@ namespace ScreenChecker.UnitTests.ViewModelsTests.MeasurementPage
             }
 
         [Test]
-        public void DescribeProblems_ACompositeCheckAsksToMeasureOnlyWhenAPointHasFewerThanThreeAttempts()
+        public void BuildSaveConfirmation_ACompositeCheckAsksToMeasureOnlyWhenAPointHasFewerThanThreeAttempts()
             {
             SpecEvaluation Contrast(int white, int black) => Evaluation(SpecVerdict.Fail, true,
                 Check("Contrast", 3000, SpecStatus.Fail, 4125, 5500, null, "WhiteColor", "BlackColor")) with
@@ -144,16 +144,17 @@ namespace ScreenChecker.UnitTests.ViewModelsTests.MeasurementPage
                 };
 
             _summary.Show(Contrast(1, 3), 2, 14);
-            var few = _summary.DescribeProblems().Single();
+            var few = _summary.BuildSaveConfirmation(false)!;
             _summary.Reset();
             _summary.Show(Contrast(3, 3), 2, 14);
-            var enough = _summary.DescribeProblems().Single();
+            var enough = _summary.BuildSaveConfirmation(false)!;
 
             Assert.Multiple(() =>
                 {
-                Assert.That(few.FewAttempts, Is.True);
-                Assert.That(few.Text, Does.Contain("White: measured once").And.Contain("Black: measured 3 times"));
-                Assert.That(enough.FewAttempts, Is.False, "both points have three attempts: they are not asked to be measured again");
+                Assert.That(few.Repeat.Single(), Is.EqualTo(new SaveRepeat("White 1×", "Contrast ratio", "3000", "min 4125", SpecStatus.Fail)), "only the point that has fewer than three attempts is named");
+                Assert.That(few.Remarks, Is.Empty);
+                Assert.That(enough.Repeat, Is.Empty, "both points have three attempts: they are not asked to be measured again");
+                Assert.That(enough.Remarks.Single(), Is.EqualTo(new SaveRemark("Contrast ratio", "3000", "min 4125", SpecStatus.Fail)));
                 });
             }
 
@@ -279,12 +280,12 @@ namespace ScreenChecker.UnitTests.ViewModelsTests.MeasurementPage
             }
 
         [Test]
-        public void DescribeProblems_ListsFailuresBeforeWarningsAndNamesThePointsWithTheirAttempts()
+        public void BuildSaveConfirmation_SplitsTheRepeatsFromTheRemarksAndListsFailuresBeforeWarnings()
             {
             _summary.Show(Evaluation(SpecVerdict.Fail, true,
                 Check("Brightness", 348, SpecStatus.Warning, 320, 360, null, "Center"),
-                Check("Red_x", 0.701, SpecStatus.Fail, 0.612, 0.672, 0.689, "RedColor"),
                 Check("Contrast", 4789, SpecStatus.Warning, 4125, 5500, null, "WhiteColor", "BlackColor"),
+                Check("Red_x", 0.701, SpecStatus.Fail, 0.612, 0.672, 0.689, "RedColor"),
                 Check("Brightness_uniformity", 61, SpecStatus.Pass, 65, 70, null, "TopLeft")) with
                 {
                 Attempts = new Dictionary<string, SpecAttemptInfo>
@@ -294,27 +295,64 @@ namespace ScreenChecker.UnitTests.ViewModelsTests.MeasurementPage
                     }
                 }, 2, 13);
 
-            var problems = _summary.DescribeProblems();
+            var confirmation = _summary.BuildSaveConfirmation(false)!;
 
-            Assert.That(problems.Select(p => p.Text), Is.EqualTo(new[]
+            Assert.Multiple(() =>
                 {
-                "Red: Red (x) is 0.701, above the maximum 0.689 (measured 3 times)",
-                "Center: Brightness (cd/m²) is 348, below the recommended 360 (measured 2 times)",
-                "Contrast ratio is 4789, below the recommended 5500"
-                }));
-            Assert.That(problems.Select(p => p.FewAttempts), Is.EqualTo(new[] { false, true, false }));
-            Assert.That(problems.Select(p => p.Status), Is.EqualTo(new[] { SpecStatus.Fail, SpecStatus.Warning, SpecStatus.Warning }));
+                Assert.That(confirmation.Repeat, Is.EqualTo(new[] { new SaveRepeat("Center 2×", "Brightness (cd/m²)", "348", "typ 360", SpecStatus.Warning) }));
+                Assert.That(confirmation.Remarks, Is.EqualTo(new[]
+                    {
+                    new SaveRemark("Red (x)", "0.701", "max 0.689", SpecStatus.Fail),
+                    new SaveRemark("Contrast ratio", "4789", "typ 5500", SpecStatus.Warning)
+                    }));
+                });
             }
 
         [Test]
-        public void DescribeProblems_WithoutAttemptInformationDoesNotInventAttempts()
+        public void BuildSaveConfirmation_ShowsTheXAndYOfAColorAsOneRemarkWhenBothMissTheSameKindOfBound()
+            {
+            _summary.Show(Evaluation(SpecVerdict.Fail, true,
+                Check("White_x", 0.277, SpecStatus.Fail, 0.283, 0.29, 0.3, "WhiteColor"),
+                Check("White_y", 0.28, SpecStatus.Fail, 0.299, 0.31, 0.32, "WhiteColor"),
+                Check("Green_y", 0.64, SpecStatus.Fail, 0.667, 0.7, 0.72, "GreenColor"),
+                Check("Blue_x", 0.2, SpecStatus.Fail, 0.1, 0.15, 0.17, "BlueColor"),
+                Check("Blue_y", 0.02, SpecStatus.Fail, 0.05, 0.06, 0.07, "BlueColor")), 3, 13);
+
+            var remarks = _summary.BuildSaveConfirmation(false)!.Remarks;
+
+            Assert.That(remarks.Select(r => (r.Parameter, r.Value, r.Limit)), Is.EqualTo(new[]
+                {
+                ("White (x / y)", "0.277 / 0.28", "min 0.283 / 0.299"),
+                ("Green (y)", "0.64", "min 0.667"),
+                ("Blue (x)", "0.2", "max 0.17"),
+                ("Blue (y)", "0.02", "min 0.05")
+                }), "x above max and y below min are different remarks");
+            }
+
+        [Test]
+        public void BuildSaveConfirmation_NothingToWarnAbout_ReturnsNullUnlessThePointsAreMissing()
+            {
+            _summary.Show(Evaluation(SpecVerdict.Pass, true, Check("Brightness", 400, SpecStatus.Pass, 320, 360, null, "Center")), 13, 13);
+
+            Assert.Multiple(() =>
+                {
+                Assert.That(_summary.BuildSaveConfirmation(false), Is.Null);
+                var incomplete = _summary.BuildSaveConfirmation(true)!;
+                Assert.That(incomplete.Incomplete, Is.True);
+                Assert.That(incomplete.Repeat, Is.Empty);
+                Assert.That(incomplete.Remarks, Is.Empty);
+                });
+            }
+
+        [Test]
+        public void BuildSaveConfirmation_WithoutAttemptInformationDoesNotInventAttempts()
             {
             _summary.Show(Evaluation(SpecVerdict.Warn, true, Check("Brightness", 348, SpecStatus.Warning, 320, 360, null, "Center")), 1, 13);
 
-            var problem = _summary.DescribeProblems().Single();
+            var confirmation = _summary.BuildSaveConfirmation(false)!;
 
-            Assert.That(problem.Text, Is.EqualTo("Brightness (cd/m²) is 348, below the recommended 360"));
-            Assert.That(problem.FewAttempts, Is.False);
+            Assert.That(confirmation.Repeat, Is.Empty);
+            Assert.That(confirmation.Remarks.Single(), Is.EqualTo(new SaveRemark("Brightness (cd/m²)", "348", "typ 360", SpecStatus.Warning)));
             }
 
         [Test]

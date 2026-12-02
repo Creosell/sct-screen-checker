@@ -1,5 +1,6 @@
 ﻿using System.Windows;
 using ScreenChecker.Interfaces;
+using ScreenChecker.Models;
 using ScreenChecker.Views;
 using ScreenChecker.Wrappers;
 
@@ -61,6 +62,24 @@ namespace ScreenChecker.Services
 
             dialog.ShowDialog();
             return dialog.SelectedOption;
+            }
+
+        /// <summary>
+        /// Displays the confirmation of saving with the remarks against the specification.
+        /// </summary>
+        /// <param name="confirmation">What to confirm.</param>
+        /// <param name="caption">Dialog window caption.</param>
+        /// <returns>True if user clicked Yes; false if user clicked No or closed the dialog.</returns>
+        public bool ShowSaveConfirmation(SaveConfirmation confirmation, string caption)
+            {
+            var dialog = new SaveConfirmationWindow(confirmation, caption);
+            if (Application.Current?.MainWindow is { IsVisible: true } owner)
+                {
+                dialog.Owner = owner;
+                }
+
+            dialog.ShowDialog();
+            return dialog.Confirmed;
             }
         }
     }

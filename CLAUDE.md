@@ -51,7 +51,7 @@ dotnet test --filter "FullyQualifiedName~TestClassName.TestMethodName"
 | ILocalizationService | Runtime language switching (singleton) |
 | IFileService | File I/O abstraction, JSON/CSV export |
 | IUploadService | Parallel report upload to Nextcloud: runs `Nextcloud CLI.exe` through `IProcessRunner`, moves uploaded archives through `IFileSystem` |
-| IDialogService | File dialogs, message boxes |
+| IDialogService | File dialogs, message boxes, the choice of two options and the confirmation of saving with the remarks against the specification (`SaveConfirmationWindow`, built by `SpecSummaryViewModel.BuildSaveConfirmation`) |
 | IMeasurementStatusService | Measurement state tracking |
 | IAttemptCounter | Rejected measurement attempts per point (instance state, no statics) |
 | IMeasurementAcceptance | Plausibility of a measurement (luminance, coordinates) and the retry policy; the expected coordinates are the `PrimaryReference` the view model passes in (typical values of the selected specification, read once from the first `Evaluated` after the configuration is chosen, reset when another is chosen) or `PrimaryReference.Default` (sRGB) as the fallback: returns `Accepted`, `Rejected(reason, attempt)` or `ConfirmationNeeded(reason)`; dialogs and log stay in the view model |

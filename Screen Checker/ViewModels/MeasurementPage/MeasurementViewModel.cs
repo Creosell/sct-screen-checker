@@ -573,8 +573,8 @@ namespace ScreenChecker.ViewModels.MeasurementPage
                 _currentDevice.IsTV = IsTvCheckboxChecked;
 
                 await _specCheck.Pending;
-                string? warning = Spec.BuildSaveWarning(!AreAllStatusesRepresentedInMeasurements());
-                if (warning != null && !_dialogService.ShowQuestion(warning, $"{Warning}"))
+                var confirmation = Spec.BuildSaveConfirmation(!AreAllStatusesRepresentedInMeasurements());
+                if (confirmation != null && !_dialogService.ShowSaveConfirmation(confirmation, $"{Warning}"))
                     {
                     Log(SaveCanceled);
                     return false;

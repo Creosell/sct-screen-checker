@@ -97,6 +97,762 @@ namespace ScreenChecker.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Unacceptable range of the analog output. Check the settings..
+        /// </summary>
+        public static string AnalyzerError_AnalogRange {
+            get {
+                return ResourceManager.GetString("AnalyzerError_AnalogRange", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The command is supported by the analyzer body only..
+        /// </summary>
+        public static string AnalyzerError_BodyOnly {
+            get {
+                return ResourceManager.GetString("AnalyzerError_BodyOnly", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Internal error: the buffer is too small..
+        /// </summary>
+        public static string AnalyzerError_BufferTooSmall {
+            get {
+                return ResourceManager.GetString("AnalyzerError_BufferTooSmall", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The function is available for the CA-500 only..
+        /// </summary>
+        public static string AnalyzerError_Ca500Only {
+            get {
+                return ResourceManager.GetString("AnalyzerError_Ca500Only", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Channel 0 cannot be calibrated. Select another channel..
+        /// </summary>
+        public static string AnalyzerError_CalChannelZero {
+            get {
+                return ResourceManager.GetString("AnalyzerError_CalChannelZero", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unacceptable calibration data. Check the values..
+        /// </summary>
+        public static string AnalyzerError_CalData {
+            get {
+                return ResourceManager.GetString("AnalyzerError_CalData", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Could not open the calibration data file. Check the file name..
+        /// </summary>
+        public static string AnalyzerError_CalFileOpen {
+            get {
+                return ResourceManager.GetString("AnalyzerError_CalFileOpen", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The calibration type does not match the type of the ND filter..
+        /// </summary>
+        public static string AnalyzerError_CalTypeMismatch {
+            get {
+                return ResourceManager.GetString("AnalyzerError_CalTypeMismatch", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invalid channel comment. Check the allowed length..
+        /// </summary>
+        public static string AnalyzerError_ChannelComment {
+            get {
+                return ResourceManager.GetString("AnalyzerError_ChannelComment", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invalid channel ID..
+        /// </summary>
+        public static string AnalyzerError_ChannelId {
+            get {
+                return ResourceManager.GetString("AnalyzerError_ChannelId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The channel ID is too long: 10 characters at most..
+        /// </summary>
+        public static string AnalyzerError_ChannelIdTooLong {
+            get {
+                return ResourceManager.GetString("AnalyzerError_ChannelIdTooLong", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invalid channel number. The allowed range is 0 to 99..
+        /// </summary>
+        public static string AnalyzerError_ChannelNumber {
+            get {
+                return ResourceManager.GetString("AnalyzerError_ChannelNumber", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Could not calculate the color temperature: the value is out of the measurement range. Repeat the measurement..
+        /// </summary>
+        public static string AnalyzerError_ColorTempFailed {
+            get {
+                return ResourceManager.GetString("AnalyzerError_ColorTempFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invalid color or luminance value (x, y, Lv)..
+        /// </summary>
+        public static string AnalyzerError_ColorValue {
+            get {
+                return ResourceManager.GetString("AnalyzerError_ColorValue", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Analyzer error. Repeat the operation; if it repeats, restart the analyzer..
+        /// </summary>
+        public static string AnalyzerError_CommandFailed {
+            get {
+                return ResourceManager.GetString("AnalyzerError_CommandFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The analyzer does not support this command. Check the model and the mode..
+        /// </summary>
+        public static string AnalyzerError_CommandUnsupported {
+            get {
+                return ResourceManager.GetString("AnalyzerError_CommandUnsupported", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Could not open the COM port. Check the cable and the port number..
+        /// </summary>
+        public static string AnalyzerError_ComOpen {
+            get {
+                return ResourceManager.GetString("AnalyzerError_ComOpen", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invalid configuration type or combination of types. Check the settings..
+        /// </summary>
+        public static string AnalyzerError_ConfigType {
+            get {
+                return ResourceManager.GetString("AnalyzerError_ConfigType", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The connection to the analyzer is closed. Check {0} and reconnect the analyzer..
+        /// </summary>
+        public static string AnalyzerError_ConnectionClosed {
+            get {
+                return ResourceManager.GetString("AnalyzerError_ConnectionClosed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The connection settings do not match the analyzer. Reconnect the analyzer..
+        /// </summary>
+        public static string AnalyzerError_ConnectionMismatch {
+            get {
+                return ResourceManager.GetString("AnalyzerError_ConnectionMismatch", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The data was not found in the analyzer. Repeat the calibration..
+        /// </summary>
+        public static string AnalyzerError_DataNotFound {
+            get {
+                return ResourceManager.GetString("AnalyzerError_DataNotFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Analyzer not found. Check the USB cable and the power..
+        /// </summary>
+        public static string AnalyzerError_DeviceNotFound {
+            get {
+                return ResourceManager.GetString("AnalyzerError_DeviceNotFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This device is not supported. Connect a CA-310 or CA-410..
+        /// </summary>
+        public static string AnalyzerError_DeviceNotSupported {
+            get {
+                return ResourceManager.GetString("AnalyzerError_DeviceNotSupported", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Internal error: the name or ID already exists..
+        /// </summary>
+        public static string AnalyzerError_Duplicate {
+            get {
+                return ResourceManager.GetString("AnalyzerError_Duplicate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Incompatible analyzer firmware. Update the firmware..
+        /// </summary>
+        public static string AnalyzerError_FirmwareIncompatible {
+            get {
+                return ResourceManager.GetString("AnalyzerError_FirmwareIncompatible", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The brightness is too low for the flicker measurement..
+        /// </summary>
+        public static string AnalyzerError_FlickerDark {
+            get {
+                return ResourceManager.GetString("AnalyzerError_FlickerDark", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This probe cannot measure flicker. Check the probe type..
+        /// </summary>
+        public static string AnalyzerError_FlickerProbe {
+            get {
+                return ResourceManager.GetString("AnalyzerError_FlickerProbe", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The flicker value is out of the allowed range..
+        /// </summary>
+        public static string AnalyzerError_FlickerRange {
+            get {
+                return ResourceManager.GetString("AnalyzerError_FlickerRange", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invalid synchronization frequency for the flicker measurement. Check the settings..
+        /// </summary>
+        public static string AnalyzerError_FlickerSync {
+            get {
+                return ResourceManager.GetString("AnalyzerError_FlickerSync", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The refresh frequency of the screen is out of the analyzer range. Check the synchronization mode..
+        /// </summary>
+        public static string AnalyzerError_FrequencyOutOfRange {
+            get {
+                return ResourceManager.GetString("AnalyzerError_FrequencyOutOfRange", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Incorrect hardware setup. Check the connection of the analyzer body and the measuring probe..
+        /// </summary>
+        public static string AnalyzerError_HardwareSetup {
+            get {
+                return ResourceManager.GetString("AnalyzerError_HardwareSetup", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Incorrect hardware setup. Check the connection of the probe..
+        /// </summary>
+        public static string AnalyzerError_HardwareSetup_CA410 {
+            get {
+                return ResourceManager.GetString("AnalyzerError_HardwareSetup_CA410", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hold mode error. Reset the hold mode..
+        /// </summary>
+        public static string AnalyzerError_HoldError {
+            get {
+                return ResourceManager.GetString("AnalyzerError_HoldError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not enough input data. Repeat the setup..
+        /// </summary>
+        public static string AnalyzerError_InputShortage {
+            get {
+                return ResourceManager.GetString("AnalyzerError_InputShortage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invalid analyzer ID..
+        /// </summary>
+        public static string AnalyzerError_InvalidAnalyzerId {
+            get {
+                return ResourceManager.GetString("AnalyzerError_InvalidAnalyzerId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invalid analyzer number. Check the connection..
+        /// </summary>
+        public static string AnalyzerError_InvalidAnalyzerNumber {
+            get {
+                return ResourceManager.GetString("AnalyzerError_InvalidAnalyzerNumber", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Internal error: invalid argument of the analyzer command..
+        /// </summary>
+        public static string AnalyzerError_InvalidArgument {
+            get {
+                return ResourceManager.GetString("AnalyzerError_InvalidArgument", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invalid baud rate of the port. Check the port settings..
+        /// </summary>
+        public static string AnalyzerError_InvalidBaudRate {
+            get {
+                return ResourceManager.GetString("AnalyzerError_InvalidBaudRate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Internal error: invalid index..
+        /// </summary>
+        public static string AnalyzerError_InvalidIndex {
+            get {
+                return ResourceManager.GetString("AnalyzerError_InvalidIndex", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invalid port identifier (RS/USB). Check the analyzer port..
+        /// </summary>
+        public static string AnalyzerError_InvalidPortId {
+            get {
+                return ResourceManager.GetString("AnalyzerError_InvalidPortId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invalid ID of the measuring probe..
+        /// </summary>
+        public static string AnalyzerError_InvalidProbeId {
+            get {
+                return ResourceManager.GetString("AnalyzerError_InvalidProbeId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invalid number of the measuring probe..
+        /// </summary>
+        public static string AnalyzerError_InvalidProbeNumber {
+            get {
+                return ResourceManager.GetString("AnalyzerError_InvalidProbeNumber", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invalid timeout of the communication port. Check the settings..
+        /// </summary>
+        public static string AnalyzerError_InvalidTimeout {
+            get {
+                return ResourceManager.GetString("AnalyzerError_InvalidTimeout", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to RGB+W matrix calibration error. Check the calibration data..
+        /// </summary>
+        public static string AnalyzerError_MatrixCal {
+            get {
+                return ResourceManager.GetString("AnalyzerError_MatrixCal", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The measurement failed. Check the position of the measuring probe and the test color on the screen..
+        /// </summary>
+        public static string AnalyzerError_MeasurementFailed {
+            get {
+                return ResourceManager.GetString("AnalyzerError_MeasurementFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A measurement is still in progress. Wait for it to finish..
+        /// </summary>
+        public static string AnalyzerError_MeasurementInProgress {
+            get {
+                return ResourceManager.GetString("AnalyzerError_MeasurementInProgress", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Could not access the analyzer memory. Reconnect the measuring probe..
+        /// </summary>
+        public static string AnalyzerError_MemoryAccess {
+            get {
+                return ResourceManager.GetString("AnalyzerError_MemoryAccess", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Could not access the memory of the body. Reconnect the probe cable..
+        /// </summary>
+        public static string AnalyzerError_MemoryAccess_CA310 {
+            get {
+                return ResourceManager.GetString("AnalyzerError_MemoryAccess_CA310", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Could not access the memory of the probe. Reconnect the probe to the USB port..
+        /// </summary>
+        public static string AnalyzerError_MemoryAccess_CA410 {
+            get {
+                return ResourceManager.GetString("AnalyzerError_MemoryAccess_CA410", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invalid data in the analyzer memory. Check the data file..
+        /// </summary>
+        public static string AnalyzerError_MemoryData {
+            get {
+                return ResourceManager.GetString("AnalyzerError_MemoryData", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Could not establish the network connection to the analyzer. Check the network address and the cable..
+        /// </summary>
+        public static string AnalyzerError_NetworkConnect {
+            get {
+                return ResourceManager.GetString("AnalyzerError_NetworkConnect", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The network connection to the analyzer was interrupted. Check the network and repeat..
+        /// </summary>
+        public static string AnalyzerError_NetworkLost {
+            get {
+                return ResourceManager.GetString("AnalyzerError_NetworkLost", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Internal error: a nonexistent SDK object was requested..
+        /// </summary>
+        public static string AnalyzerError_NoObject {
+            get {
+                return ResourceManager.GetString("AnalyzerError_NoObject", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No output measuring probe is selected..
+        /// </summary>
+        public static string AnalyzerError_NoOutputProbe {
+            get {
+                return ResourceManager.GetString("AnalyzerError_NoOutputProbe", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The analyzer does not respond. Check {0} and the power, then repeat..
+        /// </summary>
+        public static string AnalyzerError_NoResponse {
+            get {
+                return ResourceManager.GetString("AnalyzerError_NoResponse", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No synchronization signal. Check the synchronization mode and the connection to the screen..
+        /// </summary>
+        public static string AnalyzerError_NoSync {
+            get {
+                return ResourceManager.GetString("AnalyzerError_NoSync", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The operation is not available now. Wait for the current one to finish and repeat..
+        /// </summary>
+        public static string AnalyzerError_NotNow {
+            get {
+                return ResourceManager.GetString("AnalyzerError_NotNow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Internal error: empty pointer in an SDK call..
+        /// </summary>
+        public static string AnalyzerError_NullPointer {
+            get {
+                return ResourceManager.GetString("AnalyzerError_NullPointer", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The value is out of the measurement range. Check the probe position and the screen brightness..
+        /// </summary>
+        public static string AnalyzerError_OutOfRange {
+            get {
+                return ResourceManager.GetString("AnalyzerError_OutOfRange", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The analyzer port is used by another program. Close other applications that work with the analyzer..
+        /// </summary>
+        public static string AnalyzerError_PortInUse {
+            get {
+                return ResourceManager.GetString("AnalyzerError_PortInUse", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The communication port of the analyzer failed. Check {0} and reconnect the analyzer..
+        /// </summary>
+        public static string AnalyzerError_PortState {
+            get {
+                return ResourceManager.GetString("AnalyzerError_PortState", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The measuring probe is not connected. Check the probe connection..
+        /// </summary>
+        public static string AnalyzerError_ProbeNotConnected {
+            get {
+                return ResourceManager.GetString("AnalyzerError_ProbeNotConnected", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The measuring probe is not connected to the body. Check the probe cable and the P1 connector..
+        /// </summary>
+        public static string AnalyzerError_ProbeNotConnected_CA310 {
+            get {
+                return ResourceManager.GetString("AnalyzerError_ProbeNotConnected_CA310", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The measuring probe is not connected. Check the USB cable of the probe..
+        /// </summary>
+        public static string AnalyzerError_ProbeNotConnected_CA410 {
+            get {
+                return ResourceManager.GetString("AnalyzerError_ProbeNotConnected_CA410", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The command is supported by the measuring probe only..
+        /// </summary>
+        public static string AnalyzerError_ProbeOnly {
+            get {
+                return ResourceManager.GetString("AnalyzerError_ProbeOnly", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Could not receive data from the analyzer. Check {0}..
+        /// </summary>
+        public static string AnalyzerError_ReceiveFailed {
+            get {
+                return ResourceManager.GetString("AnalyzerError_ReceiveFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invalid combination of the sampling frequency and the number of samples..
+        /// </summary>
+        public static string AnalyzerError_SamplingCombination {
+            get {
+                return ResourceManager.GetString("AnalyzerError_SamplingCombination", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Saving was cancelled by the user..
+        /// </summary>
+        public static string AnalyzerError_SavingCancelled {
+            get {
+                return ResourceManager.GetString("AnalyzerError_SavingCancelled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Internal error of the analyzer SDK. Restart the application and the analyzer..
+        /// </summary>
+        public static string AnalyzerError_SdkInternal {
+            get {
+                return ResourceManager.GetString("AnalyzerError_SdkInternal", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Could not send data to the analyzer. Check {0}..
+        /// </summary>
+        public static string AnalyzerError_SendFailed {
+            get {
+                return ResourceManager.GetString("AnalyzerError_SendFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The parameter does not suit the current settings of the analyzer or the probe. Check the settings..
+        /// </summary>
+        public static string AnalyzerError_SettingsMismatch {
+            get {
+                return ResourceManager.GetString("AnalyzerError_SettingsMismatch", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The synchronization frequency or the integration time is out of the allowed range. Check the settings..
+        /// </summary>
+        public static string AnalyzerError_SyncValueOutOfRange {
+            get {
+                return ResourceManager.GetString("AnalyzerError_SyncValueOutOfRange", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Communication with the analyzer failed. Restart the application and the analyzer..
+        /// </summary>
+        public static string AnalyzerError_SystemError {
+            get {
+                return ResourceManager.GetString("AnalyzerError_SystemError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Analyzer error: {1}.
+        /// </summary>
+        public static string AnalyzerError_Unknown {
+            get {
+                return ResourceManager.GetString("AnalyzerError_Unknown", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Could not open the USB connection. Check {0} and reconnect the analyzer..
+        /// </summary>
+        public static string AnalyzerError_UsbOpen {
+            get {
+                return ResourceManager.GetString("AnalyzerError_UsbOpen", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The user calibration data is not set..
+        /// </summary>
+        public static string AnalyzerError_UserDataNotSet {
+            get {
+                return ResourceManager.GetString("AnalyzerError_UserDataNotSet", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Zero calibration failed: light reaches the probe. Shield the probe from light and repeat..
+        /// </summary>
+        public static string AnalyzerError_ZeroCalLight {
+            get {
+                return ResourceManager.GetString("AnalyzerError_ZeroCalLight", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Zero calibration failed: light reaches the probe. Turn the ring of the probe to the 0-CAL position and repeat..
+        /// </summary>
+        public static string AnalyzerError_ZeroCalLight_CA310 {
+            get {
+                return ResourceManager.GetString("AnalyzerError_ZeroCalLight_CA310", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Zero calibration failed: light reaches the probe. Move the probe away from the screen and light sources and repeat..
+        /// </summary>
+        public static string AnalyzerError_ZeroCalLight_CA410 {
+            get {
+                return ResourceManager.GetString("AnalyzerError_ZeroCalLight_CA410", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Zero calibration is required. Perform it and repeat the measurement..
+        /// </summary>
+        public static string AnalyzerError_ZeroCalRequired {
+            get {
+                return ResourceManager.GetString("AnalyzerError_ZeroCalRequired", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to unknown error.
+        /// </summary>
+        public static string AnalyzerErrorUnknownText {
+            get {
+                return ResourceManager.GetString("AnalyzerErrorUnknownText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to the analyzer&apos;s USB cable.
+        /// </summary>
+        public static string AnalyzerUsbCable {
+            get {
+                return ResourceManager.GetString("AnalyzerUsbCable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to the USB cable of the analyzer body.
+        /// </summary>
+        public static string AnalyzerUsbCable_CA310 {
+            get {
+                return ResourceManager.GetString("AnalyzerUsbCable_CA310", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to the USB cable of the probe.
+        /// </summary>
+        public static string AnalyzerUsbCable_CA410 {
+            get {
+                return ResourceManager.GetString("AnalyzerUsbCable_CA410", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Archive folder not found in {0}.
         /// </summary>
         public static string ArchiveFolderNotFound {
@@ -214,7 +970,7 @@ namespace ScreenChecker.Resources {
         }
         
         /// <summary>
-        ///   This analyzer was last used on channel {0}, but it is now set to channel {1}..
+        ///   Looks up a localized string similar to This analyzer was last used on channel {0}, but it is now set to channel {1}..
         /// </summary>
         public static string ChannelMismatchMessage {
             get {
@@ -639,6 +1395,15 @@ namespace ScreenChecker.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to As in system.
+        /// </summary>
+        public static string InterfaceSizeSystem {
+            get {
+                return ResourceManager.GetString("InterfaceSizeSystem", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Invalid channel format.
         /// </summary>
         public static string InvalidChannelFormat {
@@ -945,6 +1710,42 @@ namespace ScreenChecker.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Limit.
+        /// </summary>
+        public static string SaveColLimit {
+            get {
+                return ResourceManager.GetString("SaveColLimit", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Parameter.
+        /// </summary>
+        public static string SaveColParameter {
+            get {
+                return ResourceManager.GetString("SaveColParameter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Point (attempts).
+        /// </summary>
+        public static string SaveColPoint {
+            get {
+                return ResourceManager.GetString("SaveColPoint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Value.
+        /// </summary>
+        public static string SaveColValue {
+            get {
+                return ResourceManager.GetString("SaveColValue", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Saved.
         /// </summary>
         public static string Saved {
@@ -999,65 +1800,38 @@ namespace ScreenChecker.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to {0} is {1}, above the maximum {2}.
+        ///   Looks up a localized string similar to Values not in the specification:.
         /// </summary>
-        public static string SaveProblemAboveMax {
+        public static string SaveRemarksOnly {
             get {
-                return ResourceManager.GetString("SaveProblemAboveMax", resourceCulture);
+                return ResourceManager.GetString("SaveRemarksOnly", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to {0} is {1}, above the recommended {2}.
+        ///   Looks up a localized string similar to Other values not in the specification (3 attempts or more):.
         /// </summary>
-        public static string SaveProblemAboveTyp {
+        public static string SaveRemarksRest {
             get {
-                return ResourceManager.GetString("SaveProblemAboveTyp", resourceCulture);
+                return ResourceManager.GetString("SaveRemarksRest", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to {0} is {1}, below the minimum {2}.
+        ///   Looks up a localized string similar to Measure again before saving.
         /// </summary>
-        public static string SaveProblemBelowMin {
+        public static string SaveRepeatHeader {
             get {
-                return ResourceManager.GetString("SaveProblemBelowMin", resourceCulture);
+                return ResourceManager.GetString("SaveRepeatHeader", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to {0} is {1}, below the recommended {2}.
+        ///   Looks up a localized string similar to Fewer than 3 attempts: a repeat may still fix these..
         /// </summary>
-        public static string SaveProblemBelowTyp {
+        public static string SaveRepeatHint {
             get {
-                return ResourceManager.GetString("SaveProblemBelowTyp", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to measured once.
-        /// </summary>
-        public static string SaveProblemMeasuredOnce {
-            get {
-                return ResourceManager.GetString("SaveProblemMeasuredOnce", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to measured {0} times.
-        /// </summary>
-        public static string SaveProblemMeasuredTimes {
-            get {
-                return ResourceManager.GetString("SaveProblemMeasuredTimes", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to {0}: {1} ({2}).
-        /// </summary>
-        public static string SaveProblemPoint {
-            get {
-                return ResourceManager.GetString("SaveProblemPoint", resourceCulture);
+                return ResourceManager.GetString("SaveRepeatHint", resourceCulture);
             }
         }
         
@@ -1071,38 +1845,11 @@ namespace ScreenChecker.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Some values do not meet the specification:.
-        /// </summary>
-        public static string SaveSpecHeader {
-            get {
-                return ResourceManager.GetString("SaveSpecHeader", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Some values do not meet the specification, and some points were measured fewer than 3 times:.
-        /// </summary>
-        public static string SaveSpecHeaderFewAttempts {
-            get {
-                return ResourceManager.GetString("SaveSpecHeaderFewAttempts", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Save the results anyway?.
         /// </summary>
         public static string SaveSpecQuestion {
             get {
                 return ResourceManager.GetString("SaveSpecQuestion", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Measure those points again to get a more reliable result..
-        /// </summary>
-        public static string SaveSpecRemeasureHint {
-            get {
-                return ResourceManager.GetString("SaveSpecRemeasureHint", resourceCulture);
             }
         }
         
@@ -1458,7 +2205,7 @@ namespace ScreenChecker.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to no issues yet.
+        ///   Looks up a localized string similar to No issues yet.
         /// </summary>
         public static string SpecNoIssuesYet {
             get {
@@ -1503,7 +2250,7 @@ namespace ScreenChecker.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to FAIL.
+        ///   Looks up a localized string similar to Fail.
         /// </summary>
         public static string SpecVerdictFail {
             get {
@@ -1512,7 +2259,7 @@ namespace ScreenChecker.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to PASS.
+        ///   Looks up a localized string similar to No issues.
         /// </summary>
         public static string SpecVerdictPass {
             get {
@@ -1521,7 +2268,7 @@ namespace ScreenChecker.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to WARN.
+        ///   Looks up a localized string similar to Warning.
         /// </summary>
         public static string SpecVerdictWarn {
             get {
@@ -1619,15 +2366,6 @@ namespace ScreenChecker.Resources {
             }
         }
         
-        /// <summary>
-        ///   Looks up a localized string similar to As in system.
-        /// </summary>
-        public static string InterfaceSizeSystem {
-            get {
-                return ResourceManager.GetString("InterfaceSizeSystem", resourceCulture);
-            }
-        }
-
         /// <summary>
         ///   Looks up a localized string similar to System (Windows).
         /// </summary>

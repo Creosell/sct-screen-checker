@@ -8,14 +8,6 @@ using ScreenChecker.Models;
 namespace ScreenChecker.ViewModels.MeasurementPage
     {
     /// <summary>
-    /// A remark against the specification for the confirmation of saving.
-    /// </summary>
-    /// <param name="Text">The description of the remark.</param>
-    /// <param name="Status">Warning (below typ) or fail (outside min/max).</param>
-    /// <param name="FewAttempts">True when the point was measured fewer than three times.</param>
-    public sealed record SpecProblem(string Text, SpecStatus Status, bool FewAttempts);
-
-    /// <summary>
     /// Presents a <see cref="SpecEvaluation"/>: the device info table, the verdict, the status badges of the
     /// measurement buttons and the log lines about new deviations.
     /// </summary>
@@ -149,82 +141,110 @@ namespace ScreenChecker.ViewModels.MeasurementPage
             }
 
         /// <summary>
-        /// Lists the remarks against the specification for the confirmation of saving: the checks outside min/max first,
-        /// then those below typ. A check of one point names the point and how many times it was measured.
-        /// </summary>
-        /// <returns>The problems; empty when there is none.</returns>
-        public IReadOnlyList<SpecProblem> DescribeProblems()
-            {
-            if (_evaluation == null) return [];
-
-            return _evaluation.Checks
-                .Where(check => check.Status is SpecStatus.Fail or SpecStatus.Warning)
-                .OrderByDescending(check => check.Status)
-                .Select(check =>
-                    {
-                    int attempts = AttemptsOf(_evaluation, check);
-                    string text = attempts > 0
-                        ? string.Format(Text("SaveProblemPoint"), LocationName(check.Locations[0]), DescribeInWords(check), MeasuredText(attempts))
-                        : check.Locations.Count > 1 ? DescribeWithPoints(_evaluation, check) : DescribeInWords(check);
-                    return new SpecProblem(text, check.Status, FewAttemptsOf(_evaluation, check));
-                    })
-                .ToList();
-            }
-
-        /// <summary>
-        /// Builds the confirmation text for saving a device that has remarks against the specification or is not fully measured.
+        /// Builds the confirmation of saving a device that has remarks against the specification or is not fully measured.
+        /// A remark of a point measured fewer than three times goes to the list of repeats, the others (failures first, then
+        /// the values below typ) to the list of remarks that a repeat will not change; the x and y of one color are shown as one remark.
         /// </summary>
         /// <param name="incomplete">Whether some points are not measured.</param>
-        /// <returns>The text to confirm; null when there is nothing to warn about.</returns>
-        public string? BuildSaveWarning(bool incomplete)
+        /// <returns>What to confirm; null when there is nothing to warn about.</returns>
+        public SaveConfirmation? BuildSaveConfirmation(bool incomplete)
             {
-            var problems = DescribeProblems();
-            if (problems.Count == 0 && !incomplete) return null;
+            var checks = _evaluation?.Checks
+                .Where(check => check.Status is SpecStatus.Fail or SpecStatus.Warning)
+                .OrderByDescending(check => check.Status)
+                .ToList() ?? [];
+            if (checks.Count == 0 && !incomplete) return null;
 
-            bool fewAttempts = problems.Any(problem => problem.FewAttempts);
-            var lines = new List<string>();
-            if (incomplete)
+            var repeat = new List<SaveRepeat>();
+            var settled = new List<SpecCheck>();
+            foreach (var check in checks)
                 {
-                lines.Add(Text("SaveNotFullNote"));
-                if (problems.Count > 0) lines.Add(string.Empty);
+                var few = PointsWithFewAttempts(_evaluation!, check);
+                if (few.Count == 0)
+                    {
+                    settled.Add(check);
+                    continue;
+                    }
+
+                repeat.Add(new SaveRepeat(
+                    string.Join(", ", few.Select(point => $"{LocationName(point.Location)} {point.Attempts}×")),
+                    NameOf(check.Key),
+                    FormatNumber(check.Value),
+                    LimitText(check),
+                    check.Status));
                 }
 
-            if (problems.Count > 0)
-                {
-                lines.Add(Text(fewAttempts ? "SaveSpecHeaderFewAttempts" : "SaveSpecHeader"));
-                lines.AddRange(problems.Select(problem => "• " + problem.Text));
-                }
-
-            if (fewAttempts)
-                {
-                lines.Add(string.Empty);
-                lines.Add(Text("SaveSpecRemeasureHint"));
-                }
-
-            lines.Add(string.Empty);
-            lines.Add(Text("SaveSpecQuestion"));
-            return string.Join(Environment.NewLine, lines);
+            return new SaveConfirmation(incomplete, repeat, ToRemarks(settled));
             }
 
         /// <summary>
-        /// Tells whether a point the check comes from was measured fewer than three times; a point that already has three attempts
+        /// Lists the points of a check that were measured fewer than three times; a point that already has three attempts
         /// is never asked to be measured again.
         /// </summary>
-        private static bool FewAttemptsOf(SpecEvaluation evaluation, SpecCheck check) =>
-            check.Locations.Any(location => evaluation.Attempts.TryGetValue(location, out var info) && info.Count is > 0 and < MeasurementResultRow.EnoughAttempts);
+        private static List<(string Location, int Attempts)> PointsWithFewAttempts(SpecEvaluation evaluation, SpecCheck check) =>
+            check.Locations
+                .Where(location => evaluation.Attempts.TryGetValue(location, out var info) && info.Count is > 0 and < MeasurementResultRow.EnoughAttempts)
+                .Select(location => (location, evaluation.Attempts[location].Count))
+                .ToList();
 
         /// <summary>
-        /// Describes a check of several points and names each point with how many times it was measured, e.g.
-        /// "Contrast ratio is 3000, below the minimum 4125 (White: measured once, Black: measured 3 times)".
+        /// Turns checks into remarks; the x and y checks of one color that miss the same kind of bound become one remark,
+        /// e.g. "White (x / y)  0.277 / 0.28  min 0.283 / 0.299".
         /// </summary>
-        private string DescribeWithPoints(SpecEvaluation evaluation, SpecCheck check)
+        private List<SaveRemark> ToRemarks(IReadOnlyList<SpecCheck> checks)
             {
-            var points = check.Locations
-                .Where(location => evaluation.Attempts.ContainsKey(location))
-                .Select(location => $"{LocationName(location)}: {MeasuredText(evaluation.Attempts[location].Count)}")
-                .ToList();
-            return points.Count == 0 ? DescribeInWords(check) : $"{DescribeInWords(check)} ({string.Join(", ", points)})";
+            var remarks = new List<SaveRemark>();
+            var merged = new HashSet<SpecCheck>();
+            foreach (var check in checks)
+                {
+                if (merged.Contains(check)) continue;
+
+                var partner = check.Key.EndsWith("_x", StringComparison.Ordinal)
+                    ? checks.FirstOrDefault(other => other.Key == check.Key[..^1] + "y" && other.Status == check.Status && ViolatedBound(other)?.Label == ViolatedBound(check)?.Label)
+                    : null;
+                string pairName = partner == null ? string.Empty : AxisSuffix().Replace(NameOf(check.Key), "(x / y)");
+                if (partner == null || pairName == NameOf(check.Key))
+                    {
+                    remarks.Add(new SaveRemark(NameOf(check.Key), FormatNumber(check.Value), LimitText(check), check.Status));
+                    continue;
+                    }
+
+                merged.Add(partner);
+                var bounds = (X: ViolatedBound(check), Y: ViolatedBound(partner));
+                remarks.Add(new SaveRemark(
+                    pairName,
+                    $"{FormatNumber(check.Value)} / {FormatNumber(partner.Value)}",
+                    bounds.X is { } x && bounds.Y is { } y ? $"{Text($"SpecBound_{x.Label}")} {FormatNumber(x.Bound)} / {FormatNumber(y.Bound)}" : Dash,
+                    check.Status));
+                }
+            return remarks;
             }
+
+        /// <summary>
+        /// Gives the bound a failed or warned check misses, with its label ("min", "typ", "max").
+        /// </summary>
+        private static (string Label, double Bound)? ViolatedBound(SpecCheck check)
+            {
+            if (check.Status == SpecStatus.Fail)
+                {
+                if (IsLowerBetter(check.Key))
+                    {
+                    if (WorstBoundBelow(check) is { } worst) return worst;
+                    }
+                else
+                    {
+                    if (check.Min is double min && check.Value < min) return ("min", min);
+                    if (check.Max is double max && check.Value > max) return ("max", max);
+                    }
+                }
+            return check.Typ is double typ ? ("typ", typ) : null;
+            }
+
+        /// <summary>
+        /// Writes the bound a check misses with its label, e.g. "min 425"; a dash when it has none.
+        /// </summary>
+        private static string LimitText(SpecCheck check) =>
+            ViolatedBound(check) is { } bound ? $"{Text($"SpecBound_{bound.Label}")} {FormatNumber(bound.Bound)}" : Dash;
 
         private void Clear()
             {
@@ -340,59 +360,14 @@ namespace ScreenChecker.ViewModels.MeasurementPage
         private static int AttemptsOf(SpecEvaluation evaluation, SpecCheck check) =>
             check.Locations.Count == 1 && evaluation.Attempts.TryGetValue(check.Locations[0], out var info) ? info.Count : 0;
 
-        private static string MeasuredText(int attempts) =>
-            attempts == 1 ? Text("SaveProblemMeasuredOnce") : string.Format(Text("SaveProblemMeasuredTimes"), attempts);
-
-        /// <summary>
-        /// Describes what is wrong with a check in plain words for the operator, e.g. "Brightness (cd/m²) is 42, below the minimum 290".
-        /// </summary>
-        private string DescribeInWords(SpecCheck check)
-            {
-            var name = NameOf(check.Key);
-            var value = FormatNumber(check.Value);
-
-            if (check.Status == SpecStatus.Fail)
-                {
-                if (IsLowerBetter(check.Key))
-                    {
-                    if (WorstBoundBelow(check) is var (_, bound)) return string.Format(Text("SaveProblemAboveMax"), name, value, FormatNumber(bound));
-                    }
-                else
-                    {
-                    if (check.Min is double min && check.Value < min) return string.Format(Text("SaveProblemBelowMin"), name, value, FormatNumber(min));
-                    if (check.Max is double max && check.Value > max) return string.Format(Text("SaveProblemAboveMax"), name, value, FormatNumber(max));
-                    }
-                }
-            if (check.Typ is double typ)
-                {
-                return string.Format(Text(IsLowerBetter(check.Key) ? "SaveProblemAboveTyp" : "SaveProblemBelowTyp"), name, value, FormatNumber(typ));
-                }
-            return $"{name} {value}";
-            }
-
         private string Describe(SpecCheck check)
             {
             var name = NameOf(check.Key);
             var value = FormatNumber(check.Value);
-            bool lowerIsBetter = IsLowerBetter(check.Key);
+            if (ViolatedBound(check) is not { } bound) return $"{name} {value}";
 
-            if (check.Status == SpecStatus.Fail)
-                {
-                if (lowerIsBetter)
-                    {
-                    if (WorstBoundBelow(check) is var (label, bound)) return $"{name} {value} > {Text($"SpecBound_{label}")} {FormatNumber(bound)}";
-                    }
-                else
-                    {
-                    if (check.Min is double min && check.Value < min) return $"{name} {value} < {Text("SpecBound_min")} {FormatNumber(min)}";
-                    if (check.Max is double max && check.Value > max) return $"{name} {value} > {Text("SpecBound_max")} {FormatNumber(max)}";
-                    }
-                }
-            if (check.Typ is double typ)
-                {
-                return lowerIsBetter ? $"{name} {value} > {Text("SpecBound_typ")} {FormatNumber(typ)}" : $"{name} {value} < {Text("SpecBound_typ")} {FormatNumber(typ)}";
-                }
-            return $"{name} {value}";
+            string sign = IsLowerBetter(check.Key) || bound.Label == "max" ? ">" : "<";
+            return $"{name} {value} {sign} {Text($"SpecBound_{bound.Label}")} {FormatNumber(bound.Bound)}";
             }
 
         /// <summary>
@@ -423,6 +398,9 @@ namespace ScreenChecker.ViewModels.MeasurementPage
 
         [GeneratedRegex("^(Red|Green|Blue|White|Center)_[xy]$")]
         private static partial Regex CoordinateKey();
+
+        [GeneratedRegex(@"\(x\)\s*$")]
+        private static partial Regex AxisSuffix();
 
         [GeneratedRegex("^Cg_(?<space>[a-z0-9]+?)(?<uv>_uv)?(?<area>_area)?$")]
         private static partial Regex GamutKey();

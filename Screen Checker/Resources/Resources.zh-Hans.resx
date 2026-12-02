@@ -642,43 +642,37 @@
   <data name="SpecRepeatRecommended" xml:space="preserve">
     <value>建议重新测量</value>
   </data>
-  <data name="SaveSpecHeader" xml:space="preserve">
-    <value>部分数值不符合规格：</value>
-  </data>
-  <data name="SaveSpecHeaderFewAttempts" xml:space="preserve">
-    <value>部分数值不符合规格，且部分点位测量次数少于 3 次：</value>
-  </data>
-  <data name="SaveSpecRemeasureHint" xml:space="preserve">
-    <value>请对这些点位重新测量，以获得更可靠的结果。</value>
-  </data>
   <data name="SaveNotFullNote" xml:space="preserve">
     <value>尚未完成所有测量。</value>
+  </data>
+  <data name="SaveRepeatHeader" xml:space="preserve">
+    <value>保存前请重新测量</value>
+  </data>
+  <data name="SaveRepeatHint" xml:space="preserve">
+    <value>测量不足 3 次：重新测量可能解决这些问题。</value>
+  </data>
+  <data name="SaveRemarksOnly" xml:space="preserve">
+    <value>不符合规格的数值：</value>
+  </data>
+  <data name="SaveRemarksRest" xml:space="preserve">
+    <value>其他不符合规格的数值（已测量 3 次或以上）：</value>
+  </data>
+  <data name="SaveColPoint" xml:space="preserve">
+    <value>测量点（次数）</value>
+  </data>
+  <data name="SaveColParameter" xml:space="preserve">
+    <value>参数</value>
+  </data>
+  <data name="SaveColValue" xml:space="preserve">
+    <value>数值</value>
+  </data>
+  <data name="SaveColLimit" xml:space="preserve">
+    <value>限值</value>
   </data>
   <data name="CloseUnsavedQuestion" xml:space="preserve">
     <value>当前设备的测量结果尚未保存。
 
 仍要关闭应用程序吗？</value>
-  </data>
-  <data name="SaveProblemBelowMin" xml:space="preserve">
-    <value>{0}为 {1}，低于最小值 {2}</value>
-  </data>
-  <data name="SaveProblemAboveMax" xml:space="preserve">
-    <value>{0}为 {1}，高于最大值 {2}</value>
-  </data>
-  <data name="SaveProblemBelowTyp" xml:space="preserve">
-    <value>{0}为 {1}，低于推荐值 {2}</value>
-  </data>
-  <data name="SaveProblemAboveTyp" xml:space="preserve">
-    <value>{0}为 {1}，高于推荐值 {2}</value>
-  </data>
-  <data name="SaveProblemPoint" xml:space="preserve">
-    <value>{0}：{1}（{2}）</value>
-  </data>
-  <data name="SaveProblemMeasuredOnce" xml:space="preserve">
-    <value>测量 1 次</value>
-  </data>
-  <data name="SaveProblemMeasuredTimes" xml:space="preserve">
-    <value>测量 {0} 次</value>
   </data>
   <data name="ThemeDark" xml:space="preserve">
     <value>深色</value>

@@ -642,43 +642,37 @@
   <data name="SpecRepeatRecommended" xml:space="preserve">
     <value>Повторите</value>
   </data>
-  <data name="SaveSpecHeader" xml:space="preserve">
-    <value>Есть отклонения от спецификации:</value>
-  </data>
-  <data name="SaveSpecHeaderFewAttempts" xml:space="preserve">
-    <value>Есть отклонения, часть точек измерена менее 3 раз:</value>
-  </data>
-  <data name="SaveSpecRemeasureHint" xml:space="preserve">
-    <value>Измерьте их повторно.</value>
-  </data>
   <data name="SaveNotFullNote" xml:space="preserve">
     <value>Измерены не все точки.</value>
+  </data>
+  <data name="SaveRepeatHeader" xml:space="preserve">
+    <value>Измерьте повторно перед сохранением</value>
+  </data>
+  <data name="SaveRepeatHint" xml:space="preserve">
+    <value>Меньше 3 попыток: повторное измерение ещё может это исправить.</value>
+  </data>
+  <data name="SaveRemarksOnly" xml:space="preserve">
+    <value>Значения вне спецификации:</value>
+  </data>
+  <data name="SaveRemarksRest" xml:space="preserve">
+    <value>Остальные значения вне спецификации (3 попытки и больше):</value>
+  </data>
+  <data name="SaveColPoint" xml:space="preserve">
+    <value>Точка (попытки)</value>
+  </data>
+  <data name="SaveColParameter" xml:space="preserve">
+    <value>Параметр</value>
+  </data>
+  <data name="SaveColValue" xml:space="preserve">
+    <value>Значение</value>
+  </data>
+  <data name="SaveColLimit" xml:space="preserve">
+    <value>Предел</value>
   </data>
   <data name="CloseUnsavedQuestion" xml:space="preserve">
     <value>Измерения не сохранены.
 
 Закрыть приложение?</value>
-  </data>
-  <data name="SaveProblemBelowMin" xml:space="preserve">
-    <value>{0} — {1}, ниже мин. {2}</value>
-  </data>
-  <data name="SaveProblemAboveMax" xml:space="preserve">
-    <value>{0} — {1}, выше макс. {2}</value>
-  </data>
-  <data name="SaveProblemBelowTyp" xml:space="preserve">
-    <value>{0} — {1}, ниже типового {2}</value>
-  </data>
-  <data name="SaveProblemAboveTyp" xml:space="preserve">
-    <value>{0} — {1}, выше типового {2}</value>
-  </data>
-  <data name="SaveProblemPoint" xml:space="preserve">
-    <value>{0}: {1} ({2})</value>
-  </data>
-  <data name="SaveProblemMeasuredOnce" xml:space="preserve">
-    <value>измерена один раз</value>
-  </data>
-  <data name="SaveProblemMeasuredTimes" xml:space="preserve">
-    <value>{0} изм.</value>
   </data>
   <data name="ThemeDark" xml:space="preserve">
     <value>Тёмная</value>
