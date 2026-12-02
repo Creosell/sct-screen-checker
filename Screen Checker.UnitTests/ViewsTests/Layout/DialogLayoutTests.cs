@@ -37,7 +37,8 @@ namespace ScreenChecker.UnitTests.ViewsTests.Layout
                     ("confirmation of saving", new MessageDialogWindow(saveWarning, Warning, MessageBoxButton.YesNo)),
                     ("error with a system message", new MessageDialogWindow(systemError, Err, MessageBoxButton.OK)),
                     ("choice of the channel", new ChoiceDialogWindow(
-                        string.Format(ChannelMismatchMessage, 99, 98), ChannelMismatchTitle, string.Format(UseProbeChannel, 99), string.Format(UseLastChannel, 98)))
+                        string.Format(ChannelMismatchMessage, "98 (WWWWWWWWWW)", "99 (MMMMMMMMMM)"), ChannelMismatchTitle,
+                        string.Format(UseProbeChannel, "99 (MMMMMMMMMM)"), string.Format(UseLastChannel, "98 (WWWWWWWWWW)")))
                     };
 
                 foreach (var (name, dialog) in dialogs)

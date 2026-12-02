@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Controls;
 
 namespace ScreenChecker.Views
     {
@@ -25,9 +26,17 @@ namespace ScreenChecker.Views
             Title = caption;
             UiMetrics.ScaleDialog(this, MaxWidth, MaxHeight);
             MessageText.Text = message;
-            FirstButton.Content = firstOption;
-            SecondButton.Content = secondOption;
+            FirstButton.Content = WrappedCaption(firstOption);
+            SecondButton.Content = WrappedCaption(secondOption);
             }
+
+        /// <summary>
+        /// Builds the content of a button so that a long caption wraps onto further lines instead of running out of the button.
+        /// </summary>
+        /// <param name="caption">Caption of the button.</param>
+        /// <returns>A wrapping, centered text block.</returns>
+        private static TextBlock WrappedCaption(string caption) =>
+            new() { Text = caption, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center };
 
         private void FirstButton_Click(object sender, RoutedEventArgs e) => Choose(0);
 

@@ -18,8 +18,14 @@
             TextWrapping="Wrap" />
         <Button
             x:Name="FirstButton"
+            Height="Auto"
+            MinHeight="32"
             Margin="0,0,0,8"
             Click="FirstButton_Click" />
-        <Button x:Name="SecondButton" Click="SecondButton_Click" />
+        <Button
+            x:Name="SecondButton"
+            Height="Auto"
+            MinHeight="32"
+            Click="SecondButton_Click" />
     </StackPanel>
 </Window>

@@ -24,6 +24,12 @@ namespace ScreenChecker.Models
         public int LastChannel { get; set; }
 
         /// <summary>
+        /// Gets or sets the user-defined name the confirmed channel had; null when it had none or is not known.
+        /// </summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string? LastChannelName { get; set; }
+
+        /// <summary>
         /// Gets or sets the UTC time of the last confirmation.
         /// </summary>
         public DateTime LastSeenUtc { get; set; }

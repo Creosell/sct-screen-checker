@@ -48,7 +48,16 @@ namespace ScreenChecker.Services
             }
 
         /// <inheritdoc/>
-        public void Update(string probeSN, ColorAnalyzerModel model, int channel)
+        public string? GetLastChannelName(string probeSN)
+            {
+            lock (_sync)
+                {
+                return Find(Load(), probeSN)?.LastChannelName;
+                }
+            }
+
+        /// <inheritdoc/>
+        public void Update(string probeSN, ColorAnalyzerModel model, int channel, string? channelName)
             {
             lock (_sync)
                 {
@@ -62,6 +71,7 @@ namespace ScreenChecker.Services
 
                 entry.Model = model;
                 entry.LastChannel = channel;
+                entry.LastChannelName = string.IsNullOrWhiteSpace(channelName) ? null : channelName;
                 entry.LastSeenUtc = DateTime.UtcNow;
                 Save(entries);
                 }
@@ -85,6 +95,7 @@ namespace ScreenChecker.Services
                 if (LastUsed(entries) is not { } entry || entry.LastChannel == channel) return;
 
                 entry.LastChannel = channel;
+                entry.LastChannelName = null;
                 Save(entries);
                 }
             }

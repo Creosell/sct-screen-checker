@@ -569,7 +569,7 @@ namespace ScreenChecker.UnitTests.ViewModelsTests.MeasurementPage
 
             // Assert
             _mockDialogService.Verify(d => d.ShowChoice(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()), Times.Never);
-            _mockAnalyzerRegistryService.Verify(r => r.Update("81026182", ColorAnalyzerModel.CA410, 2), Times.Once);
+            _mockAnalyzerRegistryService.Verify(r => r.Update("81026182", ColorAnalyzerModel.CA410, 2, null), Times.Once);
             Assert.That(_viewModel.IsChannelConfirmed, Is.True);
             StringAssert.Contains("81026182", _viewModel.DeviceProbeSerialText);
             Assert.That(_viewModel.DeviceModelName, Is.EqualTo("CA-410"));
@@ -650,7 +650,7 @@ namespace ScreenChecker.UnitTests.ViewModelsTests.MeasurementPage
 
             // Assert
             _mockDialogService.Verify(d => d.ShowChoice(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()), Times.Never);
-            _mockAnalyzerRegistryService.Verify(r => r.Update("81026182", ColorAnalyzerModel.CA410, 2), Times.Once);
+            _mockAnalyzerRegistryService.Verify(r => r.Update("81026182", ColorAnalyzerModel.CA410, 2, null), Times.Once);
             }
 
         [Test]
@@ -668,7 +668,7 @@ namespace ScreenChecker.UnitTests.ViewModelsTests.MeasurementPage
 
             // Assert
             _mockColorMeasurementService.VerifySet(s => s.CurrentChannel = It.IsAny<int>(), Times.Never);
-            _mockAnalyzerRegistryService.Verify(r => r.Update("81026182", ColorAnalyzerModel.CA410, 2), Times.Once);
+            _mockAnalyzerRegistryService.Verify(r => r.Update("81026182", ColorAnalyzerModel.CA410, 2, null), Times.Once);
             Assert.That(_viewModel.IsChannelConfirmed, Is.True);
             }
 
@@ -687,7 +687,7 @@ namespace ScreenChecker.UnitTests.ViewModelsTests.MeasurementPage
 
             // Assert
             _mockColorMeasurementService.VerifySet(s => s.CurrentChannel = 5, Times.Once);
-            _mockAnalyzerRegistryService.Verify(r => r.Update("81026182", ColorAnalyzerModel.CA410, 5), Times.Once);
+            _mockAnalyzerRegistryService.Verify(r => r.Update("81026182", ColorAnalyzerModel.CA410, 5, null), Times.Once);
             }
 
         [Test]
@@ -704,7 +704,7 @@ namespace ScreenChecker.UnitTests.ViewModelsTests.MeasurementPage
             await ((RelayCommand)_viewModel.ZeroCalibrationCommand).ExecuteAsync(null);
 
             // Assert
-            _mockAnalyzerRegistryService.Verify(r => r.Update(It.IsAny<string>(), It.IsAny<ColorAnalyzerModel>(), It.IsAny<int>()), Times.Never);
+            _mockAnalyzerRegistryService.Verify(r => r.Update(It.IsAny<string>(), It.IsAny<ColorAnalyzerModel>(), It.IsAny<int>(), It.IsAny<string?>()), Times.Never);
             _mockColorMeasurementService.Verify(s => s.Disconnect(), Times.Once);
             Assert.That(_viewModel.IsChannelConfirmed, Is.False);
             }

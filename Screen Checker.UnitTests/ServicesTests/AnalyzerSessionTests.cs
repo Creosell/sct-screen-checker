@@ -51,7 +51,7 @@ namespace ScreenChecker.UnitTests.ServicesTests
             Assert.That(_outcomes.Single(), Is.InstanceOf<CalibrationOutcome.Ready>());
             Assert.That(_session.IsChannelConfirmed, Is.True);
             Assert.That(_session.Colorimeter, Is.EqualTo(new ColorimeterInfo("CA-410", "PROBE1", 2, "Lab")));
-            _registry.Verify(r => r.Update("PROBE1", ColorAnalyzerModel.CA410, 2), Times.Once);
+            _registry.Verify(r => r.Update("PROBE1", ColorAnalyzerModel.CA410, 2, "Lab"), Times.Once);
         }
 
         [Test]
@@ -178,8 +178,57 @@ namespace ScreenChecker.UnitTests.ServicesTests
             await _session.CalibrateAsync(_outcomes.Add);
 
             int expected = choice == 1 ? lastChannel : 3;
-            _registry.Verify(r => r.Update("PROBE1", ColorAnalyzerModel.CA410, expected), Times.Once);
+            _registry.Verify(r => r.Update("PROBE1", ColorAnalyzerModel.CA410, expected, "Lab"), Times.Once);
             _device.VerifySet(d => d.CurrentChannel = lastChannel, choice == 1 ? Times.Once() : Times.Never());
+        }
+
+        [Test]
+        public async Task CalibrateAsync_ChannelMismatch_DialogNamesBothChannels()
+        {
+            GivenConnected();
+            _device.Setup(d => d.CurrentChannel).Returns(3);
+            _device.Setup(d => d.ChannelName).Returns("Lab TV");
+            _registry.Setup(r => r.GetLastChannel("PROBE1")).Returns(5);
+            _registry.Setup(r => r.GetLastChannelName("PROBE1")).Returns("Line 2");
+            _dialog.Setup(d => d.ShowChoice(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>())).Returns(0);
+
+            await _session.CalibrateAsync(_outcomes.Add);
+
+            _dialog.Verify(d => d.ShowChoice(
+                It.Is<string>(m => m.Contains("5 (Line 2)") && m.Contains("3 (Lab TV)")),
+                It.IsAny<string>(),
+                It.Is<string>(t => t.Contains("3 (Lab TV)")),
+                It.Is<string>(t => t.Contains("5 (Line 2)"))), Times.Once);
+        }
+
+        [Test]
+        public async Task CalibrateAsync_ChannelMismatch_NoNames_DialogShowsNumbersOnly()
+        {
+            GivenConnected();
+            _device.Setup(d => d.ChannelName).Returns(string.Empty);
+            _device.Setup(d => d.CurrentChannel).Returns(3);
+            _registry.Setup(r => r.GetLastChannel("PROBE1")).Returns(5);
+            _dialog.Setup(d => d.ShowChoice(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>())).Returns(0);
+
+            await _session.CalibrateAsync(_outcomes.Add);
+
+            _dialog.Verify(d => d.ShowChoice(
+                It.Is<string>(m => !m.Contains("(")),
+                It.IsAny<string>(),
+                It.Is<string>(t => !t.Contains("(")),
+                It.Is<string>(t => !t.Contains("("))), Times.Once);
+        }
+
+        [Test]
+        public async Task CalibrateAsync_StoresTheChannelNameReadAfterTheChoice()
+        {
+            GivenConnected();
+            _device.Setup(d => d.CurrentChannel).Returns(5);
+            _device.Setup(d => d.ChannelName).Returns("Lab TV");
+
+            await _session.CalibrateAsync(_outcomes.Add);
+
+            _registry.Verify(r => r.Update("PROBE1", ColorAnalyzerModel.CA410, 5, "Lab TV"), Times.Once);
         }
 
         [Test]
@@ -195,7 +244,7 @@ namespace ScreenChecker.UnitTests.ServicesTests
             Assert.That(_outcomes.Single(), Is.InstanceOf<CalibrationOutcome.ChannelNotConfirmed>());
             Assert.That(_session.IsChannelConfirmed, Is.False);
             _device.Verify(d => d.Disconnect(), Times.Once);
-            _registry.Verify(r => r.Update(It.IsAny<string>(), It.IsAny<ColorAnalyzerModel>(), It.IsAny<int>()), Times.Never);
+            _registry.Verify(r => r.Update(It.IsAny<string>(), It.IsAny<ColorAnalyzerModel>(), It.IsAny<int>(), It.IsAny<string?>()), Times.Never);
         }
 
         [Test]

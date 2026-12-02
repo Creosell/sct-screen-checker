@@ -194,11 +194,13 @@ namespace ScreenChecker.Services
 
             if (_registry.GetLastChannel(probeSN) is int lastChannel && lastChannel != channel)
                 {
+                string lastLabel = ChannelLabel(lastChannel, _registry.GetLastChannelName(probeSN));
+                string probeLabel = ChannelLabel(channel, _device.ChannelName);
                 int? choice = _dialogService.ShowChoice(
-                    string.Format(ChannelMismatchMessage, lastChannel, channel),
+                    string.Format(ChannelMismatchMessage, lastLabel, probeLabel),
                     ChannelMismatchTitle,
-                    string.Format(UseProbeChannel, channel),
-                    string.Format(UseLastChannel, lastChannel));
+                    string.Format(UseProbeChannel, probeLabel),
+                    string.Format(UseLastChannel, lastLabel));
 
                 if (choice is null) return false;
 
@@ -209,11 +211,21 @@ namespace ScreenChecker.Services
                     }
                 }
 
-            _registry.Update(probeSN, _device.Model, channel);
-            Colorimeter = ReadColorimeter(probeSN, channel);
+            var colorimeter = ReadColorimeter(probeSN, channel);
+            _registry.Update(probeSN, _device.Model, channel, colorimeter.ChannelName);
+            Colorimeter = colorimeter;
             IsChannelConfirmed = true;
             return true;
             }
+
+        /// <summary>
+        /// Formats a channel for the mismatch dialog: the number, followed by the user-defined name in parentheses when it is set.
+        /// </summary>
+        /// <param name="channel">Channel number.</param>
+        /// <param name="channelName">User-defined channel name; may be null or empty.</param>
+        /// <returns>The label, e.g. "3 (Lab TV)" or "3".</returns>
+        private static string ChannelLabel(int channel, string? channelName) =>
+            string.IsNullOrWhiteSpace(channelName) ? $"{channel}" : $"{channel} ({channelName})";
 
         /// <summary>
         /// Describes the connected analyzer with the channel and the user-defined channel name read from it now.

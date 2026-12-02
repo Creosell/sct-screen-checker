@@ -15,12 +15,20 @@ namespace ScreenChecker.Interfaces
         int? GetLastChannel(string probeSN);
 
         /// <summary>
+        /// Gets the user-defined name the channel last confirmed for the probe had.
+        /// </summary>
+        /// <param name="probeSN">Probe serial number.</param>
+        /// <returns>The name, or null when the probe is unknown or the channel had no name.</returns>
+        string? GetLastChannelName(string probeSN);
+
+        /// <summary>
         /// Creates or updates the registry entry for the probe and saves the registry.
         /// </summary>
         /// <param name="probeSN">Probe serial number.</param>
         /// <param name="model">Analyzer family the probe is connected through.</param>
         /// <param name="channel">Channel confirmed by the inspector.</param>
-        void Update(string probeSN, ColorAnalyzerModel model, int channel);
+        /// <param name="channelName">User-defined name of the confirmed channel; null when it has none.</param>
+        void Update(string probeSN, ColorAnalyzerModel model, int channel, string? channelName);
 
         /// <summary>
         /// Gets the channel of the probe that was used last (the most recently confirmed one).
@@ -30,7 +38,7 @@ namespace ScreenChecker.Interfaces
 
         /// <summary>
         /// Stores a channel the inspector chose in the settings for the probe that was used last, so the registry keeps following
-        /// the channel the probe is set to. Does nothing while no probe is registered.
+        /// the channel the probe is set to. The stored channel name is dropped when the channel changes. Does nothing while no probe is registered.
         /// </summary>
         /// <param name="channel">The chosen channel.</param>
         void UpdateLastUsed(int channel);
