@@ -1728,7 +1728,7 @@ namespace ScreenChecker.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Point (attempts).
+        ///   Looks up a localized string similar to Attempts, point.
         /// </summary>
         public static string SaveColPoint {
             get {

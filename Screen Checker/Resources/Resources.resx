@@ -658,7 +658,7 @@
     <value>Other values not in the specification (3 attempts or more):</value>
   </data>
   <data name="SaveColPoint" xml:space="preserve">
-    <value>Point (attempts)</value>
+    <value>Attempts, point</value>
   </data>
   <data name="SaveColParameter" xml:space="preserve">
     <value>Parameter</value>

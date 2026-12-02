@@ -134,6 +134,9 @@ namespace ScreenChecker.UnitTests.ViewModelsTests.MeasurementPage
             Assert.That(Status(MeasurementLocation.Center).SpecBadge, Is.EqualTo(SpecStatus.Pass), "the uniformity over nine points says nothing about one of them: the table shows it");
             }
 
+        private static string Describe(SaveRepeat repeat) =>
+            $"{string.Join(", ", repeat.Points.Select(point => $"{point.Name} {point.Attempts}×"))} | {repeat.Parameter} | {repeat.Value} | {repeat.Limit} | {repeat.Status}";
+
         [Test]
         public void BuildSaveConfirmation_ACompositeCheckAsksToMeasureOnlyWhenAPointHasFewerThanThreeAttempts()
             {
@@ -151,7 +154,7 @@ namespace ScreenChecker.UnitTests.ViewModelsTests.MeasurementPage
 
             Assert.Multiple(() =>
                 {
-                Assert.That(few.Repeat.Single(), Is.EqualTo(new SaveRepeat("White 1×", "Contrast ratio", "3000", "min 4125", SpecStatus.Fail)), "only the point that has fewer than three attempts is named");
+                Assert.That(Describe(few.Repeat.Single()), Is.EqualTo("White 1× | Contrast ratio | 3000 | min 4125 | Fail"), "only the point that has fewer than three attempts is named");
                 Assert.That(few.Remarks, Is.Empty);
                 Assert.That(enough.Repeat, Is.Empty, "both points have three attempts: they are not asked to be measured again");
                 Assert.That(enough.Remarks.Single(), Is.EqualTo(new SaveRemark("Contrast ratio", "3000", "min 4125", SpecStatus.Fail)));
@@ -299,7 +302,7 @@ namespace ScreenChecker.UnitTests.ViewModelsTests.MeasurementPage
 
             Assert.Multiple(() =>
                 {
-                Assert.That(confirmation.Repeat, Is.EqualTo(new[] { new SaveRepeat("Center 2×", "Brightness (cd/m²)", "348", "typ 360", SpecStatus.Warning) }));
+                Assert.That(confirmation.Repeat.Select(Describe), Is.EqualTo(new[] { "Center 2× | Brightness (cd/m²) | 348 | typ 360 | Warning" }));
                 Assert.That(confirmation.Remarks, Is.EqualTo(new[]
                     {
                     new SaveRemark("Red (x)", "0.701", "max 0.689", SpecStatus.Fail),

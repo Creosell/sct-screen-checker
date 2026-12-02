@@ -167,7 +167,7 @@ namespace ScreenChecker.ViewModels.MeasurementPage
                     }
 
                 repeat.Add(new SaveRepeat(
-                    string.Join(", ", few.Select(point => $"{LocationName(point.Location)} {point.Attempts}×")),
+                    few.Select(point => new SavePoint(LocationName(point.Location), point.Attempts)).ToList(),
                     NameOf(check.Key),
                     FormatNumber(check.Value),
                     LimitText(check),

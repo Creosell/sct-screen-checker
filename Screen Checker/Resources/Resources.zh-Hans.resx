@@ -658,7 +658,7 @@
     <value>其他不符合规格的数值（已测量 3 次或以上）：</value>
   </data>
   <data name="SaveColPoint" xml:space="preserve">
-    <value>测量点（次数）</value>
+    <value>次数，测量点</value>
   </data>
   <data name="SaveColParameter" xml:space="preserve">
     <value>参数</value>

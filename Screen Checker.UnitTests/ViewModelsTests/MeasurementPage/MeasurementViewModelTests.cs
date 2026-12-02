@@ -1543,7 +1543,9 @@ namespace ScreenChecker.UnitTests.ViewModelsTests.MeasurementPage
 
             await ((RelayCommand)_viewModel.SaveResultsCommand).ExecuteAsync(null);
 
-            Assert.That(asked!.Repeat.Single(), Is.EqualTo(new SaveRepeat("White 1×", "Brightness (cd/m²)", "268", "min 290", SpecStatus.Fail)));
+            var repeat = asked!.Repeat.Single();
+            Assert.That(repeat.Points.Select(point => (point.Name, point.Attempts)), Is.EqualTo(new[] { ("White", 1) }));
+            Assert.That((repeat.Parameter, repeat.Value, repeat.Limit, repeat.Status), Is.EqualTo(("Brightness (cd/m²)", "268", "min 290", SpecStatus.Fail)));
             _mockFileService.Verify(f => f.SaveDeviceDataToJsonAsync(It.IsAny<DeviceUnderTest>()), Times.Never);
             }
 
