@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.5.1] - Unreleased
 
 ### Fixed
+- The attention strips of the Results and Specification lists ignored a row that showed only a sliver at the edge: a row now counts as out of view when less than half of its height shows (`ScrollAttentionBehavior.Classify`, covered by tests)
 - A menu or a tooltip opened again before its previous popup was unloaded (the popup fades out) kept the shrink of the window of the first opening: `UiScaled` read it only when the element loaded and now reads it every time the menu or the tooltip opens. It also made `EveryPopup_IsDrawnAtTheScaleOfThePage(800,450)` fail whenever another layout test ran before it
 - The Zero Calibration button no longer jumps when the analyzer connects or is calibrated. The analyzer card changes its content between two lines (not connected) and three lines (connected), so the row of the button grew and the button, centered in it, moved. The card now keeps the height of its tallest state through a hidden zero-width placeholder, so only its width animates
 

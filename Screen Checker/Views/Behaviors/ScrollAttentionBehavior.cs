@@ -85,7 +85,8 @@ namespace ScreenChecker.Views.Behaviors
         }
 
         /// <summary>
-        /// Finds the strongest level among the rows that lie entirely above or below the visible area.
+        /// Finds the strongest level among the rows that count as scrolled out of view above or below the visible area
+        /// (see <see cref="Classify"/>).
         /// </summary>
         private static void Update(ScrollViewer scroll)
         {
@@ -101,12 +102,45 @@ namespace ScreenChecker.Views.Behaviors
                 if (level is not (SpecStatus.Warning or SpecStatus.Fail)) continue;
 
                 var top = row.TranslatePoint(new Point(0, 0), scroll).Y;
-                if (top + row.ActualHeight <= 0) above = Max(above, level);
-                else if (top >= scroll.ViewportHeight) below = Max(below, level);
+                switch (Classify(top, row.ActualHeight, scroll.ViewportHeight))
+                {
+                    case RowPlacement.Above: above = Max(above, level); break;
+                    case RowPlacement.Below: below = Max(below, level); break;
+                }
             }
 
             SetAttentionAbove(scroll, above);
             SetAttentionBelow(scroll, below);
+        }
+
+        /// <summary>
+        /// Tells where a row lies relative to the visible area. A row counts as out of view when less than
+        /// <see cref="MinVisibleShare"/> of its height is visible, so a sliver of pixels at the edge does not keep the hint
+        /// away, while the hint still changes at a single scroll position instead of flickering on every pixel.
+        /// </summary>
+        /// <param name="top">Top edge of the row relative to the top of the viewport.</param>
+        /// <param name="height">Height of the row; a row without height is always <see cref="RowPlacement.Visible"/>.</param>
+        /// <param name="viewportHeight">Height of the visible area.</param>
+        /// <returns><see cref="RowPlacement.Above"/> or <see cref="RowPlacement.Below"/> when the row is mostly out of view, otherwise <see cref="RowPlacement.Visible"/>.</returns>
+        internal static RowPlacement Classify(double top, double height, double viewportHeight)
+        {
+            if (height <= 0) return RowPlacement.Visible;
+
+            var visible = Math.Min(top + height, viewportHeight) - Math.Max(top, 0);
+            if (visible >= height * MinVisibleShare) return RowPlacement.Visible;
+
+            return top < 0 ? RowPlacement.Above : RowPlacement.Below;
+        }
+
+        /// <summary>The share of its height a row must show to count as visible.</summary>
+        internal const double MinVisibleShare = 0.5;
+
+        /// <summary>Where a row lies relative to the visible area of its scroll viewer.</summary>
+        public enum RowPlacement
+        {
+            Visible,
+            Above,
+            Below
         }
 
         private static SpecStatus Max(SpecStatus first, SpecStatus second) => first >= second ? first : second;
