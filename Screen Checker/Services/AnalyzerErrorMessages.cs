@@ -70,12 +70,12 @@ namespace ScreenChecker.Services
             }
 
         /// <summary>
-        /// Reads a resource, preferring the wording written for the analyzer model.
+        /// Reads a resource, preferring the wording written for the analyzer model, then the one of its family.
         /// </summary>
         private static string Lookup(string name, ColorAnalyzerModel model)
             {
             var resources = ScreenChecker.Resources.Resources.ResourceManager;
-            return resources.GetString($"{name}_{model}") ?? resources.GetString(name) ?? name;
+            return resources.GetString($"{name}_{model}") ?? resources.GetString($"{name}_{model.GetFamily()}") ?? resources.GetString(name) ?? name;
             }
 
         /// <summary>

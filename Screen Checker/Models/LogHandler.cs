@@ -1,4 +1,5 @@
-﻿using System.Runtime.CompilerServices;
+﻿using ScreenChecker.DebugTools;
+using System.Runtime.CompilerServices;
 using ScreenChecker.Interfaces;
 
 namespace ScreenChecker.Models
@@ -56,7 +57,7 @@ namespace ScreenChecker.Models
                 catch
                     {
                     // Suppress exceptions in error logging to prevent infinite loops
-                    System.Diagnostics.Debug.WriteLine($"[Log Error] Failed to log error: {ex.Message}");
+                    DebugTrace.Write("error", $"[Log Error] Failed to log error: {ex.Message}");
                     }
                 }
             }

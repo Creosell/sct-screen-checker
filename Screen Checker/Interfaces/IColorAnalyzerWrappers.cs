@@ -54,6 +54,11 @@ namespace ScreenChecker.Interfaces
         string PortID { get; }
 
         /// <summary>
+        /// Gets the product type reported by the device (e.g. "CA-210"), or an empty string if it cannot be read.
+        /// </summary>
+        string CAType { get; }
+
+        /// <summary>
         /// Performs zero calibration on the analyzer.
         /// </summary>
         void CalZero();

@@ -1,4 +1,5 @@
 using CASDK2;
+using ScreenChecker.DebugTools;
 using ScreenChecker.Interfaces;
 using ScreenChecker.Models;
 
@@ -188,6 +189,25 @@ namespace ScreenChecker.Wrappers
             }
 
         /// <inheritdoc/>
+        public string CAType
+            {
+            get
+                {
+                try
+                    {
+                    string value = string.Empty;
+                    Ca410Sdk.Check(Ca.get_CAType(ref value), nameof(CAType));
+                    return value;
+                    }
+                catch (AnalyzerException ex)
+                    {
+                    DebugTrace.Write("error", $"Failed to read CAType: {ex.Message}");
+                    return string.Empty;
+                    }
+                }
+            }
+
+        /// <inheritdoc/>
         public SyncSetting Sync
             {
             get
@@ -274,9 +294,10 @@ namespace ScreenChecker.Wrappers
         private CASDK2Ca200? _ca200 = new();
         private Ca410Wrapper? _singleCa;
         private bool _connected;
+        private ColorAnalyzerModel _model = ColorAnalyzerModel.CA410;
 
         /// <inheritdoc/>
-        public ColorAnalyzerModel Model => ColorAnalyzerModel.CA410;
+        public ColorAnalyzerModel Model => _model;
 
         /// <inheritdoc/>
         public IColorAnalyzer SingleCa => _singleCa ??= CreateSingleCa();
@@ -286,6 +307,24 @@ namespace ScreenChecker.Wrappers
             {
             Ca410Sdk.Check(Root.AutoConnect(), nameof(AutoConnect));
             _connected = true;
+            DetectModel();
+            }
+
+        /// <summary>
+        /// Refines the model from the product type of the connected unit; a failed read keeps the family default.
+        /// </summary>
+        private void DetectModel()
+            {
+            try
+                {
+                string caType = SingleCa.CAType;
+                _model = ColorAnalyzerModelExtensions.FromCaType(caType, ColorAnalyzerModel.CA410);
+                DebugTrace.Write("app", $"CA-SDK2 CAType=\"{caType}\" -> {_model.ToDisplayName()}");
+                }
+            catch (AnalyzerException ex)
+                {
+                DebugTrace.Write("app", $"CA-SDK2 model detection failed, family default {_model.ToDisplayName()}: {ex.Message}");
+                }
             }
 
         private CASDK2Ca200 Root => _ca200 ?? throw new ObjectDisposedException(nameof(Ca410AnalyzerWrapper));

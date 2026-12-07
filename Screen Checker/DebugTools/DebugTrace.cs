@@ -7,16 +7,22 @@ namespace ScreenChecker.DebugTools
     {
     /// <summary>
     /// Trace of everything that happens in the application: one timestamped line per event, written to
-    /// <c>logs/app_yyyyMMdd_HHmmss.log</c> next to the executable (the last ten runs are kept) and to the debugger output. It runs in
+    /// <c>logs/screen_checker.1.log</c> next to the executable and to the debugger output. A run starts a new file and so does every
+    /// megabyte: the older ones move to <c>.2</c> and <c>.3</c> and the oldest is deleted. It runs in
     /// every configuration. The events come from a few cross-cutting hooks (<see cref="UiEventTracer"/>, <see cref="ViewModelTracer"/>,
     /// <see cref="TracingProxy"/>, <see cref="RelayCommandTrace"/>), so the code of the application carries no log calls of its own.
     /// </summary>
     public static class DebugTrace
         {
-        private const int KeptFiles = 10;
+        private const int KeptFiles = 3;
+        private const string FileNameFormat = "screen_checker.{0}.log";
+        private const long MaxFileBytes = 1024 * 1024;
         private const int MaxValueLength = 200;
         private static readonly object Gate = new();
+        private static readonly UTF8Encoding Utf8 = new(false);
         private static StreamWriter? _file;
+        private static string? _folder;
+        private static long _fileBytes;
 
         /// <summary>
         /// Gets the path of the trace file of this run, or null before <see cref="Start"/>.
@@ -24,7 +30,7 @@ namespace ScreenChecker.DebugTools
         public static string? FilePath { get; private set; }
 
         /// <summary>
-        /// Opens the trace file of this run and removes the oldest ones.
+        /// Opens the first trace file of this run and removes the oldest ones.
         /// </summary>
         public static void Start()
             {
@@ -34,15 +40,9 @@ namespace ScreenChecker.DebugTools
 
                 try
                     {
-                    string folder = Path.Combine(AppContext.BaseDirectory, "logs");
-                    Directory.CreateDirectory(folder);
-                    FilePath = Path.Combine(folder, $"app_{DateTime.Now:yyyyMMdd_HHmmss}.log");
-                    _file = new StreamWriter(FilePath, append: false, new UTF8Encoding(false)) { AutoFlush = true };
-
-                    foreach (var old in Directory.GetFiles(folder, "app_*.log").OrderByDescending(f => f).Skip(KeptFiles))
-                        {
-                        try { File.Delete(old); } catch (IOException) { }
-                        }
+                    _folder = Path.Combine(AppContext.BaseDirectory, "logs");
+                    Directory.CreateDirectory(_folder);
+                    OpenNewFile();
                     }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
                     {
@@ -51,6 +51,27 @@ namespace ScreenChecker.DebugTools
                 }
 
             Write("app", $"trace started: {FilePath}");
+            }
+
+        /// <summary>
+        /// Closes the current file, moves every older one a number up (the oldest is deleted) and opens a new number 1.
+        /// </summary>
+        private static void OpenNewFile()
+            {
+            _file?.Dispose();
+            _file = null;
+
+            string PathOf(int number) => Path.Combine(_folder!, string.Format(FileNameFormat, number));
+
+            File.Delete(PathOf(KeptFiles));
+            for (int number = KeptFiles - 1; number >= 1; number--)
+                {
+                if (File.Exists(PathOf(number))) File.Move(PathOf(number), PathOf(number + 1));
+                }
+
+            _file = new StreamWriter(PathOf(1), append: false, Utf8) { AutoFlush = true };
+            FilePath = PathOf(1);
+            _fileBytes = 0;
             }
 
         /// <summary>
@@ -64,8 +85,18 @@ namespace ScreenChecker.DebugTools
             Debug.WriteLine(line);
             lock (Gate)
                 {
-                try { _file?.WriteLine(line); }
-                catch (IOException) { }
+                try
+                    {
+                    if (_file == null) return;
+
+                    _file.WriteLine(line);
+                    _fileBytes += Utf8.GetByteCount(line) + Environment.NewLine.Length;
+                    if (_fileBytes >= MaxFileBytes) OpenNewFile();
+                    }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                    {
+                    Debug.WriteLine($"[trace] cannot write the trace file: {ex.Message}");
+                    }
                 }
             }
 

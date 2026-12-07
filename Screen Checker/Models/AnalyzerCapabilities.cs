@@ -20,14 +20,14 @@ namespace ScreenChecker.Models
         /// </summary>
         /// <param name="model">Analyzer model.</param>
         public static IReadOnlyList<SyncMode> GetSyncModes(ColorAnalyzerModel model) =>
-            model == ColorAnalyzerModel.CA310 ? Ca310SyncModes : AllSyncModes;
+            model.GetFamily() == ColorAnalyzerModel.CA310 ? Ca310SyncModes : AllSyncModes;
 
         /// <summary>
         /// Gets the allowed internal synchronization frequency range in Hz.
         /// </summary>
         /// <param name="model">Analyzer model.</param>
         public static (double Min, double Max) GetFrequencyRange(ColorAnalyzerModel model) =>
-            model == ColorAnalyzerModel.CA310 ? (40, 200) : (0.5, 240);
+            model.GetFamily() == ColorAnalyzerModel.CA310 ? (40, 200) : (0.5, 240);
 
         /// <summary>
         /// Gets the allowed manual integration time range in ms.

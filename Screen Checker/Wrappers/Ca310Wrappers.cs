@@ -3,6 +3,7 @@
 using CA200SRVRLib; // Прямая ссылка на COM-библиотеку
 using System.Diagnostics;
 using System.Runtime.InteropServices;
+using ScreenChecker.DebugTools;
 using ScreenChecker.Interfaces; // Наши объединенные интерфейсы
 using ScreenChecker.Models;
 
@@ -61,7 +62,7 @@ namespace ScreenChecker.Wrappers
                 }
                 catch (Exception ex)
                 {
-                    Debug.WriteLine($"Failed to release ColorAnalyzerMemory COM object: {ex.Message}");
+                    DebugTrace.Write("error", $"Failed to release ColorAnalyzerMemory COM object: {ex.Message}");
                 }
                 _memoryInstance = null;
             }
@@ -145,7 +146,7 @@ namespace ScreenChecker.Wrappers
                 }
                 catch (Exception ex)
                 {
-                    Debug.WriteLine($"Failed to release ColorAnalyzerProbe COM object: {ex.Message}");
+                    DebugTrace.Write("error", $"Failed to release ColorAnalyzerProbe COM object: {ex.Message}");
                 }
                 _probeInstance = null;
             }
@@ -205,6 +206,23 @@ namespace ScreenChecker.Wrappers
                     throw new ObjectDisposedException(nameof(Ca310Wrapper), "Cannot access Number on an uninitialized object.");
                     }
                 return _caInstance.Number;
+                }
+            }
+
+        /// <inheritdoc/>
+        public string CAType
+            {
+            get
+                {
+                try
+                    {
+                    return _caInstance?.CAType ?? string.Empty;
+                    }
+                catch (Exception ex) when (ex is COMException or InvalidCastException)
+                    {
+                    DebugTrace.Write("error", $"Failed to read CAType: {ex.Message}");
+                    return string.Empty;
+                    }
                 }
             }
 
@@ -349,7 +367,7 @@ namespace ScreenChecker.Wrappers
                 }
                 catch (Exception ex)
                 {
-                    Debug.WriteLine($"Failed to dispose SingleProbe wrapper: {ex.Message}");
+                    DebugTrace.Write("error", $"Failed to dispose SingleProbe wrapper: {ex.Message}");
                 }
                 _singleProbeWrapper = null;
             }
@@ -362,7 +380,7 @@ namespace ScreenChecker.Wrappers
                 }
                 catch (Exception ex)
                 {
-                    Debug.WriteLine($"Failed to dispose Memory wrapper: {ex.Message}");
+                    DebugTrace.Write("error", $"Failed to dispose Memory wrapper: {ex.Message}");
                 }
                 _memoryWrapper = null;
             }
@@ -379,7 +397,7 @@ namespace ScreenChecker.Wrappers
                 }
                 catch (Exception ex)
                 {
-                    Console.Error.WriteLine($"Ca310Wrapper: Error releasing COM object: {ex.Message}");
+                    DebugTrace.Write("error", $"Ca310Wrapper: Error releasing COM object: {ex.Message}");
                 }
                 _caInstance = null;
             }
@@ -395,6 +413,7 @@ namespace ScreenChecker.Wrappers
         private Ca200? _ca200Instance; // Реальный COM-объект CA200SRVRLib.Ca200
         private Ca310Wrapper? _singleCaWrapper; // Обёртка для IColorAnalyzer
         private bool _disposed = false; // Флаг для реализации IDisposable
+        private ColorAnalyzerModel _model = ColorAnalyzerModel.CA310; // CA-310 до чтения CAType после подключения
 
         public Ca310AnalyzerWrapper()
         {
@@ -404,22 +423,20 @@ namespace ScreenChecker.Wrappers
             }
             catch (COMException ex)
             {
-                // Для production-кода здесь лучше использовать систему логирования,
-                // а не Console.Error.WriteLine.
-                Console.Error.WriteLine($"ColorAnalyzerWrappers: COM Error creating Ca200: {ex.Message}");
+                DebugTrace.Write("error", $"ColorAnalyzerWrappers: COM Error creating Ca200: {ex.Message}");
                 _ca200Instance = null; // Убеждаемся, что объект null в случае ошибки
                 throw; // Пробрасываем ошибку, т.к. без базового объекта работать не сможем
             }
             catch (Exception ex)
             {
-                Console.Error.WriteLine($"ColorAnalyzerWrappers: Error creating Ca200: {ex.Message}");
+                DebugTrace.Write("error", $"ColorAnalyzerWrappers: Error creating Ca200: {ex.Message}");
                 _ca200Instance = null;
                 throw;
             }
         }
 
         /// <inheritdoc/>
-        public ColorAnalyzerModel Model => ColorAnalyzerModel.CA310;
+        public ColorAnalyzerModel Model => _model;
 
         // Реализация свойства SingleCa из IColorAnalyzer200
         public IColorAnalyzer SingleCa
@@ -444,6 +461,16 @@ namespace ScreenChecker.Wrappers
                 throw new ObjectDisposedException(nameof(Ca310AnalyzerWrapper), "Cannot call AutoConnect on a disposed or uninitialized object.");
             }
             _ca200Instance.AutoConnect();
+            try
+            {
+                string caType = SingleCa.CAType;
+                _model = ColorAnalyzerModelExtensions.FromCaType(caType, ColorAnalyzerModel.CA310);
+                DebugTrace.Write("app", $"CA-SDK CAType=\"{caType}\" -> {_model.ToDisplayName()}");
+            }
+            catch (Exception ex) when (ex is COMException or InvalidCastException)
+            {
+                DebugTrace.Write("app", $"CA-SDK model detection failed, family default {_model.ToDisplayName()}: {ex.Message}");
+            }
         }
 
         // Реализация IDisposable для корректной очистки COM-объекта
@@ -480,9 +507,7 @@ namespace ScreenChecker.Wrappers
                 }
                 catch (Exception ex)
                 {
-                    // Для production-кода здесь лучше использовать систему логирования,
-                    // а не Console.Error.WriteLine.
-                    Console.Error.WriteLine($"ColorAnalyzerWrappers: Error during Marshal.FinalReleaseComObject for _ca200Instance: {ex.Message}");
+                    DebugTrace.Write("error", $"ColorAnalyzerWrappers: Error during Marshal.FinalReleaseComObject for _ca200Instance: {ex.Message}");
                 }
                 _ca200Instance = null; // Обнуляем ссылку после попытки освобождения
             }

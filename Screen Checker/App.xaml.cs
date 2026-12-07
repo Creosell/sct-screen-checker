@@ -210,7 +210,7 @@ namespace ScreenChecker
                 }
             catch (Exception ex)
                 {
-                Debug.WriteLine($"Failed to load resource dictionary '{resourcePath}': {ex.Message}");
+                DebugTrace.Write("error", $"Failed to load resource dictionary '{resourcePath}': {ex.Message}");
                 }
             }
 

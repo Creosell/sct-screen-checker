@@ -14,7 +14,7 @@ namespace ScreenChecker.UnitTests.ServicesTests
     public class AnalyzerErrorMessagesTests
         {
         private static readonly string[] Cultures = ["", "ru", "zh-Hans"];
-        private static readonly ColorAnalyzerModel[] Models = [ColorAnalyzerModel.Unknown, ColorAnalyzerModel.CA310, ColorAnalyzerModel.CA410];
+        private static readonly ColorAnalyzerModel[] Models = Enum.GetValues<ColorAnalyzerModel>();
         private const int ErrorObjectFacility = unchecked((int)0x80040000);
 
         private CultureInfo _uiCulture = CultureInfo.CurrentUICulture;
@@ -92,6 +92,13 @@ namespace ScreenChecker.UnitTests.ServicesTests
             Assert.That(AnalyzerErrorMessages.Translate(210, ColorAnalyzerModel.CA410), Does.Contain("USB cable of the probe"));
             Assert.That(AnalyzerErrorMessages.Translate(210, ColorAnalyzerModel.CA310), Does.Contain("USB cable of the analyzer body"));
             Assert.That(AnalyzerErrorMessages.Translate(210, ColorAnalyzerModel.Unknown), Does.Contain("analyzer's USB cable"));
+            }
+
+        [Test]
+        public void Translate_UsesTheWordingOfTheFamilyForCa210AndCa510()
+            {
+            Assert.That(AnalyzerErrorMessages.Translate(210, ColorAnalyzerModel.CA210), Does.Contain("USB cable of the analyzer body"));
+            Assert.That(AnalyzerErrorMessages.Translate(210, ColorAnalyzerModel.CA510), Does.Contain("USB cable of the probe"));
             }
 
         [Test]

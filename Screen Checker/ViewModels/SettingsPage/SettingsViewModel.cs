@@ -1,4 +1,5 @@
-﻿using MvvmHelpers;
+﻿using ScreenChecker.DebugTools;
+using MvvmHelpers;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Globalization;
@@ -260,7 +261,7 @@ namespace ScreenChecker.ViewModels.SettingsPage
                             }
                         catch (Exception ex)
                             {
-                            Debug.WriteLine($"SettingsViewModel Ошибка при смене языка: {ex.Message}");
+                            DebugTrace.Write("error", $"SettingsViewModel Ошибка при смене языка: {ex.Message}");
                             }
                         finally
                             {
@@ -319,7 +320,7 @@ namespace ScreenChecker.ViewModels.SettingsPage
         // Обновляет отображаемые названия языков при смене языка
         private void LocalizationService_LanguageChanged(object sender, EventArgs e)
             {
-            Debug.WriteLine("SettingsViewModel: Получено событие LanguageChanged.");
+            DebugTrace.Write("app", "SettingsViewModel: Получено событие LanguageChanged.");
             foreach (var option in AvailableThemes) option.Refresh();
             foreach (var option in AvailableInterfaceScales) option.Refresh();
             OnPropertyChanged(nameof(SyncFrequencyHint));
@@ -383,7 +384,7 @@ namespace ScreenChecker.ViewModels.SettingsPage
                 }
             catch (Exception ex)
                 {
-                Debug.WriteLine($"SettingsViewModel Ошибка: Не удалось загрузить настройки. Ошибка: {ex.Message}");
+                DebugTrace.Write("error", $"SettingsViewModel Ошибка: Не удалось загрузить настройки. Ошибка: {ex.Message}");
                 }
             }
 
@@ -397,7 +398,7 @@ namespace ScreenChecker.ViewModels.SettingsPage
                 }
             catch (Exception ex)
                 {
-                Debug.WriteLine($"SettingsViewModel Ошибка: Не удалось сохранить настройки. Ошибка: {ex.Message}");
+                DebugTrace.Write("error", $"SettingsViewModel Ошибка: Не удалось сохранить настройки. Ошибка: {ex.Message}");
                 return false;
                 }
             }
@@ -438,7 +439,7 @@ namespace ScreenChecker.ViewModels.SettingsPage
                 }
             catch (Exception ex)
                 {
-                Debug.WriteLine($"SettingsViewModel Ошибка: Не удалось сохранить язык. Ошибка: {ex.Message}");
+                DebugTrace.Write("error", $"SettingsViewModel Ошибка: Не удалось сохранить язык. Ошибка: {ex.Message}");
                 }
             }
 
@@ -512,7 +513,7 @@ namespace ScreenChecker.ViewModels.SettingsPage
             _colorMeasurementService.CurrentChannelChanged -= ColorMeasurementService_CurrentChannelChanged;
             _colorMeasurementService.ConnectionStatusChanged -= ColorMeasurementService_ConnectionStatusChanged;
             GC.SuppressFinalize(this);
-            Debug.WriteLine("SettingsViewModel Dispose Called.");
+            DebugTrace.Write("app", "SettingsViewModel Dispose Called.");
             }
         }
     }

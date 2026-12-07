@@ -1,4 +1,5 @@
-﻿using System.Diagnostics;
+﻿using ScreenChecker.DebugTools;
+using System.Diagnostics;
 using System.IO;
 using System.Text.Json;
 using ScreenChecker.Interfaces;
@@ -62,7 +63,7 @@ namespace ScreenChecker.Services
 
             if (!File.Exists(_currentSettingsFilePath))
                 {
-                Debug.WriteLine("Settings file not found. Creating with defaults.");
+                DebugTrace.Write("app", "Settings file not found. Creating with defaults.");
 
                 try
                     {
@@ -70,7 +71,7 @@ namespace ScreenChecker.Services
                     }
                 catch (Exception ex)
                     {
-                    Debug.WriteLine($"Failed to create settings file: {ex.Message}");
+                    DebugTrace.Write("error", $"Failed to create settings file: {ex.Message}");
                     }
 
                 return settings;
@@ -86,11 +87,11 @@ namespace ScreenChecker.Services
                     settings = loadedSettings;
                     }
 
-                Debug.WriteLine("Settings loaded successfully.");
+                DebugTrace.Write("app", "Settings loaded successfully.");
                 }
             catch (Exception ex)
                 {
-                Debug.WriteLine($"Failed to load settings: {ex.Message}");
+                DebugTrace.Write("error", $"Failed to load settings: {ex.Message}");
                 }
 
             return settings;
@@ -104,7 +105,7 @@ namespace ScreenChecker.Services
             {
             if (settings == null)
                 {
-                Debug.WriteLine("Cannot save null settings.");
+                DebugTrace.Write("app", "Cannot save null settings.");
                 return;
                 }
 
@@ -112,11 +113,11 @@ namespace ScreenChecker.Services
                 {
                 string jsonString = JsonSerializer.Serialize(settings, _saveJsonSerializerOptions);
                 File.WriteAllText(_currentSettingsFilePath, jsonString);
-                Debug.WriteLine("Settings saved successfully.");
+                DebugTrace.Write("app", "Settings saved successfully.");
                 }
             catch (Exception ex)
                 {
-                Debug.WriteLine($"Failed to save settings: {ex.Message}");
+                DebugTrace.Write("error", $"Failed to save settings: {ex.Message}");
                 }
             }
 

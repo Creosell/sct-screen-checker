@@ -1,4 +1,5 @@
-﻿using System.Diagnostics;
+﻿using ScreenChecker.DebugTools;
+using System.Diagnostics;
 using System.IO.Abstractions;
 using System.Text.Json;
 using ScreenChecker.Interfaces;
@@ -131,7 +132,7 @@ namespace ScreenChecker.Services
                 }
             catch (Exception ex)
                 {
-                Debug.WriteLine($"Failed to read analyzer registry: {ex.Message}");
+                DebugTrace.Write("error", $"Failed to read analyzer registry: {ex.Message}");
                 return [];
                 }
             }
@@ -148,7 +149,7 @@ namespace ScreenChecker.Services
                 }
             catch (Exception ex)
                 {
-                Debug.WriteLine($"Failed to save analyzer registry: {ex.Message}");
+                DebugTrace.Write("error", $"Failed to save analyzer registry: {ex.Message}");
                 }
             }
         }

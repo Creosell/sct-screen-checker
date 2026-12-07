@@ -1,4 +1,5 @@
-﻿using System.Windows.Input;
+﻿using ScreenChecker.DebugTools;
+using System.Windows.Input;
 
 namespace ScreenChecker.Commands
 {
@@ -101,7 +102,7 @@ namespace ScreenChecker.Commands
             catch (Exception ex)
             {
                 failure = ex;
-                System.Diagnostics.Debug.WriteLine($"Command execution error: {ex.Message}");
+                DebugTrace.Write("error", $"Command execution error: {ex.Message}");
             }
             finally
             {
@@ -153,7 +154,7 @@ namespace ScreenChecker.Commands
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Debug.WriteLine($"Command execution error: {ex.Message}");
+                DebugTrace.Write("error", $"Command execution error: {ex.Message}");
                 throw;
             }
             finally
