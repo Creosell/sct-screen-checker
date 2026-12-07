@@ -350,6 +350,15 @@
             </Style.Triggers>
         </Style>
 
+        <!--  Badge of the white point: hidden together with its button while the TV check box is cleared, whatever remark the measurement keeps  -->
+        <Style x:Key="WhiteSpecBadgeStyle" TargetType="ContentControl" BasedOn="{StaticResource SpecBadgeStyle}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding DataContext.IsTvCheckboxChecked, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" Value="False">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
         <!--  Row of the device info table: tinted by the check status  -->
         <Style x:Key="SpecRowStyle" TargetType="Border">
             <Setter Property="Margin" Value="4,1" />
@@ -1187,7 +1196,7 @@
                         <ContentControl
                             Grid.Column="3"
                             DataContext="{Binding DataContext.MeasurementStatusService.Statuses[WhiteColor], RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
-                            Style="{StaticResource SpecBadgeStyle}" />
+                            Style="{StaticResource WhiteSpecBadgeStyle}" />
                         <Button
                             Grid.Column="4"
                             Tag="{Binding DataContext.MeasurementStatusService.Statuses[BlackColor].IsPassed, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"

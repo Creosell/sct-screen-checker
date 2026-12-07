@@ -7,7 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [1.5.1] - Unreleased
+## [Unreleased]
+
+### Added
+- The analyzer model is read from the product type the SDK reports (`CAType`) instead of being fixed by the SDK in use: CA-210 (CA-SDK, like the CA-310) and CA-510 (CA-SDK2, like the CA-410) are recognized and shown by name (`ColorAnalyzerModel.CA210`, `CA510`, `ColorAnalyzerModelExtensions.FromCaType`); an unreadable or unknown type keeps the model of the SDK, so nothing changes for the CA-310 and CA-410. Frequency and sync modes, and the wording of the error texts, follow the SDK family (`GetFamily`). The type string is written to the log. Not tried on a real CA-210 or CA-510
+
+### Changed
+- The log is `logs/screen_checker.1.log` (older ones `.2` and `.3`): a run and every megabyte start a new file and the oldest is deleted, instead of one `app_*.log` per run (the last ten kept)
+- Everything that was written with `Debug.WriteLine` or `Console.Error` (settings, the registry of the analyzers, the release of COM objects, command errors) goes to the application log too, so it is not lost outside a debugger
+
+### Fixed
+- The badge with the remark of the white point stayed on the measurement page when the TV check box was cleared, although its button was hidden: the badge is hidden with the button (`WhiteSpecBadgeStyle`, covered by `WhiteBadgeTests`)
+
+---
+
+## [1.5.1] - 2026-12-03
 
 ### Fixed
 - The attention strips of the Results and Specification lists ignored a row that showed only a sliver at the edge: a row now counts as out of view when less than half of its height shows (`ScrollAttentionBehavior.Classify`, covered by tests)
@@ -15,12 +29,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The Zero Calibration button no longer jumps when the analyzer connects or is calibrated. The analyzer card changes its content between two lines (not connected) and three lines (connected), so the row of the button grew and the button, centered in it, moved. The card now keeps the height of its tallest state through a hidden zero-width placeholder, so only its width animates
 
 ### Added
-- The analyzer model is read from the product type the SDK reports (`CAType`) instead of being fixed by the SDK in use: CA-210 (CA-SDK, like the CA-310) and CA-510 (CA-SDK2, like the CA-410) are recognized and shown by name (`ColorAnalyzerModel.CA210`, `CA510`, `ColorAnalyzerModelExtensions.FromCaType`); an unreadable or unknown type keeps the model of the SDK, so nothing changes for the CA-310 and CA-410. Frequency and sync modes, and the wording of the error texts, follow the SDK family (`GetFamily`). The type string is written to the log. Not tried on a real CA-210 or CA-510
 - The Upload reports button breathes amber with the label "Nothing new" when no report was waiting for upload (it used to breathe green as if something was uploaded): `IUploadService.UploadReportsAsync` returns `UploadOutcome` (`Uploaded`, `NothingToUpload`, `Failed`) instead of `bool`; the amber `FeedbackWarn` and `FeedbackGlowWarn` colors are defined in both themes, the label is in English, Russian and Chinese. The Create report button does the same with the label "No data" when the generator finds no measurement data (exit code 2); that entry of the log is now information instead of a warning
 
 ### Changed
-- The log is `logs/screen_checker.1.log` (older ones `.2` and `.3`): a run and every megabyte start a new file and the oldest is deleted, instead of one `app_*.log` per run (the last ten kept)
-- Everything that was written with `Debug.WriteLine` or `Console.Error` (settings, the registry of the analyzers, the release of COM objects, command errors) goes to the application log too, so it is not lost outside a debugger
 - The specification check after a measurement is much faster: the Report Generator runs once as a server (`--evaluate-server`, needs the Report Generator that has it) and answers one line per request instead of a new process (interpreter start and imports, about 0.3 s) after every measurement. With an older Report Generator the check runs as before
 - The plausibility check of a measurement compares the coordinates with the typical red, green, blue and white coordinates of the selected specification (`Red_x`/`Red_y` … `White_x`/`White_y`, `typ`) instead of the fixed sRGB ones; the tolerance (0.15) is the same. They are taken once per configuration from the first specification check after it is chosen, and dropped when another one is chosen. The sRGB primaries stay as the fallback (no specification, the check not answered yet, a specification without all eight values)
 - A change of the interface size resizes the window in both directions: it grows as before and now also shrinks in proportion to the scale (within the smallest size and the work area) instead of leaving a large empty room; a maximized window is not touched; the window is also moved up and left so that it does not stick out under the taskbar or beyond the right edge of the screen
