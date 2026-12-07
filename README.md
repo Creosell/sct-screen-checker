@@ -15,6 +15,7 @@ Desktop application for automated testing of LCD display color characteristics u
 - [Development](#development)
 - [Testing](#testing)
 - [Localization](#localization)
+- [Documentation](#documentation)
 - [Releasing](#releasing)
 - [Roadmap](#roadmap)
 - [Changelog](#changelog)
@@ -332,6 +333,10 @@ Change language at runtime in Settings. Localization resources are in:
 3. Translate all string values
 4. Update `LocalizationService.cs` to include new culture
 5. Add culture option to Settings UI
+
+## Documentation
+
+The user manual is in `docs/manual/`: [Russian](docs/manual/ru/index.html), [English](docs/manual/en/index.html), [Chinese](docs/manual/zh/index.html).
 
 ## Releasing
 

@@ -105,6 +105,12 @@ Device test specifications are YAML files in `Screen Checker/config/device_confi
 
 Current version: **1.5.1** (unreleased) (set in `Screen Checker\Screen Checker.csproj` — `AssemblyVersion` / `FileVersion`). See [CHANGELOG.md](CHANGELOG.md) for history.
 
+## Documentation
+
+- User manual (HTML, RU/EN/ZH): `docs/manual/{ru,en,zh}/index.html` (a copy of the finished manual with `img`, `gif`, `video`). Update it together with the README whenever supported analyzers, sync limits or settings change.
+- Analyzer references: the sync modes and limits follow the Konica Minolta manuals for the CA-410, CA-510, CA-310 and CA-210 (not stored in the repository).
+- Hardware confirmation wording: the CA-310 and CA-410 are confirmed on hardware, the CA-210 and CA-510 are not.
+
 ## Localization
 
 Supports English (default), Chinese Simplified and Russian. Resources in `Screen Checker/Resources/StringResources.xaml` and `StringResources.zh-Hans.xaml`. Language can be switched at runtime.
