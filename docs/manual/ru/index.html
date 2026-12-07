@@ -1,0 +1,786 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screen Check Tool — Руководство пользователя</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--acc:#6a3fb5;--side:#f6f8fa;--code:#eff1f3;--ok:#1a7f37;--warn:#9a6700;--err:#cf222e;--note:#ddf4ff;--notel:#0969da;--todo:#fff8c5}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#30363d;--acc:#b392f0;--side:#151b23;--code:#1f2630;--ok:#3fb950;--warn:#d29922;--err:#f85149;--note:#0c2d4d;--notel:#58a6ff;--todo:#3b2e00}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Segoe UI",system-ui,sans-serif}
+nav{position:fixed;inset:0 auto 0 0;width:290px;overflow:auto;background:var(--side);border-right:1px solid var(--line);padding:20px 16px}
+nav h2{font-size:15px;margin:0 0 12px}
+nav a{display:block;color:var(--fg);text-decoration:none;padding:3px 8px;border-radius:6px;font-size:14px}
+nav a:hover{background:var(--line)}
+nav a.l3{padding-left:36px;color:var(--mut);font-size:12.5px}
+nav a.l2{padding-left:22px;color:var(--mut);font-size:13px}
+main{margin-left:290px;max-width:1000px;padding:32px 40px 120px}
+main a{color:var(--acc)}
+h1{font-size:32px;margin:0 0 4px}h2{font-size:26px;margin:56px 0 12px;padding-top:12px;border-top:1px solid var(--line)}
+h3{font-size:19px;margin:32px 0 8px}h4{font-size:16px;margin:20px 0 4px}
+.sub{color:var(--mut);margin:0 0 24px}
+figure{margin:16px 0 24px;padding:0}
+figure img{max-width:100%;border:1px solid var(--line);border-radius:8px;display:block}
+figcaption{font-size:13.5px;color:var(--mut);margin-top:6px}
+figure.gif{position:relative;padding-top:26px}
+figure.gif::before{content:"▶ анимация";position:absolute;top:0;left:0;background:var(--acc);color:#fff;font:600 11px/1 sans-serif;padding:4px 6px;border-radius:4px;z-index:1}
+.pair{display:grid;grid-template-columns:var(--c,1fr 1fr);gap:16px;align-items:start}
+@media (max-width:1100px){nav{position:static;width:auto;border:0}main{margin:0;padding:20px}.pair{grid-template-columns:1fr}}
+@media (max-width:600px){td code,th code,li code,p code{overflow-wrap:anywhere}table{display:block;overflow-x:auto}}
+table{border-collapse:collapse;margin:12px 0 20px;width:100%;font-size:14.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{background:var(--side)}
+code,kbd{background:var(--code);border-radius:4px;padding:1px 5px;font:13.5px Consolas,monospace}
+kbd{border:1px solid var(--line);border-bottom-width:2px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:6px;padding:10px 14px;overflow-x:auto;margin:12px 0 20px}
+pre code{background:none;padding:0}
+.note,.todo,.warn{border-left:4px solid var(--notel);background:var(--note);padding:10px 14px;border-radius:0 6px 6px 0;margin:16px 0}
+.warn{border-color:var(--err);background:color-mix(in srgb,var(--err) 12%,transparent)}
+.todo{border-color:var(--warn);background:var(--todo)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
+.g{background:var(--ok)}.a{background:var(--warn)}.r{background:var(--err)}.n{background:#888}
+.flow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.flow span a{color:inherit;text-decoration:none}.flow span a:hover{text-decoration:underline}
+.flow span{border:1px solid var(--line);background:var(--side);padding:6px 12px;border-radius:20px;font-size:14px}
+.flow i{color:var(--mut);font-style:normal}
+.perma{opacity:0;margin-left:6px;color:var(--mut);text-decoration:none;font-weight:400}
+h2:hover .perma,h3:hover .perma,h4:hover .perma{opacity:1}
+html{scroll-behavior:smooth}
+h2,h3,h4{scroll-margin-top:12px}
+.see{margin:14px 0;padding:8px 12px;background:var(--side);border:1px solid var(--line);border-radius:6px;font-size:14.5px}
+
+.vid{position:relative;display:block;width:fit-content;max-width:100%;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#1e1e21;cursor:pointer}
+.vid video{display:block;max-width:100%;max-height:540px;width:auto;height:auto}
+.vid .pbar{position:relative;height:3px;background:#3a3a3e;cursor:ew-resize}
+.vid .pbar::after{content:"";position:absolute;left:0;right:0;top:-8px;bottom:-4px}
+.vid .pbar i{display:block;height:100%;width:0;background:#b392f0}
+.vid.paused::after{content:"▶";position:absolute;left:50%;top:calc(50% - 4px);transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:20px;line-height:46px;text-align:center}
+</style>
+</head>
+<body>
+<nav>
+<h2>Screen Check Tool</h2>
+<a href="#intro">1. О комплекте</a>
+<a class="l2" href="#trebovaniya">Требования</a>
+<a class="l2" href="#podderzhivaemye-ustroystva">Поддерживаемые устройства</a>
+<a class="l2" href="#harakteristiki">Выдаваемые характеристики</a>
+<a class="l3" href="#gamut-groups">Группы охвата цвета</a>
+<a href="#flow">2. Рабочий процесс</a>
+<a href="#window">3. Окно программы</a>
+<a href="#calib">4. Подключение и калибровка нуля</a>
+<a class="l2" href="#kartochka-analizatora">Карточка анализатора</a>
+<a class="l2" href="#kanal-zonda">Канал зонда</a>
+<a class="l2" href="#oshibki-analizatora">Ошибки анализатора</a>
+<a href="#device">5. Конфигурация и серийный номер</a>
+<a class="l2" href="#vybor-konfiguracii">Выбор конфигурации</a>
+<a class="l2" href="#sozdanie-konfiguracii">Создание конфигурации</a>
+<a class="l2" href="#seriynyy-nomer">Серийный номер</a>
+<a href="#measure">6. Измерение точек</a>
+<a class="l2" href="#metodika">Как выполняется измерение</a>
+<a class="l3" href="#pattern-uniformity">Паттерн для равномерности</a>
+<a class="l3" href="#pattern-table">Что и на чём измеряется</a>
+<a class="l3" href="#usloviya">Условия измерения</a>
+<a class="l2" href="#points">Точки и горячие клавиши</a>
+<a class="l2" href="#badges">Значки замечаний и подсказки</a>
+<a class="l2" href="#reject">Отклонённые измерения</a>
+<a class="l3" href="#accept-rules">Правила приёмки</a>
+<a class="l3" href="#accept-attempts">Что происходит при отклонении</a>
+<a class="l2" href="#attempts">Попытки</a>
+<a href="#panels">7. Результаты, Журнал и Спецификация</a>
+<a class="l2" href="#results">Вкладка «Результаты»</a>
+<a class="l3" href="#sledovanie-za-izmereniem-i-polosy-vniman">Следование за измерением и полосы внимания</a>
+<a class="l2" href="#log">Вкладка «Журнал»</a>
+<a class="l2" href="#spec">Панель «Спецификация»</a>
+<a class="l2" href="#tv">Режим «ТВ»</a>
+<a href="#finish">8. Сохранение, отчёт и выгрузка</a>
+<a class="l2" href="#sohranit-ctrl-s">Сохранить (Ctrl+S)</a>
+<a class="l2" href="#ochistit">Очистить</a>
+<a class="l2" href="#sozdat-otchet-ctrl-r">Создать отчёт (Ctrl+R)</a>
+<a class="l2" href="#vygruzit">Выгрузить</a>
+<a href="#settings">9. Настройки</a>
+<a class="l2" href="#yazyk">Язык</a>
+<a class="l2" href="#tema">Тема</a>
+<a class="l2" href="#razmer-interfeysa">Размер интерфейса</a>
+<a class="l2" href="#kanal-skorost-i-sinhronizaciya">Канал, скорость и синхронизация</a>
+<a class="l2" href="#sohranit-i-sbrosit">Сохранить и Сбросить</a>
+<a href="#display">10. Масштаб экрана и размер окна</a>
+<a href="#report">11. Report Generator</a>
+<a class="l2" href="#chto-v-otchete">Что в отчёте</a>
+<a class="l2" href="#povtornye-izmereniya">Повторные измерения</a>
+<a class="l2" href="#pravila-proverki">Правила проверки</a>
+<a href="#nc">12. Nextcloud CLI</a>
+<a href="#updater">13. SCT Updater</a>
+<a class="l2" href="#upd-pervaya">Первая установка</a>
+<a class="l2" href="#upd-okno">Окно Updater</a>
+<a class="l2" href="#upd-obnovlenie">Обновление модулей</a>
+<a class="l2" href="#upd-pereustanovka">Переустановка</a>
+<a class="l2" href="#upd-osobye">Особые случаи</a>
+<a href="#files">14. Файлы и журнал работы</a>
+<a class="l2" href="#env">Файл .env</a>
+<a class="l2" href="#server">Структура на сервере</a>
+<a href="#trouble">15. Проблемы и их решение</a>
+<a href="#keys">16. Горячие клавиши</a>
+</nav>
+<main>
+
+<h1>Screen Check Tool</h1>
+<p class="sub">Руководство пользователя · Screen Checker 1.5.1</p>
+
+<div class="note"><b>Как читать.</b> Серые подписи под рисунками описывают, что именно показано. Рисунки с меткой <b>«анимация»</b> воспроизводятся сами, пока они видны на экране (клик по картинке — пауза и продолжение): на них записан только сам аспект работы (например, подсказка или кнопка), без подготовки к нему. <b>Тонкая полоса под анимацией</b> показывает ход записи: пустая полоса — начало демонстрации, полная — конец; затем анимация повторяется с начала. Щелчок по полосе перематывает. Все кадры сняты в тёмной теме на симуляторе анализатора, значения на них учебные.</div>
+
+<!-- ============================================================ -->
+<h2 id="intro">1. О комплекте <a class="perma" href="#intro" aria-label="Ссылка на раздел">#</a></h2>
+<p>Screen Check Tool (SCT) — набор из четырёх программ для контроля цветовых характеристик ЖК-дисплеев и телевизоров колориметрами Konica Minolta. Инспектор измеряет точки экрана, программа сразу сверяет значения со спецификацией модели, формирует отчёт и отправляет его на сервер.</p>
+<table>
+<tr><th>Программа</th><th>Назначение</th><th>Когда используется</th></tr>
+<tr><td><b>Screen Checker</b> (<code>Screen Checker.exe</code>)<br><a href="#window">разделы 3–10</a></td><td>Основное приложение: калибровка анализатора, измерение 9 точек экрана, а также точек R, G, B, 0 и (у телевизоров) W, проверка по спецификации в реальном времени, сохранение результатов.</td><td>Каждое устройство</td></tr>
+<tr><td><b>Report Generator</b> (<code>Report Generator.exe</code>)<br><a href="#report">раздел 11</a></td><td>Рассчитывает яркость, контрастность, равномерность, цветовой охват, ΔE и строит HTML-отчёт с CIE-диаграммой. Вызывается кнопкой «Создать отчёт». Его же режим проверки использует Screen Checker во время измерений.</td><td>После серии устройств</td></tr>
+<tr><td><b>Nextcloud CLI</b> (<code>Nextcloud CLI.exe</code>)<br><a href="#nc">раздел 12</a></td><td>Загружает архивы отчётов на сервер Nextcloud. Вызывается кнопкой «Выгрузить».</td><td>После создания отчёта</td></tr>
+<tr><td><b>SCT Updater</b> (<code>Updater.exe</code>)<br><a href="#updater">раздел 13</a></td><td>Устанавливает и обновляет все программы комплекта и конфигурации устройств с сервера.</td><td>При запуске смены и при выходе новой версии</td></tr>
+</table>
+
+<h3 id="trebovaniya">Требования <a class="perma" href="#trebovaniya" aria-label="Ссылка на раздел">#</a></h3>
+<ul>
+<li>Windows 10/11 x64, .NET 8 Desktop Runtime.</li>
+<li>Пакет <b>CA-S40</b> (содержит CA-SDK2 и USB-драйвер) для CA-410 и CA-510. Для CA-310 и CA-210 — драйвер CA-SDK, он выдаётся отдельно.</li>
+<li>Файл <code>.env</code> с учётными данными Nextcloud (нужен Updater и для выгрузки отчётов): <a href="#env">как его создать и настроить</a>.</li>
+</ul>
+<h3 id="podderzhivaemye-ustroystva">Поддерживаемые устройства <a class="perma" href="#podderzhivaemye-ustroystva" aria-label="Ссылка на раздел">#</a></h3>
+<p><b>Анализаторы.</b> CA-410 и CA-510 (CA-SDK2), CA-310 и CA-210 (CA-SDK, COM). Модель определяется при калибровке нуля, настройка не нужна. Подтверждено на оборудовании для CA-310 и CA-410; CA-210 и CA-510 работают по тем же интерфейсам, но на оборудовании не проверялись.</p>
+<p><b>Испытуемая техника.</b> Телевизоры и корпоративные устройства (мониторы, ноутбуки). Для каждой модели в папке <code>config/device_configs</code> лежит файл спецификации <code>&lt;конфигурация&gt;.yaml</code> (в корне или в подпапке заказа, например <code>CH28</code>; имя конфигурации в списке <a href="#vybor-konfiguracii">«Конфигурация»</a> — это путь к файлу без расширения). Файлы устанавливает и обновляет <a href="#updater">Updater</a>.</p>
+<p>Суффикс <code>_CHxx</code> / <code>_ELxx</code> в имени — код заказа: одна модель может иметь отдельные спецификации для разных заказов. Если файла для конфигурации нет, отчёт строится по <code>configuration_example.yaml</code>, а проверка в панели «Спецификация» пропускается.</p>
+
+<h3 id="harakteristiki">Выдаваемые характеристики <a class="perma" href="#harakteristiki" aria-label="Ссылка на раздел">#</a></h3>
+<p>Характеристики считает Report Generator (в режиме проверки их же показывает панель <a href="#spec">«Спецификация»</a>). У каждой в спецификации могут быть границы <b>мин · тип · макс</b>; значение сравнивается с ними после округления до того числа знаков, которое показано в отчёте. Охваты, покрытия и ΔE, у которых в спецификации нет ни одной границы, в сводной таблице отчёта скрываются (в отчёте по устройству остаются); остальные метрики показываются всегда.</p>
+<table>
+<tr><th>Характеристика</th><th>Как считается</th><th>Знаков</th></tr>
+<tr><td><b>Яркость</b>, кд/м²</td><td>Яркость в точке <b>W</b> у телевизоров и в центральной точке 5 у остальной техники.</td><td>0</td></tr>
+<tr><td><b>Равномерность</b>, %</td><td>Наименьшая яркость среди девяти точек экрана (1–9), делённая на наибольшую, × 100. Цветные точки R, G, B, W и 0 не участвуют.</td><td>1</td></tr>
+<tr><td><b>Контрастность</b></td><td>Яркость белого (ТВ: W; остальные: точка 5), делённая на яркость чёрной точки 0. В расчёте не округляется; для сравнения со спецификацией округляется до целого.</td><td>0</td></tr>
+<tr><td><b>Чёрный</b>, кд/м²</td><td>Яркость чёрной точки 0. Только показывается, границ в спецификации нет.</td><td>4</td></tr>
+<tr><td><b>Температура</b>, К</td><td>Коррелированная цветовая температура, измеренная анализатором в центральной точке 5.</td><td>0</td></tr>
+<tr><td><b>ΔE</b> (цветовая равномерность)</td><td>Среднее значение ΔE CIE 2000 между центром (эталонная точка) и остальными восемью точками экрана; чем меньше, тем лучше.</td><td>1</td></tr>
+<tr><td><b>Координаты</b> x, y</td><td>Красной (R), зелёной (G), синей (B), белой точки (W у ТВ) и центра (5). Спецификация задаёт типовое значение и общий допуск <code>Coordinates_tolerance</code>, границы мин/макс = типовое ± допуск. В панели координат нет: значения видны в подсказке кнопки точки и на вкладке «Результаты». У не-ТВ требования <code>White_x/y</code> в отчёте проверяются по координатам центра (5).</td><td>3</td></tr>
+<tr><td><b>Охваты и покрытия</b> цветовых пространств</td><td>16 величин, см. ниже.</td><td>1</td></tr>
+</table>
+
+<h4 id="gamut-groups">Охват цвета: два метода на двух диаграммах <a class="perma" href="#gamut-groups" aria-label="Ссылка на раздел">#</a></h4>
+<p>Измеренные координаты точек R, G, B образуют треугольник устройства. Его сравнивают с треугольниками стандартов sRGB, NTSC, DCI-P3 и Rec.2020 двумя методами, каждым на двух диаграммах цветности: <b>16 величин</b>.</p>
+<table>
+<tr><th>Метод</th><th>Что считается</th></tr>
+<tr><td><b>Покрытие</b></td><td>Какую часть площади треугольника <b>стандарта</b> перекрывает треугольник устройства (пересечение многоугольников). Не больше 100 %: показывает, насколько воспроизводятся цвета стандарта.</td></tr>
+<tr><td><b>Охват по площади</b></td><td>Площадь треугольника устройства, делённая на площадь треугольника стандарта. Может быть больше 100 %: учитывает размер, но не положение углов.</td></tr>
+</table>
+<table>
+<tr><th>Диаграмма цветности</th><th>Покрытие</th><th>Охват по площади</th></tr>
+<tr><td>CIE 1931 xy</td><td><code>Cg_rgb</code>, <code>Cg_ntsc</code>, <code>Cg_dcip3</code>, <code>Cg_rec2020</code><br>«Покрытие sRGB (CIE 1931)»</td><td><code>Cg_rgb_area</code>, <code>Cg_ntsc_area</code>, …<br>«Охват sRGB (CIE 1931)»</td></tr>
+<tr><td>CIE 1976 u′v′</td><td><code>Cg_rgb_uv</code>, <code>Cg_ntsc_uv</code>, …<br>«Покрытие sRGB (CIE 1976)»</td><td><code>Cg_rgb_uv_area</code>, <code>Cg_ntsc_uv_area</code>, …<br>«Охват sRGB (CIE 1976)»</td></tr>
+</table>
+<p>Для диаграммы CIE 1976 координаты устройства и стандартов пересчитываются по формулам u′ = 4x / (−2x + 12y + 3), v′ = 9y / (−2x + 12y + 3). Ключ <code>rgb</code> означает sRGB (историческое имя). Проверяемые стандарты (координаты R, G, B в CIE 1931 xy):</p>
+<table>
+<tr><th>Пространство</th><th>Красный</th><th>Зелёный</th><th>Синий</th></tr>
+<tr><td>sRGB</td><td>0,640 · 0,330</td><td>0,300 · 0,600</td><td>0,150 · 0,060</td></tr>
+<tr><td>NTSC</td><td>0,670 · 0,330</td><td>0,210 · 0,710</td><td>0,140 · 0,080</td></tr>
+<tr><td>DCI-P3</td><td>0,680 · 0,320</td><td>0,265 · 0,690</td><td>0,150 · 0,060</td></tr>
+<tr><td>Rec.2020</td><td>0,708 · 0,292</td><td>0,170 · 0,797</td><td>0,131 · 0,046</td></tr>
+</table>
+
+
+<!-- ============================================================ -->
+<h2 id="flow">2. Рабочий процесс <a class="perma" href="#flow" aria-label="Ссылка на раздел">#</a></h2>
+<div class="flow"><span><a href="#updater">Updater: обновить комплект</a></span><i>→</i><span><a href="#calib">Калибровка нуля</a></span><i>→</i><span><a href="#device">Выбор конфигурации и серийного номера</a></span><i>→</i><span><a href="#measure">Измерение точек</a></span><i>→</i><span><a href="#sohranit-ctrl-s">Сохранить</a></span><i>→</i><span><a href="#sozdat-otchet-ctrl-r">Создать отчёт</a></span><i>→</i><span><a href="#vygruzit">Выгрузить</a></span></div>
+<ol>
+<li>Запустите <b>Updater</b>, обновите комплект (раздел <a href="#updater">13</a>).</li>
+<li>Запустите <b>Screen Checker</b>, подключите анализатор и выполните <b>калибровку нуля</b> (<a href="#calib">раздел 4</a>, <a href="#kartochka-analizatora">карточка анализатора</a>, <a href="#kanal-zonda">канал зонда</a>).</li>
+<li>Выберите <b>конфигурацию</b> устройства (<a href="#vybor-konfiguracii">как выбрать</a>) и введите <b>серийный номер</b> (<a href="#seriynyy-nomer">допустимые символы</a>). Для телевизора отметьте «ТВ».</li>
+<li>Измерьте все точки; следите за кнопками, вкладками и панелью «Спецификация» (разделы <a href="#measure">6</a>, <a href="#panels">7</a>). Точки с замечаниями измерьте повторно до трёх раз (<a href="#attempts">как считаются попытки</a>).</li>
+<li>Нажмите <b>«Сохранить»</b> (<a href="#sohranit-ctrl-s"><kbd>Ctrl</kbd>+<kbd>S</kbd></a>), затем после серии устройств — <b>«Создать отчёт»</b> (<a href="#sozdat-otchet-ctrl-r"><kbd>Ctrl</kbd>+<kbd>R</kbd></a>) и <b>«Выгрузить»</b> (<a href="#vygruzit">подробнее</a>).</li>
+</ol>
+
+<!-- ============================================================ -->
+<h2 id="window">3. Окно программы <a class="perma" href="#window" aria-label="Ссылка на раздел">#</a></h2>
+<figure><img src="img/overview_start.png" alt=""><figcaption>Страница «Измерение» сразу после запуска: анализатор не подключён, кнопки точек недоступны.</figcaption></figure>
+<table>
+<tr><th>Область</th><th>Что в ней</th></tr>
+<tr><td>Левая панель</td><td>Переключатель страниц «Измерение» и «Настройки».</td></tr>
+<tr><td>Верхний левый блок</td><td>Кнопка «Калибровка нуля», карточка анализатора, выбор конфигурации, серийный номер, флажок «ТВ».</td></tr>
+<tr><td>Верхний правый блок</td><td>Кнопки точек измерения.</td></tr>
+<tr><td>Нижний левый блок</td><td>Вкладки «Результаты» и «Журнал», кнопки «Создать отчёт» и «Выгрузить».</td></tr>
+<tr><td>Нижний правый блок</td><td>Панель «Спецификация», кнопки «Сохранить» и «Очистить».</td></tr>
+</table>
+<div class="pair" style="--c:200fr 145fr">
+<figure><img src="img/nav_panel.png" alt=""><figcaption>Переключатель страниц.</figcaption></figure>
+<figure><img src="img/title_buttons.png" alt=""><figcaption>Кнопки окна. В развёрнутом окне вторая кнопка показывает значок «Восстановить».</figcaption></figure>
+</div>
+<figure><img src="img/settings_window.png" alt=""><figcaption>Страница «Настройки» (см. <a href="#settings">раздел 9</a>). Развёрнутое окно занимает рабочую область монитора и не закрывает панель задач.</figcaption></figure>
+
+<!-- ============================================================ -->
+<h2 id="calib">4. Подключение и калибровка нуля <a class="perma" href="#calib" aria-label="Ссылка на раздел">#</a></h2>
+<p>Пока анализатор не откалиброван, кнопки точек недоступны. Нулевая калибровка настраивает нулевой уровень датчика при полностью закрытом от света приёмнике. Подключите анализатор по USB, подготовьте зонд (способ зависит от модели, см. ниже) и нажмите <b>«Калибровка нуля»</b>.</p>
+<table>
+<tr><th></th><th>CA-410</th><th>CA-310</th></tr>
+<tr><td><b>Как закрывается приёмник</b></td><td>Автоматически: внутри зонда есть шторка, она закрывается сама на время калибровки. Закрывать зонд рукой или колпачком не нужно.</td><td>Вручную: кольцо зонда нужно перевести из положения <b>MEAS</b> в <b>0-CAL</b> (стопор кольца оттягивается на себя). Без этого калибровка выполнится неверно.</td></tr>
+<tr><td><b>Что сделать до нажатия</b></td><td>Убрать зонд от экрана и источников света: он не должен быть направлен на яркий источник.</td><td>Перевести кольцо в <b>0-CAL</b> и не направлять зонд на яркий источник.</td></tr>
+<tr><td><b>Что сделать после</b></td><td>Ничего: измерение начинается автоматически.</td><td>Вернуть кольцо в положение <b>MEAS</b>. Пока оно в 0-CAL, зонд ничего не измеряет, и значения будут близки к нулю.</td></tr>
+<tr><td><b>Ошибка «на зонд попадает свет»</b></td><td>Уберите зонд от экрана и источников света и повторите.</td><td>Переведите кольцо в 0-CAL и повторите.</td></tr>
+<tr><td><b>Как проверить результат</b></td><td colspan="2">Закройте приёмник зонда (светонепроницаемая ткань и т. п.): на Lv должен показываться ноль. Если значение не нулевое, калибровку нужно повторить.</td></tr>
+</table>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/calibration.png" data-src="video/calibration.mp4" width="435" height="117"></video><div class="pbar" title="Клик — перемотка"><i></i></div></div><figcaption>Калибровка нуля: карточка «Нет анализатора» → «Калибровка…» (янтарная точка мигает) → модель, канал и серийный номер зонда; кнопка на мгновение зеленеет и подписывается «Откалибровано».</figcaption></figure>
+<div class="pair">
+<figure><img src="img/card_none.png" alt=""><figcaption>До калибровки.</figcaption></figure>
+<figure><img src="img/card_calibrated.png" alt=""><figcaption>После калибровки: CA-410, канал 2, S/N зонда.</figcaption></figure>
+</div>
+<h3 id="kartochka-analizatora">Карточка анализатора <a class="perma" href="#kartochka-analizatora" aria-label="Ссылка на раздел">#</a></h3>
+<p>Карточка содержит три строки: <b>модель</b>; <b>канал</b> (в скобках — пользовательское имя канала, до 10 символов); <b>серийный номер зонда</b>. Цветная точка показывает состояние; при наведении видна полная подсказка.</p>
+<table>
+<tr><th>Точка</th><th>Состояние</th></tr>
+<tr><td><span class="dot n"></span>серая</td><td>Не подключён</td></tr>
+<tr><td><span class="dot a"></span>янтарная</td><td>Подключён, без калибровки (мигает во время калибровки)</td></tr>
+<tr><td><span class="dot g"></span>зелёная</td><td>Подключён и откалиброван</td></tr>
+</table>
+<h3 id="kanal-zonda">Канал зонда <a class="perma" href="#kanal-zonda" aria-label="Ссылка на раздел">#</a></h3>
+<p>Программа запоминает для каждого серийного номера зонда последний <b>подтверждённый</b> канал в файле <code>analyzers.json</code> рядом с программой. При запуске применяется канал зонда, использованного последним. При калибровке нуля программа считывает канал, который <b>сейчас</b> установлен на анализаторе, и сравнивает его с записанным для этого зонда. Если они разные, появляется диалог <b>«Несовпадение канала»</b>.</p>
+<ul>
+<li><b>Первое число</b> в тексте диалога — канал, который использовался на этом анализаторе в прошлый раз (запись в <code>analyzers.json</code>); в скобках его имя, если оно было задано (поле <code>LastChannelName</code>, сбрасывается при смене канала в настройках).</li>
+<li><b>Второе число</b> — канал, который сохранён в анализаторе сейчас; в скобках имя, прочитанное из анализатора.</li>
+<li><b>«Оставить N» («Сохранить его как актуальный»)</b> — канал в анализаторе не меняется, он записывается в <code>analyzers.json</code> как последний использованный.</li>
+<li><b>«Вернуть M» («Установить последний сохранённый канал»)</b> — канал в анализаторе перезаписывается значением из <code>analyzers.json</code>.</li>
+</ul>
+<p>Закрытие диалога отменяет калибровку.</p>
+<figure><img src="img/dlg_channel_mismatch.png" alt=""><figcaption>Диалог «Несовпадение канала»: в прошлый раз на этом анализаторе использовался канал 5 (Line 2), но сейчас в нём сохранён канал 2 (Lab TV). Первая кнопка оставляет канал 2 и запоминает его, вторая записывает в анализатор канал 5. Первая строка кнопки — выбор, вторая — что он делает.</figcaption></figure>
+<h3 id="oshibki-analizatora">Ошибки анализатора <a class="perma" href="#oshibki-analizatora" aria-label="Ссылка на раздел">#</a></h3>
+<p>Ошибки показываются на языке интерфейса с причиной и действием, затем модель и код в скобках, например <code>[CA-410 · 523]</code>. Типичные случаи см. в разделе <a href="#trouble">15 «Проблемы и их решение»</a>.</p>
+
+<!-- ============================================================ -->
+<p class="see"><b>См. также:</b> <a href="#kartochka-analizatora">карточка анализатора</a> · <a href="#kanal-zonda">канал зонда</a> · <a href="#oshibki-analizatora">ошибки анализатора</a> · <a href="#kanal-skorost-i-sinhronizaciya">настройки канала и синхронизации</a></p>
+
+<h2 id="device">5. Конфигурация и серийный номер <a class="perma" href="#device" aria-label="Ссылка на раздел">#</a></h2>
+<h3 id="vybor-konfiguracii">Выбор конфигурации <a class="perma" href="#vybor-konfiguracii" aria-label="Ссылка на раздел">#</a></h3>
+<p>Конфигурация — файл спецификации модели (минимум, типичное и максимум для яркости, контрастности, охватов, координат основных цветов, температуры и ΔE). Конфигурации лежат в <code>config/device_configs</code> и обновляются Updater. Папки в меню — подменю (по номеру заказа, например <code>CH28</code>), файлы — готовые модели.</p>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/config_select.png" data-src="video/config_select.mp4" width="835" height="775"></video><div class="pbar" title="Клик — перемотка"><i></i></div></div><figcaption>Меню конфигураций: подменю открывается при наведении, выбор модели подчёркивает поле зелёным. Подсказка кнопки показывает имя целиком.</figcaption></figure>
+<p>Без выбранной конфигурации сохранение недоступно, а панель «Спецификация» просит выбрать конфигурацию.</p>
+<h3 id="sozdanie-konfiguracii">Создание конфигурации <a class="perma" href="#sozdanie-konfiguracii" aria-label="Ссылка на раздел">#</a></h3>
+<p>Имя конфигурации — не просто подпись в меню: Screen Checker записывает его в каждый файл измерения (поле <code>DeviceConfiguration</code>), а Report Generator по этому имени <b>находит файл спецификации</b> и <b>группирует устройства в один отчёт</b>. Поэтому имя файла и имена блоков внутри него должны соответствовать правилам ниже.</p>
+<h4>Имя файла и папка</h4>
+<ul>
+<li>Файл лежит в <code>config/device_configs</code>, расширение <code>.yaml</code>. Имя файла без расширения и есть имя конфигурации: <code>SDX-43U4169.yaml</code> → <code>SDX-43U4169</code>.</li>
+<li>Заказ кодируется суффиксом <code>_CH&lt;номер&gt;</code> (код и номер заказа): <code>SDF-55UQ7000MBAC_CH28.yaml</code>. Такие файлы кладут в подпапку с тем же именем — <code>CH28</code>. В меню папка становится подменю, а в файл измерения попадает путь вместе с папкой: <code>CH28\SDF-55UQ7000MBAC_CH28</code>.</li>
+<li>Одно и то же имя в разных папках — <b>разные конфигурации</b>. Файл из подпапки генератор никогда не подбирает по голому имени: нужно полное имя с папкой.</li>
+<li>Только ASCII: латиница, цифры, <code>-</code>, <code>_</code>. Кириллица и «похожие» буквы недопустимы — генератор читает имя без перекодировки, и визуально одинаковые имена не совпадут. Пробелы в начале и в конце запрещены, внутри имени — не рекомендуются.</li>
+<li>Имя из файла измерения должно совпадать с файлом <b>полностью</b>, включая регистр, суффикс и папку. Если файл не найден, отчёт строится по запасной <code>configuration_example.yaml</code>, а в журнале генератора появляется предупреждение. Это не ошибка: в самом отчёте и в Screen Checker она не видна, а отчёт получает чужую спецификацию, поэтому после создания новой конфигурации всегда сверяйте значения в отчёте.</li>
+<li>В один отчёт попадают файлы измерений с одинаковым именем конфигурации, лежащие в папке данных на момент запуска генератора; другое имя — отдельный отчёт и отдельный архив. После запуска обработанные файлы уходят в архив, поэтому устройства из разных запусков всегда попадают в разные отчёты.</li>
+<li>Для части конфигураций правила проверки привязаны к началу имени; подробности — в <code>docs/validation_exceptions.md</code> репозитория sct-report-generator.</li>
+</ul>
+<h4>Блоки файла</h4>
+<p>Файл — плоский список блоков верхнего уровня, без обёртки. Имя блока — это ключ метрики; именно по нему значение сопоставляется с измеренным и с названием в отчёте. Ключи фиксированы эталоном <code>config/configuration_example.yaml</code>, новые придумывать нельзя.</p>
+<table>
+<tr><th>Блок</th><th>Что задаёт</th></tr>
+<tr><td><code>Brightness</code>, <code>Brightness_uniformity</code>, <code>Contrast</code>, <code>Temperature</code>, <code>Delta_e</code></td><td>Яркость, равномерность, контрастность, цветовая температура, ΔE. Содержимое — <code>min</code>, <code>typ</code>, <code>max</code>.</td></tr>
+<tr><td><code>Cg_rgb</code>, <code>Cg_ntsc</code>, <code>Cg_dcip3</code>, <code>Cg_rec2020</code></td><td>Охват цвета: без суффикса — покрытие стандарта (пересечение треугольников), <code>_area</code> — охват по площади, <code>_uv</code> и <code>_uv_area</code> — то же в координатах CIE 1976 u′v′. Всего 4 цветовых пространства × 4 варианта; методы и формулы — в разделе <a href="#gamut-groups">«Охват цвета: два метода на двух диаграммах»</a>.</td></tr>
+<tr><td><code>Red_x</code>, <code>Red_y</code>, <code>Green_x</code>, <code>Green_y</code>, <code>Blue_x</code>, <code>Blue_y</code>, <code>White_x</code>, <code>White_y</code></td><td>Координаты основных цветов и белого. Достаточно одного поля <code>typ</code>.</td></tr>
+<tr><td><code>Coordinates_tolerance</code></td><td>Одно число — допуск для всех координат. Границы считаются автоматически: <code>typ ± допуск</code>.</td></tr>
+</table>
+<ul>
+<li>В блоке метрики обязательны все три поля <code>min</code>, <code>typ</code>, <code>max</code>. Если требования нет, пишется <code>None</code> (именно так, не пусто и не <code>null</code>). Лишних полей быть не должно.</li>
+<li>Значения — числа с точкой: <code>0.638</code>, не <code>0,638</code>.</li>
+<li>Блок с тремя <code>None</code> скрывает метрику в сводной таблице отчёта (для охватов и ΔE); чтобы метрика появилась, задайте хотя бы одно число. В таблицах по устройствам измеренные значения показываются всегда.</li>
+<li>Блоки <code>Cg_rec2020*</code> можно не указывать — так старые файлы остаются корректными; остальные блоки обязательны. Опечатка в имени блока считается ошибкой: лишний ключ не игнорируется.</li>
+<li>Для координат <code>min</code>/<code>max</code> необязательны; если заданы вручную, используются как есть.</li>
+</ul>
+<pre><code># SDX-43U4169.yaml   (имя файла = DeviceConfiguration)
+Brightness:
+  min: 260
+  typ: 280
+  max: None
+Contrast:
+  min: 3000
+  typ: 4000
+  max: None
+Cg_rgb:
+  min: 67
+  typ: 72
+  max: None
+Cg_rec2020:           # блок можно опустить целиком
+  min: None
+  typ: None
+  max: None
+Coordinates_tolerance: 0.030
+Red_x:
+  typ: 0.638          # границы 0.608 … 0.668
+</code></pre>
+<h4>Порядок создания</h4>
+<ol>
+<li>Скопируйте <code>configuration_example.yaml</code> (или готовый файл похожей модели) под новым именем по правилам выше. Папку с номером заказа создайте, если её ещё нет.</li>
+<li>Заполните значения из спецификации модели; неиспользуемые метрики оставьте с <code>None</code>.</li>
+<li>Проверьте файл: <code>uv run python tools/validate_device_configs.py путь\к\файлу.yaml</code> в репозитории sct-report-generator (нужен тем, у кого есть этот репозиторий; без него сверьте файл с <code>configuration_example.yaml</code> вручную). Проверка ловит не-ASCII в имени, опечатки и пропущенные блоки, неверный формат <code>min</code>/<code>typ</code>/<code>max</code>, нечисловой допуск. Результат — <code>[OK]</code> или <code>[FAIL]</code> с причинами.</li>
+<li>Положите файл в <code>config/device_configs</code> (при обновлении через Updater локальные конфигурации заменяются данными сервера, см. раздел 13). В меню «Конфигурация» новый файл появляется после перезапуска Screen Checker.</li>
+<li>Проверьте на практике: выберите конфигурацию, откройте панель <a href="#spec">«Спецификация»</a> — значения должны совпасть со спецификацией, — затем создайте тестовый отчёт и сверьте заголовок (имя без папки) и таблицу «Main Test Results».</li>
+</ol>
+<div class="note"><b>Если отчёт «не тот».</b> Заголовок отчёта показывает имя конфигурации без папки. Если значения в отчёте совпадают с <code>configuration_example.yaml</code>, а не с вашей моделью, генератор не нашёл файл: сверьте регистр, суффикс, папку и отсутствие не-ASCII символов в имени.</div>
+<h3 id="seriynyy-nomer">Серийный номер <a class="perma" href="#seriynyy-nomer" aria-label="Ссылка на раздел">#</a></h3>
+<p>Введите номер устройства и нажмите <kbd>Enter</kbd>. Допустимы только латинские буквы и цифры. Принятый номер подчёркивается зелёным, отклонённый — красным.</p>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/serial_ok.png" data-src="video/serial_ok.mp4" width="505" height="170"></video><div class="pbar" title="Клик — перемотка"><i></i></div></div><figcaption>Номер принят.</figcaption></figure>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/serial_bad.png" data-src="video/serial_bad.mp4" width="1170" height="460"></video><div class="pbar" title="Клик — перемотка"><i></i></div></div><figcaption>Номер с недопустимыми символами отклонён.</figcaption></figure>
+<p>Кнопки точек активны только когда откалиброван анализатор и введён серийный номер.</p>
+
+<!-- ============================================================ -->
+<p class="see"><b>См. также:</b> <a href="#metodika">методика измерения</a> · <a href="#vybor-konfiguracii">выбор конфигурации</a> · <a href="#seriynyy-nomer">серийный номер</a> · <a href="#tv">режим «ТВ»</a></p>
+
+<h2 id="measure">6. Измерение точек <a class="perma" href="#measure" aria-label="Ссылка на раздел">#</a></h2>
+<h3 id="metodika">Как выполняется измерение <a class="perma" href="#metodika" aria-label="Ссылка на раздел">#</a></h3>
+<p>Кнопки <b>R</b>, <b>G</b>, <b>B</b>, <b>W</b> и <b>0</b> при включённом флажке <b>«ТВ»</b> предназначены для измерения на <b>тестовых паттернах из сервисного меню телевизора</b> (у остальной техники те же цвета выводятся изображениями с USB-накопителя или диска, см. таблицу ниже). Это сделано, чтобы настройки PQ (качества изображения) <b>не влияли</b> на измеряемые яркость, контрастность и цветовой охват (Gamut).</p>
+<ol>
+<li>Выведите на телевизоре нужный паттерн из сервисного меню.</li>
+<li>Нажмите кнопку соответствующей точки (или клавишу <kbd>R</kbd>, <kbd>G</kbd>, <kbd>B</kbd>, <kbd>W</kbd>, <kbd>0</kbd>).</li>
+</ol>
+<h4 id="pattern-uniformity">Паттерн для равномерности <a class="perma" href="#pattern-uniformity" aria-label="Ссылка на раздел">#</a></h4>
+<p>Для равномерности яркости используется тестовое изображение с девятью белыми кругами на чёрном фоне. Центры кругов стоят на пересечениях линий сетки на расстоянии <b>1/9, 1/2 и 8/9</b> ширины по горизонтали и высоты по вертикали. Круги соответствуют девяти точкам программы: верхний ряд — <b>1, 2, 3</b>, средний — <b>4, 5, 6</b>, нижний — <b>7, 8, 9</b>. Зонд устанавливается на круг, значение измеряется кнопкой этой точки.</p>
+<figure><img src="img/uniformity_pattern.jpg" alt=""><figcaption>Паттерн для измерения равномерности: девять кругов, подписи у линий сетки показывают положение центров (доли ширины и высоты и координаты в пикселях).</figcaption></figure>
+<h4 id="pattern-table">Что и на чём измеряется <a class="perma" href="#pattern-table" aria-label="Ссылка на раздел">#</a></h4>
+<table>
+<tr><th></th><th>Телевизор (флажок «ТВ»)</th><th>Монитор, корпоративная техника (флажок снят)</th></tr>
+<tr><td><b>R, G, B</b></td><td>паттерн красного, зелёного, синего цвета <b>из сервисного меню</b> телевизора</td><td><b>полноэкранное</b> изображение названного цвета <b>с USB-накопителя или диска</b>, того же разрешения, что у экрана</td></tr>
+<tr><td><b>Белая точка</b></td><td>кнопка <b>W</b>: паттерн белого цвета из сервисного меню</td><td>отдельной кнопки нет: роль белой точки выполняет центральная точка <b>5</b></td></tr>
+<tr><td><b>0</b> (чёрная)</td><td>паттерн чёрного цвета из сервисного меню</td><td>полноэкранное чёрное изображение с USB-накопителя или диска</td></tr>
+<tr><td><b>1–9</b> (равномерность)</td><td colspan="2">один и тот же паттерн с девятью кругами (см. выше), изображение с USB-накопителя или диска</td></tr>
+</table>
+<p>Зонд при измерении цветных паттернов (<b>R</b>, <b>G</b>, <b>B</b>, <b>W</b>, <b>0</b>) устанавливается <b>в центр экрана</b>. Все паттерны (цветные, белый и чёрный) должны занимать весь экран, а не его часть (например, поле в центре кадра): яркость панелей с локальным затемнением подсветки, Mini LED и OLED зависит от доли подсвечиваемой площади (например, в спецификации одной из моделей: 380–450 кд/м² на полном белом поле и 1700–2000 кд/м² при заполнении APL 15 %). От яркости зависят и измеренные координаты основных цветов, а значит, и цветовой охват (Gamut). Измеренные значения перестанут соответствовать спецификации, где яркость, контрастность и охват заданы для полного поля. Режим подсветки (в том числе локальное затемнение) при измерении должен соответствовать условиям, для которых значения заданы в <b>спецификации модели</b>: от него могут зависеть яркость, контрастность и охват. Условия измерения смотрите в спецификации.</p>
+<h4 id="usloviya">Условия измерения <a class="perma" href="#usloviya" aria-label="Ссылка на раздел">#</a></h4>
+<ul>
+<li><b>Колпак зонда.</b> Изолирует от внешнего света, если плотно прижат к экрану перпендикулярно; помогает выдержать расстояние (около 30 мм, допуск зависит от зонда) и угол 90° к экрану. Зонд держат неподвижно.</li>
+<li><b>Расположение.</b> Для цветных паттернов зонд ставят в центр экрана, для девяти точек равномерности — на соответствующий круг (<a href="#pattern-uniformity">паттерн</a>).</li>
+<li><b>Режим экрана.</b> Паттерн на весь экран и режим подсветки как в спецификации модели (см. выше).</li>
+<li><b>Окружающая среда.</b> Анализатор рассчитан на температуру воздуха 10–35 °C и относительную влажность не выше 85 % (по руководству CA-410).</li>
+</ul>
+<h3 id="points">Точки и горячие клавиши <a class="perma" href="#points" aria-label="Ссылка на раздел">#</a></h3>
+<div class="pair">
+<figure><img src="img/point_buttons_idle.png" alt=""><figcaption>Флажок «ТВ» снят: девять областей экрана и точки R, G, B, 0. Белой точкой служит центральная точка 5.</figcaption></figure>
+<figure><img src="img/point_buttons_tv.png" alt=""><figcaption>Флажок «ТВ» включён: добавляется кнопка «W. Белая» (белый паттерн из сервисного меню телевизора).</figcaption></figure>
+</div>
+<table>
+<tr><th>Клавиша</th><th>Точка</th></tr>
+<tr><td><kbd>1</kbd>…<kbd>9</kbd> (и цифровой блок)</td><td>Девять областей экрана: 1–3 верхний ряд, 4–6 средний, 7–9 нижний; 5 — центр</td></tr>
+<tr><td><kbd>R</kbd> <kbd>G</kbd> <kbd>B</kbd></td><td>Красная, зелёная, синяя</td></tr>
+<tr><td><kbd>W</kbd></td><td>Белая точка телевизора: белый цветовой паттерн (кнопка видна при включённом «ТВ»; у остальной техники белую точку заменяет центральная точка 5)</td></tr>
+<tr><td><kbd>0</kbd></td><td>Чёрная</td></tr>
+</table>
+<div class="note"><b>Белая точка: W или точка 5.</b> У телевизоров белый и чёрный измеряются на цветовых паттернах: яркость берётся с белого (<b>W</b>), контрастность — как отношение белого к чёрному (<b>W / 0</b>). У корпоративной техники и мониторов яркость и контрастность считаются по <b>центральной точке 5</b>: яркость — с неё, контрастность — как отношение центра к чёрному. Поэтому кнопка W нужна только телевизору, а у остальной техники белую точку заменяет точка 5. Чёрная точка <b>0</b> измеряется для любого устройства. Методика и паттерны: <a href="#metodika">как выполняется измерение</a>; правила для телевизоров: <a href="#tv">режим «ТВ»</a>.</div>
+<p>Сочетания с <kbd>Ctrl</kbd> и <kbd>Alt</kbd> клавишами точек не считаются, поэтому <kbd>Ctrl</kbd>+<kbd>R</kbd> создаёт отчёт, а не измеряет красную точку.</p>
+<p>Выведите на экране устройства нужный тестовый цвет, поместите зонд в нужную область и нажмите кнопку. Во время измерения все кнопки темнеют; когда измерение принято, кнопка точки загорается зелёной подсветкой и остаётся зелёной.</p>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/measure_button.png" data-src="video/measure_button.mp4" width="605" height="232"></video><div class="pbar" title="Клик — перемотка"><i></i></div></div><figcaption>Измерение центральной точки: кнопки темнеют, затем кнопка вспыхивает зелёным; красный значок в углу означает замечание по спецификации.</figcaption></figure>
+<p>Результат сразу попадает в <b>«Результаты»</b>, а <b>«Спецификация»</b> пересчитывается:</p>
+<div class="pair" style="--c:525fr 593fr">
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/measure_results.png" data-src="video/measure_results.mp4" width="525" height="325"></video><div class="pbar" title="Клик — перемотка"><i></i></div></div><figcaption>Строка точки прокручивается в видимую область и «дышит» полупрозрачной зелёной подсветкой.</figcaption></figure>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/measure_spec.png" data-src="video/measure_spec.mp4" width="593" height="326"></video><div class="pbar" title="Клик — перемотка"><i></i></div></div><figcaption>Панель «Спецификация» получает значение и цвет строки.</figcaption></figure>
+</div>
+
+<h3 id="badges">Значки замечаний и подсказки <a class="perma" href="#badges" aria-label="Ссылка на раздел">#</a></h3>
+<p>Значок на кнопке точки (<a href="#spec">правила панели «Спецификация»</a>) показывает результат проверки <i>её собственных</i> условий:</p>
+<table>
+<tr><th>Значок</th><th>Смысл</th></tr>
+<tr><td><span class="dot a"></span>янтарный «!»</td><td>Значение ниже типового</td></tr>
+<tr><td><span class="dot r"></span>красный «×»</td><td>Значение вне границ min/max</td></tr>
+<tr><td>нет значка</td><td>Замечаний нет или точка ещё не измерена</td></tr>
+</table>
+<figure><img src="img/tooltip_badge.png" alt=""><figcaption>Подсказка значка перечисляет замечания точки.</figcaption></figure>
+<figure><img src="img/tooltip_point_remark.png" alt=""><figcaption>Подсказка самой кнопки показывает измеренные x, y, Lv и T.</figcaption></figure>
+<figure><img src="img/badges_amber.png" alt=""><figcaption>Янтарные значки «!»: значение ниже типового, но в границах min/max (телевизор, измерены R, G, B, W).</figcaption></figure>
+<figure><img src="img/tooltip_badge_amber.png" alt=""><figcaption>Подсказка янтарного значка: «Яркость (кд/м²) 364 &lt; тип 400».</figcaption></figure>
+<p>Если замечание относится к метрике из нескольких точек (контрастность — белая и чёрная, охват — красная, зелёная, синяя), значок получает каждая из этих точек, а подсказка называет все: <code>Контрастность 4789 &lt; мин 5000 (Белая + Чёрная)</code>. Равномерность по девяти точкам отображается только в таблице спецификации.</p>
+
+<h3 id="reject">Отклонённые измерения <a class="perma" href="#reject" aria-label="Ссылка на раздел">#</a></h3>
+<p>Прежде чем записать измерение, программа проверяет его на правдоподобие: яркость точки и положение цвета на диаграмме. Так отсекаются типичные ошибки оператора: зонд в положении 0-CAL, закрытый или не на той точке, не тот паттерн на экране.</p>
+<h4 id="accept-rules">Правила приёмки <a class="perma" href="#accept-rules" aria-label="Ссылка на раздел">#</a></h4>
+<table>
+<tr><th>Точка</th><th>Измерение принимается, если</th><th>Иначе причина отклонения</th></tr>
+<tr><td><b>0</b> (чёрная)</td><td>яркость Lv <b>меньше 5</b> кд/м²</td><td>«Яркость чёрного слишком высокая, проверьте положение анализатора» (показывается и яркость)</td></tr>
+<tr><td><b>R, G, B, W</b> и <b>1–9</b></td><td>яркость Lv <b>больше 5</b> кд/м² <b>и</b> координаты x и y отличаются от ожидаемых не более чем на <b>0,15</b> каждая (ожидаемые — по спецификации, см. ниже)</td><td>Lv не больше 5: «измеренная яркость Lv слишком низкая» и совет переключить зонд с 0-CAL на MEAS. Координаты вне допуска: «Значение вне допустимого диапазона» с фактическими x и y</td></tr>
+</table>
+<p><b>Ожидаемые координаты</b> — типовые значения (<code>typ</code>) выбранной спецификации: <code>Red_x/y</code>, <code>Green_x/y</code>, <code>Blue_x/y</code> и <code>White_x/y</code>. Точки 1–9 измеряются на белом поле и сравниваются с белой. Программа читает их один раз, после первой проверки по спецификации (то есть сразу после выбора конфигурации), и забывает при выборе другой конфигурации.</p>
+<p>Если спецификации нет или в ней не заданы все восемь типовых значений, используются координаты sRGB: красная R — 0,67 · 0,33; зелёная G — 0,21 · 0,71; синяя B — 0,14 · 0,08; белая W — 0,3127 · 0,3290 (D65).</p>
+<p>Допуск грубый: он отсекает только заведомо неверные измерения, а соответствие спецификации оценивает <a href="#spec">панель «Спецификация»</a>.</p>
+<h4 id="accept-attempts">Что происходит при отклонении <a class="perma" href="#accept-attempts" aria-label="Ссылка на раздел">#</a></h4>
+<ol>
+<li><b>Первое отклонение подряд</b> по этой точке: предупреждение с причиной и текстом «Повторите измерение», запись в <a href="#log">журнал</a> («Неудачное измерение точки … (попытка 1)»), кнопка точки краснеет. Результат не записывается: прежние значения точки не меняются, попыткой измерение не считается.</li>
+<li><b>Второе отклонение подряд</b> той же точки: вместо ещё одного повтора программа спрашивает «Результат по-прежнему некорректен. Сохранить?» и показывает причину. <b>«Да»</b> — измерение записывается как обычная попытка (в журнале остаётся причина), кнопка зеленеет; <b>«Нет»</b> — сохранение отменено, кнопка краснеет, прежний результат точки остаётся.</li>
+<li><b>Принятое измерение</b> сбрасывает счётчик отклонений точки. Он сбрасывается и после вопроса из пункта 2, поэтому цикл «отклонение, вопрос» повторяется для следующих неудач.</li>
+</ol>
+<p>Если анализатор вернул ошибку или недействительное значение, измерение не доходит до этих правил: кнопка краснеет, причина записывается в журнал.</p>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/reject_grid.png" data-src="video/reject_grid.mp4" width="605" height="232"></video><div class="pbar" title="Клик — перемотка"><i></i></div></div><figcaption>Измерение отклонено: кнопка точки <b>краснеет</b> (красный = отклонено), появляется предупреждение.</figcaption></figure>
+<div class="pair" style="--c:640fr 525fr">
+<figure><img src="img/dlg_reject.png" alt=""><figcaption>Предупреждение с причиной и советом.</figcaption></figure>
+<figure><img src="img/reject_log.png" alt=""><figcaption>Причина фиксируется в <a href="#log">журнале</a>.</figcaption></figure>
+</div>
+<p>Исправьте положение зонда или режим и измерьте точку заново.</p>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/reject_retry.png" data-src="video/reject_retry.mp4" width="605" height="232"></video><div class="pbar" title="Клик — перемотка"><i></i></div></div><figcaption>Повторное измерение после отклонения. В начале записи кнопка ещё <b>красная</b> (прежняя попытка отклонена), затем идёт новое измерение и кнопка становится <b>зелёной</b> — измерение принято. Следите за полосой под анимацией: красный цвет только в её начале.</figcaption></figure>
+
+<h3 id="attempts">Попытки <a class="perma" href="#attempts" aria-label="Ссылка на раздел">#</a></h3>
+<p>Пока точка укладывается в спецификацию, повторное измерение просто <b>заменяет</b> предыдущее. С <b>первого измерения с замечанием</b> (значение ниже типового или вне min/max) начинается серия попыток: каждое следующее принятое измерение добавляется к ней. Это защищает от случая, когда ошибочное измерение «зонд не в той точке» затем считалось лучшим.</p>
+<ul>
+<li>Столбец <b>«Попытки»</b> вкладки «<a href="#results">Результаты</a>» показывает прочерк, пока замечаний не было, затем <code>N/3</code>.</li>
+<li><code>N/3</code> <span style="color:var(--warn)">янтарным</span> — попыток меньше трёх; <span style="color:var(--ok)">зелёным</span> — три и более, либо замечаний по точке больше нет.</li>
+<li>Лучшую попытку выбирает <a href="#report">Report Generator</a> (<a href="#povtornye-izmereniya">как это видно в отчёте</a>): сначала по статусу, затем по яркости (для R/G/B — по близости к типовым координатам, для чёрной — чем темнее, тем лучше). До его ответа показывается последняя.</li>
+<li>Серия действует до смены устройства; в сохранённом JSON все попытки точки лежат в списке <code>Attempts</code>.</li>
+</ul>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/attempts_results.png" data-src="video/attempts_results.mp4" width="525" height="325"></video><div class="pbar" title="Клик — перемотка"><i></i></div></div><figcaption>Повторные измерения чёрной точки: «1/3» (контрастность ниже минимума) → «2/3» (уже в норме, но ниже типового) → на третьей попытке замечаний нет, и счётчик исчезает.</figcaption></figure>
+<p>Рекомендуется довести точки с замечаниями до трёх попыток: при сохранении программа предупредит о точках с меньшим числом.</p>
+
+<!-- ============================================================ -->
+<p class="see"><b>См. также:</b> <a href="#points">точки и горячие клавиши</a> · <a href="#badges">значки замечаний</a> · <a href="#reject">отклонённые измерения</a> · <a href="#attempts">попытки</a> · <a href="#keys">горячие клавиши</a></p>
+
+<h2 id="panels">7. Результаты, Журнал и Спецификация <a class="perma" href="#panels" aria-label="Ссылка на раздел">#</a></h2>
+<figure><img src="img/overview_measured.png" alt=""><figcaption>Все точки измерены. Партия укладывается в спецификацию, замечания только у «Красной» (x вне допуска) и «Чёрной» (контрастность ниже минимума): у них счётчик попыток «1/3», у центральной точки значок — контрастность считается по ней и по чёрной.</figcaption></figure>
+
+<h3 id="results">Вкладка «Результаты» <a class="perma" href="#results" aria-label="Ссылка на раздел">#</a></h3>
+<p>Таблица всех точек: кружок с итогом последнего измерения точки (<span class="dot g"></span>зелёный — принято, <span class="dot r"></span>красный — отклонено или ошибка, <span class="dot n"></span>серый — ещё не измерена), название, <code>x</code>, <code>y</code>, <code>Lv</code> (кд/м²), <code>T</code> (К) и «Попытки». Для ещё не измеренных точек стоят прочерки. Значения показаны с точностью вердикта (<a href="#harakteristiki">см. таблицу характеристик</a>), поэтому число на экране — то, по которому точка принимается. Температура, которой у цвета нет, показывается как «н/д». Строка «W» показывается только при включённом флажке «ТВ».</p>
+<figure><img src="img/results_all.png" alt=""><figcaption>Таблица после измерения всех точек.</figcaption></figure>
+<h4 id="sledovanie-za-izmereniem-i-polosy-vniman">Следование за измерением и полосы внимания <a class="perma" href="#sledovanie-za-izmereniem-i-polosy-vniman" aria-label="Ссылка на раздел">#</a></h4>
+<p>Когда измерение завершено, вкладка прокручивается к его строке (следующая строка видна ниже). Если в скрытой прокруткой части списка остались строки с замечаниями, на краю списка пульсирует полоса: <b>янтарная</b> — ниже типового, <b>красная</b> — отклонение или выход за min/max. Строка считается скрытой, если видна меньше половины её высоты. Точка, у которой набраны три ожидаемые попытки, внимания больше не требует.</p>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/results_scroll.png" data-src="video/results_scroll.mp4" width="525" height="325"></video><div class="pbar" title="Клик — перемотка"><i></i></div></div><figcaption>Список прокручивается за измерением: следующая строка всегда видна.</figcaption></figure>
+
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/results_strip.png" data-src="video/results_strip.mp4" width="525" height="325"></video><div class="pbar" title="Клик — перемотка"><i></i></div></div><figcaption>Красная полоса. В начале список прокручен вниз, «Центральная» с замечанием вне min/max почти ушла за верхний край, и вверху пульсирует красная полоса. Список прокручен вверх: «Центральная» видна, зато скрыты «Красная» и «Чёрная», и красная полоса переходит вниз. После возврата она снова наверху.</figcaption></figure>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/results_strip_warn.png" data-src="video/results_strip_warn.mp4" width="525" height="325"></video><div class="pbar" title="Клик — перемотка"><i></i></div></div><figcaption>Янтарная полоса: после второй попытки «Красная» в норме, а «Чёрная» и «Центральная» (контрастность) всё ещё ниже типового, но выше min. Скрытая строка с таким замечанием даёт янтарную полосу.</figcaption></figure>
+<h3 id="log">Вкладка «Журнал» <a class="perma" href="#log" aria-label="Ссылка на раздел">#</a></h3>
+<p>В журнал попадают только события: калибровка, серийный номер, отклонённые измерения и причины, отклонения от спецификации, сохранение, отчёты, выгрузка и ошибки. Строки раскрашены по важности: <span style="color:var(--warn)">янтарная — предупреждение</span>, <span style="color:var(--err)">красная — ошибка</span>. Время показано как ЧЧ:ММ. Когда вкладка закрыта, на ней счётчик непрочитанных предупреждений и ошибок (янтарный; красный, если среди них есть ошибка; «99+», если больше 99). Правый щелчок: «Копировать» (в буфер уходит полный текст с секундами) и «Очистить».</p>
+<div class="pair">
+<figure><img src="img/log_tab.png" alt=""><figcaption>Журнал: замечания спецификации с номером попытки и советом «Повторите».</figcaption></figure>
+<figure><img src="img/reject_log.png" alt=""><figcaption>Причина отклонённого измерения.</figcaption></figure>
+</div>
+
+<h3 id="spec">Панель «Спецификация» <a class="perma" href="#spec" aria-label="Ссылка на раздел">#</a></h3>
+<p>После каждого принятого измерения (а также при смене конфигурации или режима «ТВ») программа вызывает Report Generator в режиме проверки (в фоне), поэтому правила проверки каждого значения в панели и в отчёте по устройству <b>одинаковы</b>. Допуски на типовые значения применяются только в сводной таблице отчёта. В панели:</p>
+<ul>
+<li><b>Чип вердикта</b>: «Замечаний пока нет» (ничего не измерено), «Замечаний нет», «Внимание» (ниже типового), «Провал» (вне min/max).</li>
+<li><b>«N из M»</b> — сколько точек измерено.</li>
+<li><b>Строки метрик</b>: <a href="#harakteristiki">характеристики</a>, для которых в спецификации заданы границы (кроме координат), — значение, граница «мин · тип · макс» и цвет статуса. Метрики, для которых не измерены нужные точки, остаются серыми.</li>
+</ul>
+<table>
+<tr><th>Цвет</th><th>Смысл</th></tr>
+<tr><td><span class="dot g"></span>зелёный</td><td>В норме</td></tr>
+<tr><td><span class="dot a"></span>янтарный</td><td>Ниже типового значения</td></tr>
+<tr><td><span class="dot r"></span>красный</td><td>Вне min/max</td></tr>
+<tr><td><span class="dot n"></span>серый</td><td>Не измерено</td></tr>
+</table>
+<div class="pair" style="--c:593fr 815fr">
+<figure><img src="img/spec_all.png" alt=""><figcaption>Все 13 точек измерены, вердикт «Провал».</figcaption></figure>
+<figure><img src="img/tooltip_spec_row.png" alt=""><figcaption>Подсказка строки поясняет причину.</figcaption></figure>
+</div>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/spec_strip.png" data-src="video/spec_strip.mp4" width="593" height="326"></video><div class="pbar" title="Клик — перемотка"><i></i></div></div><figcaption>Красная полоса на краю списка метрик: строка с отклонением (красная «Контрастность», вне min/max) ушла за верхний край при прокрутке, и вверху появилась красная полоса; при возврате она исчезает. Появляясь или меняя уровень, полоса мигает три раза и затем успокаивается.</figcaption></figure>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/spec_strip_warn.png" data-src="video/spec_strip_warn.mp4" width="593" height="326"></video><div class="pbar" title="Клик — перемотка"><i></i></div></div><figcaption>Янтарная полоса: та же строка «Контрастность», но ниже типового (значение между min и typ). Янтарная полоса означает строки ниже типового, красная — выход за min/max.</figcaption></figure>
+<p>Новые отклонения дополнительно записываются в <a href="#log">журнал</a>. Если <a href="#report">Report Generator</a> не найден, спецификация не найдена или вызов не удался, проверка пропускается с записью в журнале.</p>
+
+<h3 id="tv">Режим «ТВ» <a class="perma" href="#tv" aria-label="Ссылка на раздел">#</a></h3>
+<p>Флажок <b>«ТВ»</b> включает кнопку белой точки <b>W</b> и правила для телевизоров: яркость и контрастность считаются по <b>W</b> и <b>0</b>, у остальной техники (флажок снят) — по центральной точке 5 и <b>0</b> (<a href="#harakteristiki">характеристики</a>). Допуски и особые правила проверки для телевизоров действуют в сводной таблице отчёта (панель сравнивает без допусков); они описаны в <code>docs/validation_exceptions.md</code> репозитория sct-report-generator.</p>
+<figure><img src="img/tv_checked.png" alt=""><figcaption>Флажок «ТВ».</figcaption></figure>
+<figure><img src="img/tv_overview.png" alt=""><figcaption>ТВ-конфигурация: янтарные значки и вердикт «Внимание».</figcaption></figure>
+
+<!-- ============================================================ -->
+<p class="see"><b>См. также:</b> <a href="#results">«Результаты»</a> · <a href="#log">«Журнал»</a> · <a href="#spec">«Спецификация»</a> · <a href="#tv">режим «ТВ»</a></p>
+
+<h2 id="finish">8. Сохранение, отчёт и выгрузка <a class="perma" href="#finish" aria-label="Ссылка на раздел">#</a></h2>
+<p>Нижние кнопки работают одинаково: при успехе кнопка плавно «дышит» зелёным с подписью результата («Сохранено», «Готово», «Выгружено», «Очищено»), когда делать было нечего — янтарным («Нет данных», «Нет новых»), при ошибке или отмене — красным («Ошибка», «Отменено»). Отказ в диалоге ничего не показывает.</p>
+<h3 id="sohranit-ctrl-s">Сохранить (<kbd>Ctrl</kbd>+<kbd>S</kbd>) <a class="perma" href="#sohranit-ctrl-s" aria-label="Ссылка на раздел">#</a></h3>
+<p>Результаты записываются в <code>data/&lt;серийный номер&gt;.json</code>. Если не все точки измерены или есть отклонения, программа задаёт <b>один</b> вопрос в отдельном окне с таблицей. Сверху блок «Измерьте повторно перед сохранением»: замечания точек, измеренных менее трёх раз, — по одной строке на точку, попытки в начале («1× Красная»), затем параметр, значение и нарушенная граница; повторное измерение ещё может их исправить. Ниже тихим списком идут остальные замечания к спецификации (у точек уже три попытки): цветная точка слева: красная — выход за мин./макс., янтарная — значение ниже типового; x и y одного цвета сведены в одну строку, например «Белый (x / y)». Если измерены не все точки, над таблицей стоит пометка «Измерены не все точки». Окно заканчивается вопросом «Всё равно сохранить?»</p>
+<figure><img src="img/dlg_save_warning.png" alt=""><figcaption>Подтверждение сохранения: «Центральная» и «Чёрная» измерены по одному разу, контрастность ниже мин. 4800; «Красная» выходит за макс. по x.</figcaption></figure>
+<p>После сохранения программа спрашивает «Результаты сохранены. Очистить поля?».</p>
+<figure><img src="img/dlg_clear_after_save.png" alt=""><figcaption>Очистка полей после сохранения.</figcaption></figure>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/save_flow.png" data-src="video/save_flow.mp4" width="1123" height="53"></video><div class="pbar" title="Клик — перемотка"><i></i></div></div><figcaption>Кнопка «Сохранить» отвечает зелёным «Сохранено».</figcaption></figure>
+<h3 id="ochistit">Очистить <a class="perma" href="#ochistit" aria-label="Ссылка на раздел">#</a></h3>
+<p>Сбрасывает поля и результаты текущего устройства (после подтверждения). Закрытие программы с несохранёнными измерениями тоже спрашивает подтверждение.</p>
+<figure><img src="img/dlg_close_unsaved.png" alt=""><figcaption>Закрытие с несохранёнными измерениями.</figcaption></figure>
+<h3 id="sozdat-otchet-ctrl-r">Создать отчёт (<kbd>Ctrl</kbd>+<kbd>R</kbd>) <a class="perma" href="#sozdat-otchet-ctrl-r" aria-label="Ссылка на раздел">#</a></h3>
+<p>Запускает Report Generator по сохранённым файлам <code>data/*.json</code>; HTML-отчёт появляется в <code>results/</code>, а обработанные данные и архив — в <code>report_archive/</code>. Во время работы кнопка показывает «Создание…» и остаётся нажимаемой: <b>повторное нажатие отменяет создание</b> (процесс генератора принудительно останавливается). Если генератор не нашёл данных измерений (ничего не сохранено), кнопка мигает янтарным с подписью «Нет данных» — это не ошибка, а подсказка сначала сохранить результаты; запись в журнале информационная. Реальный сбой генератора по-прежнему показывается красным «Ошибка».</p>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/report_ok.png" data-src="video/report_ok.mp4" width="1123" height="53"></video><div class="pbar" title="Клик — перемотка"><i></i></div></div><figcaption>Создание отчёта: «Создание…» → зелёное «Готово».</figcaption></figure>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/report_nodata.png" data-src="video/report_nodata.mp4" width="1123" height="53"></video><div class="pbar" title="Клик — перемотка"><i></i></div></div><figcaption>Создание отчёта без сохранённых данных: янтарное «Нет данных».</figcaption></figure>
+<h3 id="vygruzit">Выгрузить <a class="perma" href="#vygruzit" aria-label="Ссылка на раздел">#</a></h3>
+<p>Отправляет архивы отчётов на Nextcloud через Nextcloud CLI параллельно. Кнопка показывает, сколько отчётов ждёт выгрузки: «Выгрузить (3)». Во время работы — «Выгрузка…» с отменой повторным нажатием. После успеха архив перемещается в <code>uploaded_reports</code>, файлы результатов удаляются. Название устройства, заказ и дата берутся из имён архивов, поэтому конфигурация для выгрузки не нужна. Если ни один отчёт не ждёт выгрузки, кнопка мигает янтарным с подписью «Нет новых» (раньше она мигала зелёным, как при успехе).</p>
+<figure><img src="img/bottom_after_report.png" alt=""><figcaption>После создания отчёта на кнопке появляется счётчик: «Выгрузить (1)» — один отчёт ждёт выгрузки.</figcaption></figure>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/upload_nothing.png" data-src="video/upload_nothing.mp4" width="1123" height="53"></video><div class="pbar" title="Клик — перемотка"><i></i></div></div><figcaption>Выгрузка, когда нечего выгружать: янтарное «Нет новых».</figcaption></figure>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/upload_ok.png" data-src="video/upload_ok.mp4" width="1123" height="53"></video><div class="pbar" title="Клик — перемотка"><i></i></div></div><figcaption>Выгрузка: на кнопке «Выгрузить (1)», затем зелёное «Выгружено»; отчёт больше не ждёт выгрузки, и кнопка снова называется «Выгрузить». Снято на тестовом сервере.</figcaption></figure>
+
+<!-- ============================================================ -->
+<p class="see"><b>См. также:</b> <a href="#sohranit-ctrl-s">«Сохранить» (<kbd>Ctrl</kbd>+<kbd>S</kbd>)</a> · <a href="#sozdat-otchet-ctrl-r">«Создать отчёт»</a> · <a href="#vygruzit">«Выгрузить»</a> · <a href="#files">файлы программы</a> · <a href="#report">отчёт</a></p>
+
+<h2 id="settings">9. Настройки <a class="perma" href="#settings" aria-label="Ссылка на раздел">#</a></h2>
+<figure><img src="img/settings_page.png" alt=""><figcaption>Страница «Настройки».</figcaption></figure>
+<table>
+<tr><th>Параметр</th><th>Значения</th><th>Когда применяется</th></tr>
+<tr><td>Язык</td><td>English, 中文, Русский</td><td>Сразу</td></tr>
+<tr><td>Тема</td><td>Тёмная, Светлая, Системная</td><td>Сразу</td></tr>
+<tr><td>Размер интерфейса</td><td>Как в системе, 125 %, 150 %, 175 %, 200 %</td><td>Сразу</td></tr>
+<tr><td>Канал</td><td>0–99; редактируется только при подключённом анализаторе</td><td>«Сохранить»</td></tr>
+<tr><td>Скорость</td><td>Slow, Fast, Auto</td><td>«Сохранить», затем при калибровке нуля</td></tr>
+<tr><td>Синхронизация</td><td>NTSC, PAL, EXT, UNIV, INT, MANUAL</td><td>«Сохранить», затем при калибровке нуля</td></tr>
+</table>
+<h3 id="yazyk">Язык <a class="perma" href="#yazyk" aria-label="Ссылка на раздел">#</a></h3>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/language_switch.png" data-src="video/language_switch.mp4" width="687" height="375"></video><div class="pbar" title="Клик — перемотка"><i></i></div></div><figcaption>Переключение языка на лету: English → 中文 → Русский. Метка языка двуязычная, чтобы её находили при любом активном языке.</figcaption></figure>
+<p>Китайский интерфейс использует шрифт Microsoft YaHei UI и более крупные подписи для читаемости иероглифов.</p>
+<h3 id="tema">Тема <a class="perma" href="#tema" aria-label="Ссылка на раздел">#</a></h3>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/theme_switch.png" data-src="video/theme_switch.mp4" width="825" height="289"></video><div class="pbar" title="Клик — перемотка"><i></i></div></div><figcaption>Переключение тёмной и светлой темы. «Системная» следует теме Windows (читается при запуске и при выборе режима). Строка заголовка остаётся тёмной в обеих темах.</figcaption></figure>
+<h3 id="razmer-interfeysa">Размер интерфейса <a class="perma" href="#razmer-interfeysa" aria-label="Ссылка на раздел">#</a></h3>
+<p>Меняет размер окна, страниц и диалогов сразу, без перезапуска; поверх масштаба Windows. Окно следует за размером в обе стороны: растёт при увеличении и уменьшается при возврате к меньшему (развёрнутое окно не трогается). Если окно при выбранном размере не помещается в рабочую область экрана, интерфейс пропорционально сжимается, а справа от списка появляется жёлтое предупреждение «Экран мал для этого размера: интерфейс сжат до размера экрана». Выпадающие списки, контекстные меню и подсказки рисуются в том же размере.</p>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/interface_scale.png" data-src="video/interface_scale.mp4" width="960" height="570"></video><div class="pbar" title="Клик — перемотка"><i></i></div></div><figcaption>Размер интерфейса: 125 % → 150 % → 200 % → «Как в системе». На 150 % и 200 % окно упирается в рабочую область экрана, и появляется предупреждение.</figcaption></figure>
+<h3 id="kanal-skorost-i-sinhronizaciya">Канал, скорость и синхронизация <a class="perma" href="#kanal-skorost-i-sinhronizaciya" aria-label="Ссылка на раздел">#</a></h3>
+<ul>
+<li><b>Канал</b> (0–99) — номер калибровочного канала зонда; сохраняется в реестре <code>analyzers.json</code> по серийному номеру зонда.</li>
+<li><b>Скорость</b> измерения:
+<ul>
+<li><b>Slow</b> (по умолчанию) — прибор повторяет быстрое измерение несколько раз и усредняет: наилучшая повторяемость, особенно на малой яркости (чёрная точка 0); измерение длится дольше.</li>
+<li><b>Fast</b> — самое короткое измерение, но на малой яркости повторяемость хуже.</li>
+<li><b>Auto</b> — прибор сам выбирает режим по яркости; изготовитель называет его рекомендуемым для обычной работы.</li>
+</ul></li>
+<li><b>Синхронизация</b> задаёт время интегрирования в зависимости от частоты развёртки экрана:
+<ul>
+<li><b>UNIV</b> (по умолчанию) — интегрирование 100 мс, не требует знать частоту экрана; подходит, когда она неизвестна. При ШИМ-регулировке подсветки разброс значений может быть больше.</li>
+<li><b>NTSC</b> (59,94 Гц) и <b>PAL</b> (50 Гц) — для экранов с такой частотой развёртки.</li>
+<li><b>INT</b> — частота развёртки известна и вводится вручную (поле частоты: CA-310 и CA-210 — 40–200 Гц, CA-410 и CA-510 — 0,5–240 Гц).</li>
+<li><b>EXT</b> — синхронизация по сигналу вертикальной развёртки экрана, подведённому к анализатору.</li>
+<li><b>MANUAL</b> (только CA-410 и CA-510; диапазон для CA-510 не подтверждён документацией) — время интегрирования задаётся вручную, 4–4000 мс; для ЖК-экрана рекомендуется время, кратное двум периодам кадра.</li>
+</ul>
+Режим, который подключённый анализатор не поддерживает, заменяется на UNIV с записью в журнале.</li>
+</ul>
+<p>Описание режимов — по руководствам Konica Minolta к CA-410, CA-510, CA-310 и CA-210.</p>
+<figure><img src="img/settings_sync_list.png" alt=""><figcaption>Режимы синхронизации.</figcaption></figure>
+<figure><img src="img/settings_sync_int.png" alt=""><figcaption>Для INT появляется поле частоты.</figcaption></figure>
+<h3 id="sohranit-i-sbrosit">Сохранить и Сбросить <a class="perma" href="#sohranit-i-sbrosit" aria-label="Ссылка на раздел">#</a></h3>
+<p>«Сохранить» (<kbd>Ctrl</kbd>+<kbd>S</kbd>) записывает канал, скорость и режим синхронизации; «Сбросить» возвращает скорость Slow и синхронизацию UNIV (затем нужно сохранить). Язык, тема и размер интерфейса применяются сразу и кнопками не затрагиваются.</p>
+<div class="pair">
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/settings_save.png" data-src="video/settings_save.mp4" width="325" height="80"></video><div class="pbar" title="Клик — перемотка"><i></i></div></div><figcaption>«Сохранено».</figcaption></figure>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/settings_reset.png" data-src="video/settings_reset.mp4" width="325" height="80"></video><div class="pbar" title="Клик — перемотка"><i></i></div></div><figcaption>«Сброшено».</figcaption></figure>
+</div>
+
+<!-- ============================================================ -->
+<p class="see"><b>См. также:</b> <a href="#yazyk">язык</a> · <a href="#tema">тема</a> · <a href="#razmer-interfeysa">размер интерфейса</a> · <a href="#kanal-skorost-i-sinhronizaciya">канал, скорость, синхронизация</a></p>
+
+<h2 id="display">10. Масштаб экрана и размер окна <a class="perma" href="#display" aria-label="Ссылка на раздел">#</a></h2>
+<ul>
+<li>Программа поддерживает <b>Per-Monitor DPI</b>: рисуется в масштабе того монитора, на котором находится, и перерисовывается при переносе на другой монитор, а не растягивается системой.</li>
+<li>Окно стартует размером 1100×600 «условных» пикселей, но не больше рабочей области монитора. На экране Full HD при масштабе 200 % остаётся 960×520, и страница пропорционально уменьшается, а не вылезает за экран.</li>
+<li>Если масштаб слишком крупный, уменьшите «<a href="#razmer-interfeysa">Размер интерфейса</a>» или масштаб Windows.</li>
+</ul>
+
+<!-- ============================================================ -->
+<p class="see"><b>См. также:</b> <a href="#attempts">попытки точек</a> · <a href="#spec">панель «Спецификация»</a> · <a href="#tv">режим «ТВ»</a> · <a href="#sozdat-otchet-ctrl-r">кнопка «Создать отчёт»</a></p>
+
+<h2 id="report">11. Report Generator <a class="perma" href="#report" aria-label="Ссылка на раздел">#</a></h2>
+<p>Report Generator запускается из Screen Checker кнопкой «Создать отчёт», работает самостоятельно и ничего не требует от инспектора. Его результат — один HTML-файл, открываемый в любом браузере и печатаемый в PDF (А4, нумерация страниц, цвета сохраняются).</p>
+<h3 id="chto-v-otchete">Что в отчёте <a class="perma" href="#chto-v-otchete" aria-label="Ссылка на раздел">#</a></h3>
+<figure><img src="img/report_main.png" alt=""><figcaption>Заголовок (конфигурация, дата, колориметр с каналом), таблица «Main Test Results» (фактические и ожидаемые min/typ/max и статус каждой метрики) и «Color Coordinates». Здесь и ниже — партия из 10 телевизоров одной конфигурации; у SN555007 контрастность ниже минимума и красный (x) выше максимума, причины перечислены в «Fails description». В конфигурации заданы только часть метрик, остальные в отчёт не попадают.</figcaption></figure>
+<ul>
+<li><b>Fails description</b> — таблица причин для каждого проваленного параметра.</li>
+<li><b>Color Coordinates</b> — координаты красной, зелёной, синей, центральной точек.</li>
+<li><b>Color Gamut Plot</b> — CIE-диаграмма с треугольниками NTSC, sRGB, DCI-P3, Rec.2020, устройства и спецификации (включаются флажками).</li>
+<li><b>Device reports</b> — строка на каждое устройство: серийный номер подсвечен по худшему результату (красный — критично, жёлтый — ниже типового).</li>
+<li><b>Repeated measurements</b> — раздел появляется, если точки измерялись повторно.</li>
+<li><b>Исходные данные</b> — в сам отчёт (HTML и PDF, напечатанный из него) невидимо встроены файлы измерений и спецификация устройства, на которых он построен. Они нужны для разбора спорных случаев: скрипт <code>tools/extract_report_data.py</code> из репозитория Report Generator восстанавливает их в папку <code>&lt;имя отчёта&gt;_source/</code> (<code>data/&lt;серийный номер&gt;.json</code> и YAML спецификации). Для PDF нужен пакет <code>pypdf</code>. На вид отчёта это не влияет.</li>
+</ul>
+<figure><img src="img/report_gamut.png" alt=""><figcaption>Диаграмма охвата цвета.</figcaption></figure>
+<figure><img src="img/report_devices.png" alt=""><figcaption>Таблицы по устройствам: по строке на телевизор. Красным выделен SN555007 (контрастность ниже min), жёлтым — значения ниже типового: яркость у SN555007 и SN555009, равномерность у SN555010.</figcaption></figure>
+<h3 id="povtornye-izmereniya">Повторные измерения <a class="perma" href="#povtornye-izmereniya" aria-label="Ссылка на раздел">#</a></h3>
+<p>Для каждой повторно измеренной точки рисуется ось значений с зонами спецификации (в норме / ниже типового или около границы / вне min–max), пронумерованные попытки, обведена лучшая — та, по которой считается отчёт. Для точки указан итог: <b>Fixed</b> (первая попытка имела замечание, лучшая — нет), <b>Improved</b> (лучше первой), <b>No effect</b> (первая и есть лучшая). Сверху — счётчики: устройств с повторами, точек, исправленных точек, средний прирост яркости.</p>
+<figure><img src="img/report_attempts.png" alt=""><figcaption>Раздел «Repeated measurements» для той же партии: у 8 образцов из 10 часть точек измерялась повторно. Белая у SN555003 и красная у SN555002, SN555004 и SN555008 исправлены повторами (Fixed); у SN555007 красная улучшилась, но осталась вне допуска (Improved, still fail).</figcaption></figure>
+<h3 id="pravila-proverki">Правила проверки <a class="perma" href="#pravila-proverki" aria-label="Ссылка на раздел">#</a></h3>
+<p>Правила проверки (допуски на типовые значения, исключения для телевизоров, корпоративных устройств и отдельных конфигураций, округление) — внутренние правила компании. Они описаны в <code>docs/validation_exceptions.md</code> репозитория sct-report-generator.</p>
+
+<!-- ============================================================ -->
+<h2 id="nc">12. Nextcloud CLI <a class="perma" href="#nc" aria-label="Ссылка на раздел">#</a></h2>
+<p>Консольная программа <code>Nextcloud CLI.exe</code>; инспектор запускает её кнопкой «Выгрузить». Учётные данные берутся из файла <code>.env</code> (ключи <code>NC_*_QC</code>, <a href="#env">настройка</a>). Вывод — в UTF-8.</p>
+<table>
+<tr><th>Команда</th><th>Действие</th></tr>
+<tr><td><code>upload -l &lt;файл&gt; -r &lt;путь&gt;</code></td><td>Загрузить файл на сервер</td></tr>
+<tr><td><code>download -r &lt;путь&gt; -l &lt;файл&gt;</code></td><td>Скачать файл</td></tr>
+<tr><td><code>list -r &lt;путь&gt;</code></td><td>Рекурсивный список файлов папки</td></tr>
+<tr><td><code>download-dir -r &lt;путь&gt; -l &lt;папка&gt; -j 10</code></td><td>Скачать папку параллельно (по умолчанию 5 потоков)</td></tr>
+</table>
+<p>Если выгрузка не удалась, в журнале Screen Checker появляется вывод CLI с кодом выхода.</p>
+
+<!-- ============================================================ -->
+<p class="see"><b>См. также:</b> <a href="#vygruzit">кнопка «Выгрузить»</a> · <a href="#files">файлы и папки</a> · <a href="#trouble">проблемы и их решение</a></p>
+
+<h2 id="updater">13. SCT Updater <a class="perma" href="#updater" aria-label="Ссылка на раздел">#</a></h2>
+<p>Updater обновляет весь комплект с сервера Nextcloud и нужен в начале смены.</p>
+<ul>
+<li>Сравнивает установленные версии с манифестом сервера и предлагает установить новые; новые версии могут выходить сначала в канал <code>dev</code> (в заголовке <code>[DEV]</code>), затем в основной.</li>
+<li>Обновляет самого себя; при невозможности замены показывает ошибку, а не перезапускается по кругу.</li>
+<li>Синхронизирует <b>конфигурации устройств</b> (<code>config/device_configs</code>, включая вложенные папки; папки с «_» в начале пропускаются).</li>
+<li>Для отдельных файлов скачивает только изменённое, загрузки параллельные.</li>
+<li>Определяет пересобранную версию («Rebuilt») и предлагает переустановку.</li>
+<li>Если файл занят, показывает диалог «Application in use»: «Yes» закрывает программу и продолжает обновление, «No» отменяет его.</li>
+<li>Без корректного <code>.env</code> закрывается при старте и не обращается к серверу (<a href="#env">настройка <code>.env</code></a>).</li>
+<li>Журнал — <code>logs/sct_updater.log</code> (последние запуски сохраняются).</li>
+</ul>
+<h3 id="upd-pervaya">Первая установка на рабочем месте <a class="perma" href="#upd-pervaya" aria-label="Ссылка на раздел">#</a></h3>
+<ol>
+<li>Установите .NET 8 Desktop Runtime и, для анализатора, драйвер (CA-S40 для CA-410, CA-SDK для CA-310; см. «Требования»).</li>
+<li>Создайте папку комплекта с правом записи и положите в неё <code>Updater.exe</code> и файл <code>.env</code> (<a href="#env">как его настроить</a>).</li>
+<li>Запустите <code>Updater.exe</code>: все модули показаны как «Not Installed» с кнопкой «Install», у «Device configs» — тоже «Install».</li>
+<li>Нажмите «Update all»: Updater скачает и распакует модули и конфигурации в ту же папку. По окончании у всех строк серые «✔», в папке появятся <code>Screen Checker.exe</code>, <code>Report Generator.exe</code>, <code>Nextcloud CLI.exe</code> и <code>config/device_configs</code>.</li>
+<li>Запустите <code>Screen Checker.exe</code> и переходите к калибровке нуля (раздел 4).</li>
+</ol>
+<figure><img src="img/upd_fresh.png" alt=""><figcaption>Первый запуск: ничего не установлено, у всех строк зелёная кнопка «Install».</figcaption></figure>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/upd_install_all.png" data-src="video/upd_install_all.mp4" width="894" height="605"></video><div class="pbar" title="Клик — перемотка"><i></i></div></div><figcaption>«Update all» при первой установке: конфигурации и модули устанавливаются по очереди.</figcaption></figure>
+<h3 id="upd-okno">Окно Updater <a class="perma" href="#upd-okno" aria-label="Ссылка на раздел">#</a></h3>
+<p>Интерфейс Updater английский, названия кнопок и диалогов в руководстве даны как в программе. Окно одно. Таблица показывает установленную и доступную версию каждого модуля; справа две кнопки: «⟳» — переустановка, «Update» / «Install» — обновление или установка (зелёная), «✔» (серая) — модуль актуален. Первой строкой идёт «Device configs»: у неё нет версий, кнопка активна, когда число файлов в <code>config/device_configs</code> отличается от числа на сервере. Внизу — строка состояния, индикатор загрузки и кнопки «Check updates» (повторная проверка) и «Update all» (обновить всё, что требует обновления).</p>
+<figure><img src="img/upd_checked.png" alt=""><figcaption>Окно после проверки: «Device configs» и «Report Generator» устарели, «Nextcloud CLI» не установлен, «Screen Checker» отстаёт на версию. Версии условные, снимки сделаны на тестовом сервере.</figcaption></figure>
+<h3 id="upd-obnovlenie">Обновление модулей <a class="perma" href="#upd-obnovlenie" aria-label="Ссылка на раздел">#</a></h3>
+<p>Кнопка в строке обновляет один модуль, «Update all» — все по очереди. Для модулей из отдельных файлов скачиваются только изменённые файлы, для архива — весь архив; прогресс виден в индикаторе, название файла — в строке состояния. Во время загрузки кнопки недоступны.</p>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/upd_update_one.png" data-src="video/upd_update_one.mp4" width="894" height="605"></video><div class="pbar" title="Клик — перемотка"><i></i></div></div><figcaption>Обновление одного модуля: «Screen Checker» докачивает только изменённые файлы.</figcaption></figure>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/upd_update_all.png" data-src="video/upd_update_all.mp4" width="894" height="605"></video><div class="pbar" title="Клик — перемотка"><i></i></div></div><figcaption>«Update all»: конфигурации, затем «Nextcloud CLI» и «Report Generator»; в конце все строки с «✔».</figcaption></figure>
+<figure><img src="img/upd_uptodate.png" alt=""><figcaption>Всё обновлено: кнопки серые. Повторное нажатие «Update all» ничего не запускает.</figcaption></figure>
+<figure><img src="img/upd_dlg_nothing.png" alt=""><figcaption>Если обновлять нечего, Updater показывает диалог «Nothing to do».</figcaption></figure>
+<h3 id="upd-pereustanovka">Переустановка <a class="perma" href="#upd-pereustanovka" aria-label="Ссылка на раздел">#</a></h3>
+<p>Кнопка «⟳» удаляет локальные файлы модуля и скачивает его заново; у «Device configs» удаляются все локальные конфигурации и скачиваются снова. Перед этим Updater открывает диалог «Confirm Re-install»: «Yes» продолжает, «No» отменяет.</p>
+<figure><img src="img/upd_dlg_reinstall.png" alt=""><figcaption>Подтверждение переустановки модуля.</figcaption></figure>
+<figure><img src="img/upd_dlg_reinstall_configs.png" alt=""><figcaption>Подтверждение переустановки конфигураций устройств.</figcaption></figure>
+<h3 id="upd-osobye">Особые случаи <a class="perma" href="#upd-osobye" aria-label="Ссылка на раздел">#</a></h3>
+<p><b>Пересобранный пакет.</b> Если на сервере пакет заменили без смены номера версии, при проверке Updater открывает диалог «Package rebuilt» («Reinstall them now?»): «Yes» переустанавливает такие модули, «No» откладывает; в этом случае у модуля остаётся зелёная кнопка «Rebuilt».</p>
+<figure><img src="img/upd_dlg_rebuilt.png" alt=""><figcaption>Запрос при обнаружении пересобранного пакета.</figcaption></figure>
+<figure><img src="img/upd_rebuilt.png" alt=""><figcaption>Отказ от переустановки: модуль помечен кнопкой «Rebuilt».</figcaption></figure>
+<p><b>Приложение занято.</b> Если файл, который нужно заменить, используется запущенной программой модуля, Updater предлагает закрыть её и продолжить («Yes») или отменить обновление («No»).</p>
+<figure><img src="img/upd_dlg_inuse.png" alt=""><figcaption>Запрос при занятом файле модуля.</figcaption></figure>
+<p><b>Обновление самого Updater.</b> Если на сервере новая версия Updater, остальные модули не проверяются: Updater показывает диалог «Update Required» («OK»), скачивает новую версию и перезапускается; после перезапуска в заголовке — новая версия. Если файлы заменить не удалось, повторного перезапуска не будет, а появится диалог «Self-update failed» со ссылкой на журнал.</p>
+<figure><img src="img/upd_dlg_selfupdate.png" alt=""><figcaption>Сообщение о необходимости обновить Updater.</figcaption></figure>
+<figure><img src="img/upd_selfupdated.png" alt=""><figcaption>После перезапуска: в заголовке новая версия, остальные модули проверены.</figcaption></figure>
+<figure><img src="img/upd_dlg_selfupdate_failed.png" alt=""><figcaption>Файлы не заменены: обновление не повторяется, отправьте разработчику журналы <code>logs\sct_updater.log</code> и <code>logs\sct_updater.1.log</code>.</figcaption></figure>
+<p><b>Нет связи с сервером или нет <code>.env</code>.</b></p>
+<figure><img src="img/upd_dlg_offline.png" alt=""><figcaption>Сервер недоступен: показаны причина и адрес манифеста.</figcaption></figure>
+<figure><img src="img/upd_dlg_noenv.png" alt=""><figcaption>Нет файла <code>.env</code> рядом с Updater: программа закрывается, к серверу не обращается.</figcaption></figure>
+
+
+<!-- ============================================================ -->
+<h2 id="files">14. Файлы и журнал работы <a class="perma" href="#files" aria-label="Ссылка на раздел">#</a></h2>
+<table>
+<tr><th>Файл или папка (рядом с <code>Screen Checker.exe</code>)</th><th>Содержимое</th></tr>
+<tr><td><code>appsettings.json</code></td><td>Язык, тема, размер интерфейса, скорость, синхронизация</td></tr>
+<tr><td><code>analyzers.json</code></td><td>Последний подтверждённый канал для каждого серийного номера зонда</td></tr>
+<tr><td><code>config/device_configs</code></td><td>Спецификации моделей (синхронизирует Updater)</td></tr>
+<tr><td><code>data</code></td><td>Результаты измерений устройств (<code>&lt;SN&gt;.json</code>)</td></tr>
+<tr><td><code>results</code></td><td>HTML-отчёты</td></tr>
+<tr><td><code>report_archive</code>, <code>uploaded_reports</code></td><td>Архивы сессий: ждущие и уже выгруженные</td></tr>
+<tr><td><code>logs/app_ГГГГММДД_ЧЧММСС.log</code></td><td>Журнал работы программы (последние 10 запусков)</td></tr>
+</table>
+<p><b>Журнал работы</b> ведётся всегда: по строке на событие с временем — мышь и клавиши, щелчки, выбор, окна, каждое изменение состояния, каждый вызов служб с аргументами, результатом и временем, команды, необработанные ошибки. Тексты, которые вы вводите, <b>не записываются</b>, только их длина. Первая строка — версия, Windows и папка. Приложите нужный файл к сообщению об ошибке.</p>
+<p>В JSON измерений значения сохраняются как выдал анализатор (до десяти знаков), без округления; бесконечные значения (температура насыщенных цветов у CA-410) записываются как <code>null</code>. Если у зонда есть пользовательское имя канала, оно сохраняется как <code>ChannelName</code>.</p>
+
+<h3 id="env">Файл .env: учётные данные Nextcloud <a class="perma" href="#env" aria-label="Ссылка на раздел">#</a></h3>
+<p>Updater и Nextcloud CLI подключаются к серверу Nextcloud с учётной записью из файла <code>.env</code>. Файл создаётся один раз на каждом рабочем месте и хранится вместе с программами комплекта.</p>
+<ul>
+<li><b>Где лежит.</b> В папке с <code>Updater.exe</code> (Updater читает только этот файл). Если Updater стоит в папке комплекта, рядом с <code>Screen Checker.exe</code>, тот же файл подхватывает и Nextcloud CLI: он ищет <code>.env</code> вверх от своей папки (<code>apps\nextcloud_cli</code>), а значения, заданные в переменных окружения, имеют приоритет над файлом.</li>
+<li><b>Формат.</b> Обычный текстовый файл, по строке на ключ: <code>КЛЮЧ=значение</code>. Кавычки вокруг значения не нужны; значение пишется до конца строки без пробелов в конце.</li>
+<li><b>Откуда берутся значения.</b> Адрес — сервер Nextcloud без пути (<code>https://…</code>). Имя пользователя — учётная запись с доступом к папке <code>SCT/Updater</code> (чтение) и к папке для отчётов (запись). Пароль — «пароль приложения», созданный в Nextcloud (Настройки → Безопасность → Пароли приложений), а не пароль для входа; его можно отозвать, не меняя основной пароль.</li>
+</ul>
+<table>
+<tr><th>Ключ</th><th>Кто читает</th><th>Значение</th></tr>
+<tr><td><code>NC_SERVER_URL_QA</code></td><td>Updater</td><td>Адрес сервера</td></tr>
+<tr><td><code>NC_USER_QA</code></td><td>Updater</td><td>Имя пользователя</td></tr>
+<tr><td><code>NC_PASSWORD_QA</code></td><td>Updater</td><td>Пароль приложения</td></tr>
+<tr><td><code>NC_CHANNEL</code></td><td>Updater</td><td>Необязательный. <code>dev</code> — тестовый канал обновлений (в заголовке окна появляется <code>[DEV]</code>); без ключа используется основной канал</td></tr>
+<tr><td><code>NC_SERVER_URL_QC</code>, <code>NC_USER_QC</code>, <code>NC_PASSWORD_QC</code></td><td>Nextcloud CLI</td><td>То же для выгрузки отчётов</td></tr>
+</table>
+<pre><code>NC_SERVER_URL_QA=https://nextcloud.example.com
+NC_USER_QA=sct_user
+NC_PASSWORD_QA=xxxxx-xxxxx-xxxxx-xxxxx-xxxxx
+NC_SERVER_URL_QC=https://nextcloud.example.com
+NC_USER_QC=sct_user
+NC_PASSWORD_QC=xxxxx-xxxxx-xxxxx-xxxxx-xxxxx</code></pre>
+<p><b>Как настроить на другом рабочем месте или сменить учётную запись.</b></p>
+<ol>
+<li>Скопируйте файл <code>.env</code> в папку с <code>Updater.exe</code> на новом месте или создайте его по образцу выше.</li>
+<li>Если меняется учётная запись, отредактируйте оба набора ключей (QA и QC). Updater читает файл при запуске: перезапустите его. Nextcloud CLI читает файл при каждой выгрузке, перезапуск не нужен.</li>
+<li>Проверьте: запустите Updater. Если обновления показаны, ключи QA верны; затем сохраните тестовое устройство, создайте отчёт и нажмите «Выгрузить» — в журнале Screen Checker не должно быть ошибок CLI.</li>
+</ol>
+<p>Файл содержит пароль: не отправляйте его по почте и не кладите в общие папки и репозитории. Если файла нет, Updater закрывается при старте с сообщением «<code>.env file not found</code>»; если значения неверны или сервер недоступен — «Could not check for updates» с адресом манифеста (см. раздел 13).</p>
+
+<h3 id="server">Структура на сервере <a class="perma" href="#server" aria-label="Ссылка на раздел">#</a></h3>
+<p>Все данные комплекта лежат в папке <code>SCT</code> хранилища учётной записи из <code>.env</code>. Адрес в <code>.env</code> задаётся без пути; остальное программы достраивают сами.</p>
+<pre><code>SCT/
+├─ Updater/                        то, что скачивает Updater
+│  ├─ suite_manifest.json          модули и их последние версии
+│  ├─ versions/&lt;модуль&gt;/            манифесты версий и файлы пакетов
+│  ├─ device_configs/              спецификации моделей (с подпапками заказов)
+│  └─ runtime/                     Python и библиотеки для Python-модулей
+└─ &lt;устройство&gt;/&lt;заказ&gt;/&lt;дата&gt;/   отчёты, которые загружает «Выгрузить»</code></pre>
+<ul>
+<li><b><code>suite_manifest.json</code></b> — список модулей с последними версиями. Основной список — в ключе <code>products</code>; необязательный ключ <code>dev</code> задаёт список для тестового канала (<code>NC_CHANNEL=dev</code>). Если <code>dev</code> пуст или отсутствует, тестовый канал берёт основной список.</li>
+<li><b><code>versions</code></b> — для каждой версии модуля манифест <code>&lt;модуль&gt;/&lt;модуль&gt;_&lt;версия&gt;.json</code> с режимом пакета и хешами файлов и папка с самими файлами (один архив <code>.zip</code> или отдельные файлы). По хешу Updater скачивает только изменённое и замечает пересобранный пакет.</li>
+<li><b><code>device_configs</code></b> — копия папки <code>config/device_configs</code>: файлы <code>.yaml</code> и подпапки заказов (<code>CH28</code>). Updater сравнивает число файлов на сервере с локальным и при расхождении предлагает «Update»; папки, имя которых начинается с «_», игнорируются.</li>
+<li><b>Отчёты.</b> «Выгрузить» берёт архивы из <code>report_archive</code>; имя архива <code>&lt;устройство&gt;_&lt;заказ&gt;_&lt;ГГГГММДД&gt;_&lt;ЧЧММ&gt;.zip</code> определяет папку: устройство — всё до последнего «_» в имени конфигурации, заказ — то, что после него (если «_» нет, папка <code>General</code>), дата — первые восемь цифр метки времени. Например, <code>SDF-55UQ7000MBAC_CH28_20261203_1033.zip</code> попадает в <code>SCT/SDF-55UQ7000MBAC/CH28/20261203/</code>; рядом кладётся HTML-отчёт с тем же именем.</li>
+</ul>
+<p>Выпуск версий модулей описан в репозитории sct-updater: инструмент <code>tools/release/app_release.py</code>, инструкции <code>docs/release-setup.md</code> и <code>docs/module-release.md</code>. Инструмент загружает пакеты в <code>versions</code> и <code>runtime</code> (недостающие папки создаёт); с ключом <code>--promote</code> переключает текущую версию продукта, уже перечисленного в <code>suite_manifest.json</code>.</p>
+
+<!-- ============================================================ -->
+<h2 id="trouble">15. Проблемы и их решение <a class="perma" href="#trouble" aria-label="Ссылка на раздел">#</a></h2>
+<table>
+<tr><th>Сообщение</th><th>Причина и действие</th></tr>
+<tr><td>Нет связи. Перезапустите анализатор</td><td>Потеряна связь с анализатором. Проверьте USB и питание, повторите калибровку.</td></tr>
+<tr><td>Нулевая калибровка не удалась: на зонд попадает свет</td><td>CA-410: уберите зонд от экрана и источников света. CA-310: переведите кольцо зонда в положение 0-CAL.</td></tr>
+<tr><td>Проверьте зонд: переключите режим с 0-CAL на MEAS</td><td>После калибровки CA-310 верните кольцо в положение измерения (MEAS).</td></tr>
+<tr><td>Анализатор не найден</td><td>Проверьте USB-кабель и питание; установлен ли CA-S40 (для CA-410).</td></tr>
+<tr><td>Порт анализатора занят другой программой</td><td>Закройте другие программы, работающие с анализатором.</td></tr>
+<tr><td>Нет сигнала синхронизации</td><td>Проверьте режим синхронизации в «Настройках» и подключение к экрану.</td></tr>
+<tr><td>Внимание: измеренная яркость слишком низкая</td><td>Зонд закрыт или стоит в 0-CAL: проверьте положение и повторите измерение.</td></tr>
+<tr><td>Яркость чёрного слишком высокая, проверьте положение анализатора</td><td>Зонд не на тёмной точке или на экран попадает посторонний свет.</td></tr>
+<tr><td>Серийный номер: только латиница и цифры</td><td>Уберите недопустимые символы.</td></tr>
+<tr><td>Нужна нулевая калибровка</td><td>Выполните «Калибровку нуля» и повторите измерение.</td></tr>
+<tr><td>Проверка недоступна: …</td><td>В панели «Спецификация»: Report Generator не найден или не ответил; обновите комплект Updater.</td></tr>
+<tr><td>Кнопка «Создать отчёт» стала красной («Ошибка»)</td><td>Report Generator не завершился. Проверьте, что в <code>data</code> есть файлы измерений, и смотрите журнал программы. Если отчёт построен по чужой спецификации, проверьте имя конфигурации (раздел «Создание конфигурации»).</td></tr>
+<tr><td>Кнопка «Создать отчёт» мигает янтарным («Нет данных»)</td><td>Ничего не сохранено: сначала нажмите «Сохранить».</td></tr>
+<tr><td>Кнопка «Выгрузить» стала красной («Ошибка»)</td><td>В журнале — вывод Nextcloud CLI с кодом выхода. Проверьте <code>.env</code> (ключи <code>NC_*_QC</code>), сеть и права учётной записи (раздел 14).</td></tr>
+<tr><td>Кнопка «Выгрузить» мигает янтарным («Нет новых»)</td><td>Нет отчётов, ждущих выгрузки: сначала создайте отчёт.</td></tr>
+<tr><td>Новой конфигурации нет в меню</td><td>Файл должен лежать в <code>config/device_configs</code>; меню читается при запуске, перезапустите Screen Checker.</td></tr>
+<tr><td>Updater: «.env Error»</td><td>Нет файла <code>.env</code> рядом с <code>Updater.exe</code> (раздел 14).</td></tr>
+<tr><td>Updater: «Could not check for updates»</td><td>Сервер недоступен или неверны адрес и учётные данные в <code>.env</code>; в сообщении указан адрес манифеста.</td></tr>
+<tr><td>Updater: «Task Failed»</td><td>Модуль не обновился; причина в тексте диалога и в <code>logs/sct_updater.log</code>. Закройте программы комплекта и повторите.</td></tr>
+<tr><td>Updater: «Self-update failed»</td><td>Файлы Updater не заменены; обновление не повторяется. Отправьте разработчику <code>logs\sct_updater.log</code> и <code>logs\sct_updater.1.log</code>.</td></tr>
+<tr><td>Окно не помещается в экран</td><td>Уменьшите «Размер интерфейса» или масштаб Windows (раздел <a href="#display">10</a>).</td></tr>
+</table>
+<p>Остальные ошибки анализатора выводятся с понятным описанием и кодом в скобках. Для обращения в поддержку сообщите версию программы (в заголовке окна), модель анализатора и приложите файл из <code>logs</code>.</p>
+
+<!-- ============================================================ -->
+<p class="see"><b>См. также:</b> <a href="#points">точки измерения</a> · <a href="#sohranit-ctrl-s">сохранение</a> · <a href="#sozdat-otchet-ctrl-r">отчёт</a> · <a href="#settings">настройки</a></p>
+
+<h2 id="keys">16. Горячие клавиши <a class="perma" href="#keys" aria-label="Ссылка на раздел">#</a></h2>
+<table>
+<tr><th>Клавиша</th><th>Действие</th></tr>
+<tr><td><kbd>1</kbd>…<kbd>9</kbd>, <kbd>R</kbd>, <kbd>G</kbd>, <kbd>B</kbd>, <kbd>W</kbd>, <kbd>0</kbd></td><td>Измерить точку (страница «Измерение»)</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Сохранить результаты / сохранить настройки (на странице «Настройки»)</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>R</kbd></td><td>Создать отчёт</td></tr>
+<tr><td><kbd>Enter</kbd> в поле серийного номера</td><td>Применить номер</td></tr>
+</table>
+
+<p class="sub" style="margin-top:60px">Версия документа: 1.5.1 · дата сборки 2026-12-03</p>
+</main>
+<script>
+(function(){
+  var vids=[].slice.call(document.querySelectorAll('.vid video'));
+  function fill(v){var i=v.parentNode.querySelector('.pbar i');if(v.duration)i.style.width=(v.currentTime/v.duration*100)+'%';}
+  function tick(){vids.forEach(function(v){if(!v.paused)fill(v);});requestAnimationFrame(tick);}
+  requestAnimationFrame(tick);
+  function play(v){v.play().then(function(){v.parentNode.classList.remove('paused');}).catch(function(){});}
+  function stop(v){v.pause();}
+  vids.forEach(function(v){
+    var box=v.parentNode;
+    box.addEventListener('click',function(e){
+      if(e.target.closest('.pbar')){var r=box.querySelector('.pbar').getBoundingClientRect();
+        if(!v.src)v.src=v.dataset.src;
+        var go=function(){v.currentTime=(e.clientX-r.left)/r.width*v.duration;fill(v);};
+        if(v.readyState>0)go();else v.addEventListener('loadedmetadata',go,{once:true});return;}
+      if(v.paused){v.dataset.hold='';if(!v.src)v.src=v.dataset.src;play(v);}
+      else{v.dataset.hold='1';stop(v);box.classList.add('paused');}
+    });
+  });
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){
+    var v=e.target;
+    if(e.isIntersecting){
+      if(v.dataset.hold)return;
+      if(!v.src)v.src=v.dataset.src;
+      try{v.currentTime=0;}catch(x){}
+      play(v);
+    }else{stop(v);}
+  });},{threshold:0.7});
+  vids.forEach(function(v){io.observe(v);});
+})();
+</script>
+</body>
+</html>

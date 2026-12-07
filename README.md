@@ -73,7 +73,7 @@ Desktop application for automated testing of LCD display color characteristics u
 
 1. Download the latest release from the releases page
 2. Extract the archive to your desired location
-3. Install the Konica Minolta CA-S40 setup (includes CA-SDK2 for the CA-410 and the USB driver) and, for the CA-310, the CA-SDK; the application locates the CA-SDK2 libraries in the CA-S40 install folder and works with the CA-310 only when it is absent
+3. Install the Konica Minolta CA-S40 setup (includes CA-SDK2 for the CA-410 and CA-510 and the USB driver) and, for the CA-310 and CA-210, the CA-SDK; the application locates the CA-SDK2 libraries in the CA-S40 install folder and works with the CA-310 family only when it is absent. Only the CA-310 and CA-410 are confirmed on hardware; the model is detected from the SDK-reported `CAType`
 4. Run `Screen Checker.exe`
 
 ### For Developers
@@ -183,9 +183,9 @@ Settings are stored in `%AppData%\WPF_LCD_Test\settings.json`:
 
 - **LanguageCultureCode**: UI language ("" for default / "zh-Hans" for Chinese Simplified)
 - **MeasurementSpeed**: Analyzer measurement speed ("Slow" by default / "Fast" / "Auto")
-- **SyncMode**: Synchronization mode ("Universal" by default / "Ntsc" / "Pal" / "Ext" / "Internal" / "Manual" (CA-410 only))
-- **SyncFrequency**: Frequency in Hz for the internal synchronization (40-200 for the CA-310, 0.5-240 for the CA-410)
-- **IntegrationTime**: Integration time in ms for the manual synchronization (CA-410 only, 4-4000)
+- **SyncMode**: Synchronization mode ("Universal" by default / "Ntsc" / "Pal" / "Ext" / "Internal" / "Manual" (CA-410 and CA-510 only))
+- **SyncFrequency**: Frequency in Hz for the internal synchronization (40-200 for the CA-310 and CA-210, 0.5-240 for the CA-410 and CA-510)
+- **IntegrationTime**: Integration time in ms for the manual synchronization (CA-410 and CA-510 only, 4-4000)
 
 ### Device Configurations
 
@@ -234,7 +234,7 @@ Place YAML device configuration files in `config/device_configs/`. Each configur
 
 #### Wrappers
 Abstractions over system dependencies for testability:
-- **Ca310Wrappers / Ca410Wrappers**: device wrappers (CA-310 via COM: `Ca310MemoryWrapper`, `Ca310ProbeWrapper`; CA-410 via CA-SDK2: `Ca410AnalyzerWrapper`) with proper `Marshal.ReleaseComObject` disposal
+- **Ca310Wrappers / Ca410Wrappers**: device wrappers (CA-310 and CA-210 via COM: `Ca310MemoryWrapper`, `Ca310ProbeWrapper`; CA-410 and CA-510 via CA-SDK2: `Ca410AnalyzerWrapper`) with proper `Marshal.ReleaseComObject` disposal
 - **IFileSystem** (System.IO.Abstractions): File system abstraction with `MockFileSystem` support in tests
 - **WpfDispatcher**: `IDispatcher` implementation wrapping WPF `Dispatcher` for UI thread access
 - **MessageBoxWrapper**: `IMessageBox` abstraction over `System.Windows.MessageBox`

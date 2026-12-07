@@ -1,0 +1,783 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screen Check Tool — 用户手册</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--acc:#6a3fb5;--side:#f6f8fa;--code:#eff1f3;--ok:#1a7f37;--warn:#9a6700;--err:#cf222e;--note:#ddf4ff;--notel:#0969da;--todo:#fff8c5}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#30363d;--acc:#b392f0;--side:#151b23;--code:#1f2630;--ok:#3fb950;--warn:#d29922;--err:#f85149;--note:#0c2d4d;--notel:#58a6ff;--todo:#3b2e00}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Microsoft YaHei UI","Segoe UI","Segoe UI",system-ui,sans-serif}
+nav{position:fixed;inset:0 auto 0 0;width:290px;overflow:auto;background:var(--side);border-right:1px solid var(--line);padding:20px 16px}
+nav h2{font-size:15px;margin:0 0 12px}
+nav a{display:block;color:var(--fg);text-decoration:none;padding:3px 8px;border-radius:6px;font-size:14px}
+nav a:hover{background:var(--line)}
+nav a.l3{padding-left:36px;color:var(--mut);font-size:12.5px}
+nav a.l2{padding-left:22px;color:var(--mut);font-size:13px}
+main{margin-left:290px;max-width:1000px;padding:32px 40px 120px}
+main a{color:var(--acc)}
+h1{font-size:32px;margin:0 0 4px}h2{font-size:26px;margin:56px 0 12px;padding-top:12px;border-top:1px solid var(--line)}
+h3{font-size:19px;margin:32px 0 8px}h4{font-size:16px;margin:20px 0 4px}
+.sub{color:var(--mut);margin:0 0 24px}
+figure{margin:16px 0 24px;padding:0}
+figure img{max-width:100%;border:1px solid var(--line);border-radius:8px;display:block}
+figcaption{font-size:13.5px;color:var(--mut);margin-top:6px}
+figure.gif{position:relative;padding-top:26px}
+figure.gif::before{content:"▶ 动画";position:absolute;top:0;left:0;background:var(--acc);color:#fff;font:600 11px/1 sans-serif;padding:4px 6px;border-radius:4px;z-index:1}
+.pair{display:grid;grid-template-columns:var(--c,1fr 1fr);gap:16px;align-items:start}
+@media (max-width:1100px){nav{position:static;width:auto;border:0}main{margin:0;padding:20px}.pair{grid-template-columns:1fr}}
+@media (max-width:600px){td code,th code,li code,p code{overflow-wrap:anywhere}table{display:block;overflow-x:auto}}
+table{border-collapse:collapse;margin:12px 0 20px;width:100%;font-size:14.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{background:var(--side)}
+code,kbd{background:var(--code);border-radius:4px;padding:1px 5px;font:13.5px Consolas,monospace}
+kbd{border:1px solid var(--line);border-bottom-width:2px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:6px;padding:10px 14px;overflow-x:auto;margin:12px 0 20px}
+pre code{background:none;padding:0}
+.note,.todo,.warn{border-left:4px solid var(--notel);background:var(--note);padding:10px 14px;border-radius:0 6px 6px 0;margin:16px 0}
+.warn{border-color:var(--err);background:color-mix(in srgb,var(--err) 12%,transparent)}
+.todo{border-color:var(--warn);background:var(--todo)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
+.g{background:var(--ok)}.a{background:var(--warn)}.r{background:var(--err)}.n{background:#888}
+.flow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.flow span a{color:inherit;text-decoration:none}.flow span a:hover{text-decoration:underline}
+.flow span{border:1px solid var(--line);background:var(--side);padding:6px 12px;border-radius:20px;font-size:14px}
+.flow i{color:var(--mut);font-style:normal}
+.perma{opacity:0;margin-left:6px;color:var(--mut);text-decoration:none;font-weight:400}
+h2:hover .perma,h3:hover .perma,h4:hover .perma{opacity:1}
+html{scroll-behavior:smooth}
+h2,h3,h4{scroll-margin-top:12px}
+.see{margin:14px 0;padding:8px 12px;background:var(--side);border:1px solid var(--line);border-radius:6px;font-size:14.5px}
+
+.vid{position:relative;display:block;width:fit-content;max-width:100%;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#1e1e21;cursor:pointer}
+.vid video{display:block;max-width:100%;max-height:540px;width:auto;height:auto}
+.vid .pbar{position:relative;height:3px;background:#3a3a3e;cursor:ew-resize}
+.vid .pbar::after{content:"";position:absolute;left:0;right:0;top:-8px;bottom:-4px}
+.vid .pbar i{display:block;height:100%;width:0;background:#b392f0}
+.vid.paused::after{content:"▶";position:absolute;left:50%;top:calc(50% - 4px);transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:20px;line-height:46px;text-align:center}
+</style>
+</head>
+<body>
+<nav>
+<h2>Screen Check Tool</h2>
+<a href="#intro">1. 套件简介</a>
+<a class="l2" href="#trebovaniya">系统要求</a>
+<a class="l2" href="#podderzhivaemye-ustroystva">支持的设备</a>
+<a class="l2" href="#harakteristiki">输出的特性</a>
+<a class="l3" href="#gamut-groups">色域分组</a>
+<a href="#flow">2. 工作流程</a>
+<a href="#window">3. 程序窗口</a>
+<a href="#calib">4. 连接与零点校准</a>
+<a class="l2" href="#kartochka-analizatora">分析仪卡片</a>
+<a class="l2" href="#kanal-zonda">探头通道</a>
+<a class="l2" href="#oshibki-analizatora">分析仪错误</a>
+<a href="#device">5. 配置与序列号</a>
+<a class="l2" href="#vybor-konfiguracii">选择配置</a>
+<a class="l2" href="#sozdanie-konfiguracii">创建配置</a>
+<a class="l2" href="#seriynyy-nomer">序列号</a>
+<a href="#measure">6. 测量点位</a>
+<a class="l2" href="#metodika">测量是如何进行的</a>
+<a class="l3" href="#pattern-uniformity">均匀性测试画面</a>
+<a class="l3" href="#pattern-table">测量内容与显示画面</a>
+<a class="l3" href="#usloviya">测量条件</a>
+<a class="l2" href="#points">点位与快捷键</a>
+<a class="l2" href="#badges">备注标记与提示</a>
+<a class="l2" href="#reject">被拒绝的测量</a>
+<a class="l3" href="#accept-rules">验收规则</a>
+<a class="l3" href="#accept-attempts">拒绝后会发生什么</a>
+<a class="l2" href="#attempts">测量次数</a>
+<a href="#panels">7. 结果、日志与规格</a>
+<a class="l2" href="#results">“结果”选项卡</a>
+<a class="l3" href="#sledovanie-za-izmereniem-i-polosy-vniman">跟随测量与提示条</a>
+<a class="l2" href="#log">“日志”选项卡</a>
+<a class="l2" href="#spec">“规格”面板</a>
+<a class="l2" href="#tv">“TV”模式</a>
+<a href="#finish">8. 保存、报告与上传</a>
+<a class="l2" href="#sohranit-ctrl-s">保存结果 (Ctrl+S)</a>
+<a class="l2" href="#ochistit">清除字段</a>
+<a class="l2" href="#sozdat-otchet-ctrl-r">创建报告 (Ctrl+R)</a>
+<a class="l2" href="#vygruzit">上传报告</a>
+<a href="#settings">9. 设置</a>
+<a class="l2" href="#yazyk">语言</a>
+<a class="l2" href="#tema">主题</a>
+<a class="l2" href="#razmer-interfeysa">界面大小</a>
+<a class="l2" href="#kanal-skorost-i-sinhronizaciya">通道、速度与同步</a>
+<a class="l2" href="#sohranit-i-sbrosit">保存与恢复默认</a>
+<a href="#display">10. 屏幕缩放与窗口大小</a>
+<a href="#report">11. Report Generator</a>
+<a class="l2" href="#chto-v-otchete">报告内容</a>
+<a class="l2" href="#povtornye-izmereniya">重复测量</a>
+<a class="l2" href="#pravila-proverki">检查规则</a>
+<a href="#nc">12. Nextcloud CLI</a>
+<a href="#updater">13. SCT Updater</a>
+<a class="l2" href="#upd-pervaya">首次安装</a>
+<a class="l2" href="#upd-okno">Updater 窗口</a>
+<a class="l2" href="#upd-obnovlenie">更新模块</a>
+<a class="l2" href="#upd-pereustanovka">重新安装</a>
+<a class="l2" href="#upd-osobye">特殊情况</a>
+<a href="#files">14. 文件与工作日志</a>
+<a class="l2" href="#env">.env 文件</a>
+<a class="l2" href="#server">服务器上的结构</a>
+<a href="#trouble">15. 问题与解决</a>
+<a href="#keys">16. 快捷键</a>
+</nav>
+<main>
+
+<h1>Screen Check Tool</h1>
+<p class="sub">用户手册 · Screen Checker 1.5.1 · 中文版</p>
+
+<div class="note"><b>阅读说明。</b>图片下方的灰色说明文字描述图中具体展示的内容。带有<b>“动画”</b>标记的图片在屏幕上可见时会自动播放（点击图片可暂停/继续）：其中只录制了所说明的操作本身（例如某个提示或某个按钮），不包含为此所做的准备工作。<b>动画下方的细进度条</b>显示录制的进度：空条表示演示开始，满条表示结束，随后动画从头循环。点击进度条可以跳转。所有截图均在深色主题下、使用分析仪模拟器拍摄，图中的数值仅作示例。</div>
+
+<!-- ============================================================ -->
+<h2 id="intro">1. 套件简介 <a class="perma" href="#intro" aria-label="本节链接">#</a></h2>
+<p>Screen Check Tool (SCT) 是由四个程序组成的套件，用于使用柯尼卡美能达色度计检测 LCD 显示器和电视的色彩特性。检验员测量屏幕上的各个点位，程序立即将数值与机型规格对照，生成报告并发送到服务器。</p>
+<table>
+<tr><th>程序</th><th>用途</th><th>使用时机</th></tr>
+<tr><td><b>Screen Checker</b> (<code>Screen Checker.exe</code>)<br><a href="#window">第 3–10 节</a></td><td>主应用程序：分析仪校准、屏幕 9 个点位以及 R、G、B、0 点（电视还有 W 点）的测量、按规格实时检查、保存结果。</td><td>每台设备</td></tr>
+<tr><td><b>Report Generator</b> (<code>Report Generator.exe</code>)<br><a href="#report">第 11 节</a></td><td>计算亮度、对比度、均匀性、色域和 ΔE，并生成带 CIE 图的 HTML 报告。由“创建报告”按钮调用。Screen Checker 在测量过程中也使用它的检查模式。</td><td>一批设备测完后</td></tr>
+<tr><td><b>Nextcloud CLI</b> (<code>Nextcloud CLI.exe</code>)<br><a href="#nc">第 12 节</a></td><td>将报告压缩包上传到 Nextcloud 服务器。由“上传报告”按钮调用。</td><td>报告创建后</td></tr>
+<tr><td><b>SCT Updater</b> (<code>Updater.exe</code>)<br><a href="#updater">第 13 节</a></td><td>从服务器安装并更新套件中的所有程序以及设备配置。</td><td>班次开始时以及发布新版本时</td></tr>
+</table>
+
+<h3 id="trebovaniya">系统要求 <a class="perma" href="#trebovaniya" aria-label="本节链接">#</a></h3>
+<ul>
+<li>Windows 10/11 x64，.NET 8 Desktop Runtime。</li>
+<li>CA-410 和 CA-510 需要 <b>CA-S40</b> 软件包（包含 CA-SDK2 和 USB 驱动）。CA-310 和 CA-210 需要 CA-SDK 驱动，需另行提供。</li>
+<li>包含 Nextcloud 账号信息的 <code>.env</code> 文件（Updater 以及上传报告时需要）：<a href="#env">如何创建和配置</a>。</li>
+</ul>
+<h3 id="podderzhivaemye-ustroystva">支持的设备 <a class="perma" href="#podderzhivaemye-ustroystva" aria-label="本节链接">#</a></h3>
+<p><b>分析仪。</b>CA-410 和 CA-510 (CA-SDK2)，CA-310 和 CA-210 (CA-SDK，COM)。型号在零点校准时自动识别，无需设置。CA-310 和 CA-410 已在设备上验证；CA-210 和 CA-510 使用相同接口，但尚未在设备上测试。</p>
+<p><b>被测设备。</b>电视和企业设备（显示器、笔记本电脑）。每个机型在 <code>config/device_configs</code> 文件夹中都有一个规格文件 <code>&lt;配置名&gt;.yaml</code>（位于根目录或订单子文件夹中，例如 <code>CH28</code>；<a href="#vybor-konfiguracii">“设备配置”</a>列表中的配置名就是不带扩展名的文件路径）。这些文件由 <a href="#updater">Updater</a> 安装和更新。</p>
+<p>名称中的后缀 <code>_CHxx</code> / <code>_ELxx</code> 是订单代码：同一机型针对不同订单可以有各自的规格。如果某个配置没有对应文件，报告将按 <code>configuration_example.yaml</code> 生成，而“规格”面板中的检查将被跳过。</p>
+
+<h3 id="harakteristiki">输出的特性 <a class="perma" href="#harakteristiki" aria-label="本节链接">#</a></h3>
+<p>各项特性由 Report Generator 计算（在检查模式下，<a href="#spec">“规格”</a>面板显示的就是这些值）。规格中每项特性可以有<b>最小 · 典型 · 最大</b>三个界限；数值按报告中显示的小数位数四舍五入后再与界限比较。规格中没有任何界限的色域面积比、覆盖率和 ΔE 会在报告汇总表中隐藏（在单台设备报告中仍保留）；其余指标始终显示。</p>
+<table>
+<tr><th>特性</th><th>计算方式</th><th>小数位</th></tr>
+<tr><td><b>亮度</b>，cd/m²</td><td>电视取 <b>W</b> 点的亮度，其他设备取中心点 5 的亮度。</td><td>0</td></tr>
+<tr><td><b>均匀性</b>，%</td><td>屏幕九个点位（1–9）中最低亮度除以最高亮度，× 100。彩色点 R、G、B、W 和 0 不参与。</td><td>1</td></tr>
+<tr><td><b>对比度</b></td><td>白场亮度（电视：W；其他：点 5）除以黑点 0 的亮度。计算中不取整；与规格比较时取整为整数。</td><td>0</td></tr>
+<tr><td><b>黑场</b>，cd/m²</td><td>黑点 0 的亮度。仅显示，规格中没有界限。</td><td>4</td></tr>
+<tr><td><b>色温</b>，K</td><td>分析仪在中心点 5 测得的相关色温。</td><td>0</td></tr>
+<tr><td><b>ΔE</b>（色彩均匀性）</td><td>中心（参考点）与屏幕其余八个点位之间 ΔE CIE 2000 的平均值；越小越好。</td><td>1</td></tr>
+<tr><td><b>坐标</b> x, y</td><td>红 (R)、绿 (G)、蓝 (B)、白点（电视为 W）以及中心 (5)。规格给出典型值和统一公差 <code>Coordinates_tolerance</code>，最小/最大界限 = 典型值 ± 公差。面板中不显示坐标：数值可在点位按钮的提示和“结果”选项卡中看到。对于非电视设备，报告中的 <code>White_x/y</code> 要求按中心点 (5) 的坐标检查。</td><td>3</td></tr>
+<tr><td>色彩空间的<b>色域面积比和覆盖率</b></td><td>共 16 个值，见下文。</td><td>1</td></tr>
+</table>
+
+<h4 id="gamut-groups">色域：两种方法，两张图 <a class="perma" href="#gamut-groups" aria-label="本节链接">#</a></h4>
+<p>R、G、B 点的测量坐标构成设备的三角形。用两种方法、在两张色度图上分别将其与 sRGB、NTSC、DCI-P3 和 Rec.2020 标准的三角形比较：共 <b>16 个值</b>。</p>
+<table>
+<tr><th>方法</th><th>计算内容</th></tr>
+<tr><td><b>覆盖率</b></td><td>设备三角形覆盖<b>标准</b>三角形面积的比例（多边形的交集）。不会超过 100 %：表示标准色彩被还原的程度。</td></tr>
+<tr><td><b>色域面积比</b></td><td>设备三角形面积除以标准三角形面积。可以超过 100 %：反映大小，但不反映顶点的位置。</td></tr>
+</table>
+<table>
+<tr><th>色度图</th><th>覆盖率</th><th>色域面积比</th></tr>
+<tr><td>CIE 1931 xy</td><td><code>Cg_rgb</code>, <code>Cg_ntsc</code>, <code>Cg_dcip3</code>, <code>Cg_rec2020</code><br>“sRGB 色域覆盖率 (CIE 1931)”</td><td><code>Cg_rgb_area</code>, <code>Cg_ntsc_area</code>, …<br>“sRGB 色域面积比 (CIE 1931)”</td></tr>
+<tr><td>CIE 1976 u′v′</td><td><code>Cg_rgb_uv</code>, <code>Cg_ntsc_uv</code>, …<br>“sRGB 色域覆盖率 (CIE 1976)”</td><td><code>Cg_rgb_uv_area</code>, <code>Cg_ntsc_uv_area</code>, …<br>“sRGB 色域面积比 (CIE 1976)”</td></tr>
+</table>
+<p>对于 CIE 1976 图，设备和标准的坐标按公式 u′ = 4x / (−2x + 12y + 3)、v′ = 9y / (−2x + 12y + 3) 换算。键名 <code>rgb</code> 表示 sRGB（历史沿用的名称）。被检查的标准（R、G、B 在 CIE 1931 xy 中的坐标）：</p>
+<table>
+<tr><th>色彩空间</th><th>红</th><th>绿</th><th>蓝</th></tr>
+<tr><td>sRGB</td><td>0.640 · 0.330</td><td>0.300 · 0.600</td><td>0.150 · 0.060</td></tr>
+<tr><td>NTSC</td><td>0.670 · 0.330</td><td>0.210 · 0.710</td><td>0.140 · 0.080</td></tr>
+<tr><td>DCI-P3</td><td>0.680 · 0.320</td><td>0.265 · 0.690</td><td>0.150 · 0.060</td></tr>
+<tr><td>Rec.2020</td><td>0.708 · 0.292</td><td>0.170 · 0.797</td><td>0.131 · 0.046</td></tr>
+</table>
+
+
+<!-- ============================================================ -->
+<h2 id="flow">2. 工作流程 <a class="perma" href="#flow" aria-label="本节链接">#</a></h2>
+<div class="flow"><span><a href="#updater">Updater：更新套件</a></span><i>→</i><span><a href="#calib">零点校准</a></span><i>→</i><span><a href="#device">选择配置和序列号</a></span><i>→</i><span><a href="#measure">测量点位</a></span><i>→</i><span><a href="#sohranit-ctrl-s">保存结果</a></span><i>→</i><span><a href="#sozdat-otchet-ctrl-r">创建报告</a></span><i>→</i><span><a href="#vygruzit">上传报告</a></span></div>
+<ol>
+<li>启动 <b>Updater</b>，更新套件（第 <a href="#updater">13</a> 节）。</li>
+<li>启动 <b>Screen Checker</b>，连接分析仪并执行<b>零点校准</b>（<a href="#calib">第 4 节</a>，<a href="#kartochka-analizatora">分析仪卡片</a>，<a href="#kanal-zonda">探头通道</a>）。</li>
+<li>选择设备<b>配置</b>（<a href="#vybor-konfiguracii">如何选择</a>）并输入<b>序列号</b>（<a href="#seriynyy-nomer">允许的字符</a>）。测试电视时勾选“TV”。</li>
+<li>测量所有点位；留意按钮、选项卡和“规格”面板（第 <a href="#measure">6</a>、<a href="#panels">7</a> 节）。对有备注的点位最多重复测量三次（<a href="#attempts">次数如何计算</a>）。</li>
+<li>点击<b>“保存结果”</b>（<a href="#sohranit-ctrl-s"><kbd>Ctrl</kbd>+<kbd>S</kbd></a>），一批设备测完后点击<b>“创建报告”</b>（<a href="#sozdat-otchet-ctrl-r"><kbd>Ctrl</kbd>+<kbd>R</kbd></a>）和<b>“上传报告”</b>（<a href="#vygruzit">详情</a>）。</li>
+</ol>
+
+<!-- ============================================================ -->
+<h2 id="window">3. 程序窗口 <a class="perma" href="#window" aria-label="本节链接">#</a></h2>
+<figure><img src="img/overview_start.png" alt=""><figcaption>启动后的“测量”页面：分析仪未连接，点位按钮不可用。</figcaption></figure>
+<table>
+<tr><th>区域</th><th>内容</th></tr>
+<tr><td>左侧面板</td><td>页面切换：“测量”和“设置”。</td></tr>
+<tr><td>左上区块</td><td>“零点校准”按钮、分析仪卡片、配置选择、序列号、“TV”复选框。</td></tr>
+<tr><td>右上区块</td><td>测量点位按钮。</td></tr>
+<tr><td>左下区块</td><td>“结果”和“日志”选项卡，“创建报告”和“上传报告”按钮。</td></tr>
+<tr><td>右下区块</td><td>“规格”面板，“保存结果”和“清除字段”按钮。</td></tr>
+</table>
+<div class="pair" style="--c:200fr 145fr">
+<figure><img src="img/nav_panel.png" alt=""><figcaption>页面切换。</figcaption></figure>
+<figure><img src="img/title_buttons.png" alt=""><figcaption>窗口按钮。窗口最大化后，第二个按钮显示“向下还原”图标。</figcaption></figure>
+</div>
+<figure><img src="img/settings_window.png" alt=""><figcaption>“设置”页面（见<a href="#settings">第 9 节</a>）。最大化的窗口占满显示器的工作区，不会遮住任务栏。</figcaption></figure>
+
+<!-- ============================================================ -->
+<h2 id="calib">4. 连接与零点校准 <a class="perma" href="#calib" aria-label="本节链接">#</a></h2>
+<p>分析仪校准之前，点位按钮不可用。零点校准是在传感器接收器完全遮光的情况下设定其零电平。通过 USB 连接分析仪，准备好探头（方式取决于型号，见下文），然后点击<b>“零点校准”</b>。</p>
+<table>
+<tr><th></th><th>CA-410</th><th>CA-310</th></tr>
+<tr><td><b>如何遮挡接收器</b></td><td>自动：探头内部有快门，校准期间会自行关闭。无需用手或盖子遮住探头。</td><td>手动：将探头的环从 <b>MEAS</b> 位置转到 <b>0-CAL</b>（先向自己方向拉出环的止动件）。否则校准结果不正确。</td></tr>
+<tr><td><b>点击前要做什么</b></td><td>将探头移离屏幕和光源：不得对准强光源。</td><td>将环转到 <b>0-CAL</b>，不要将探头对准强光源。</td></tr>
+<tr><td><b>点击后要做什么</b></td><td>无需操作：测量自动开始。</td><td>将环转回 <b>MEAS</b> 位置。环处于 0-CAL 时，探头不测量任何内容，数值会接近零。</td></tr>
+<tr><td><b>“探头受到光线照射”错误</b></td><td>将探头移离屏幕和光源后重试。</td><td>将环转到 0-CAL 后重试。</td></tr>
+<tr><td><b>如何检查结果</b></td><td colspan="2">盖住探头的接收器（用不透光的布等）：Lv 应显示为零。如果不为零，需要重新校准。</td></tr>
+</table>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/calibration.png" data-src="video/calibration.mp4" width="435" height="117"></video><div class="pbar" title="点击跳转"><i></i></div></div><figcaption>零点校准：卡片“无分析仪” → “校准中…”（琥珀色圆点闪烁） → 显示型号、通道和探头序列号；按钮短暂变绿并显示“已校准”。</figcaption></figure>
+<div class="pair">
+<figure><img src="img/card_none.png" alt=""><figcaption>校准前。</figcaption></figure>
+<figure><img src="img/card_calibrated.png" alt=""><figcaption>校准后：CA-410，通道 2，探头 S/N。</figcaption></figure>
+</div>
+<h3 id="kartochka-analizatora">分析仪卡片 <a class="perma" href="#kartochka-analizatora" aria-label="本节链接">#</a></h3>
+<p>卡片有三行：<b>型号</b>；<b>通道</b>（括号内为用户自定义的通道名称，最多 10 个字符）；<b>探头序列号</b>。彩色圆点表示状态；将鼠标悬停在卡片上可看到完整提示。</p>
+<table>
+<tr><th>圆点</th><th>状态</th></tr>
+<tr><td><span class="dot n"></span>灰色</td><td>未连接</td></tr>
+<tr><td><span class="dot a"></span>琥珀色</td><td>已连接，未校准（校准期间闪烁）</td></tr>
+<tr><td><span class="dot g"></span>绿色</td><td>已连接并已校准</td></tr>
+</table>
+<h3 id="kanal-zonda">探头通道 <a class="perma" href="#kanal-zonda" aria-label="本节链接">#</a></h3>
+<p>程序会针对每个探头序列号，把最近一次<b>已确认</b>的通道记录在程序旁边的 <code>analyzers.json</code> 文件中。启动时应用最近使用的探头的通道。零点校准时，程序读取分析仪<b>当前</b>设置的通道，并与该探头已记录的通道比较。如果两者不同，会出现<b>“通道不一致”</b>对话框。</p>
+<ul>
+<li>对话框文字中的<b>第一个数字</b>是该分析仪上次使用的通道（<code>analyzers.json</code> 中的记录）；括号内为其名称（如果设置过；字段 <code>LastChannelName</code>，在设置中更换通道时会被重置）。</li>
+<li><b>第二个数字</b>是分析仪当前保存的通道；括号内为从分析仪读取的名称。</li>
+<li><b>“保留 N”（“保存为最新通道”）</b>：不更改分析仪中的通道，而是将其作为最近使用的通道记入 <code>analyzers.json</code>。</li>
+<li><b>“恢复为 M”（“设置最近保存的通道”）</b>：用 <code>analyzers.json</code> 中的值覆盖分析仪中的通道。</li>
+</ul>
+<p>关闭对话框将取消校准。</p>
+<figure><img src="img/dlg_channel_mismatch.png" alt=""><figcaption>“通道不一致”对话框：该分析仪上次使用的是通道 5 (Line 2)，但现在其中保存的是通道 2 (Lab TV)。第一个按钮保留通道 2 并记住它，第二个按钮将通道 5 写入分析仪。按钮的第一行是选择，第二行是其作用。</figcaption></figure>
+<h3 id="oshibki-analizatora">分析仪错误 <a class="perma" href="#oshibki-analizatora" aria-label="本节链接">#</a></h3>
+<p>错误以界面语言显示，包含原因和应对措施，随后在括号中给出型号和代码，例如 <code>[CA-410 · 523]</code>。典型情况见第 <a href="#trouble">15 节“问题与解决”</a>。</p>
+
+<!-- ============================================================ -->
+<p class="see"><b>另见：</b><a href="#kartochka-analizatora">分析仪卡片</a> · <a href="#kanal-zonda">探头通道</a> · <a href="#oshibki-analizatora">分析仪错误</a> · <a href="#kanal-skorost-i-sinhronizaciya">通道与同步设置</a></p>
+
+<h2 id="device">5. 配置与序列号 <a class="perma" href="#device" aria-label="本节链接">#</a></h2>
+<h3 id="vybor-konfiguracii">选择配置 <a class="perma" href="#vybor-konfiguracii" aria-label="本节链接">#</a></h3>
+<p>配置就是机型的规格文件（亮度、对比度、色域、原色坐标、色温和 ΔE 的最小值、典型值和最大值）。配置存放在 <code>config/device_configs</code> 中，由 Updater 更新。菜单中的文件夹是子菜单（按订单号，例如 <code>CH28</code>），文件则是现成的机型。</p>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/config_select.png" data-src="video/config_select.mp4" width="835" height="775"></video><div class="pbar" title="点击跳转"><i></i></div></div><figcaption>配置菜单：悬停时展开子菜单，选中机型后字段下方出现绿色下划线。按钮的提示会显示完整名称。</figcaption></figure>
+<p>未选择配置时无法保存，“规格”面板会提示选择配置。</p>
+<h3 id="sozdanie-konfiguracii">创建配置 <a class="perma" href="#sozdanie-konfiguracii" aria-label="本节链接">#</a></h3>
+<p>配置名称不只是菜单中的标签：Screen Checker 会把它写入每个测量文件（字段 <code>DeviceConfiguration</code>），Report Generator 则按这个名称<b>查找规格文件</b>并<b>将设备归入同一份报告</b>。因此文件名及其内部各块的名称必须符合下列规则。</p>
+<h4>文件名与文件夹</h4>
+<ul>
+<li>文件位于 <code>config/device_configs</code>，扩展名为 <code>.yaml</code>。不带扩展名的文件名就是配置名称：<code>SDX-43U4169.yaml</code> → <code>SDX-43U4169</code>。</li>
+<li>订单用后缀 <code>_CH&lt;编号&gt;</code>（订单代码和编号）表示：<code>SDF-55UQ7000MBAC_CH28.yaml</code>。这类文件放在同名子文件夹 <code>CH28</code> 中。在菜单中该文件夹成为子菜单，而测量文件中记录的是带文件夹的路径：<code>CH28\SDF-55UQ7000MBAC_CH28</code>。</li>
+<li>不同文件夹中的同名文件是<b>不同的配置</b>。生成器绝不会仅凭名称去子文件夹中匹配文件：必须使用带文件夹的完整名称。</li>
+<li>只允许 ASCII：拉丁字母、数字、<code>-</code>、<code>_</code>。不允许西里尔字母和“形近”字母——生成器读取名称时不做转码，看上去相同的名称并不匹配。名称开头和结尾不得有空格，名称内部也不建议使用空格。</li>
+<li>测量文件中的名称必须与文件<b>完全</b>一致，包括大小写、后缀和文件夹。如果找不到文件，报告将按备用的 <code>configuration_example.yaml</code> 生成，生成器日志中会出现警告。这不算错误：报告本身和 Screen Checker 中都看不出来，而报告用的却是别的规格，所以创建新配置后务必核对报告中的数值。</li>
+<li>同一份报告包含生成器启动时位于数据文件夹中、配置名称相同的测量文件；名称不同则生成单独的报告和单独的压缩包。运行后，已处理的文件会移入存档，因此不同次运行的设备总是进入不同的报告。</li>
+<li>对部分配置，检查规则与名称的开头绑定；详情见 sct-report-generator 仓库中的 <code>docs/validation_exceptions.md</code>。</li>
+</ul>
+<h4>文件中的块</h4>
+<p>文件是不带外层包装的顶层块的平铺列表。块的名称就是指标的键名；数值正是通过它与测量值以及报告中的名称对应。键名由示例 <code>config/configuration_example.yaml</code> 固定，不得自行新增。</p>
+<table>
+<tr><th>块</th><th>设定内容</th></tr>
+<tr><td><code>Brightness</code>, <code>Brightness_uniformity</code>, <code>Contrast</code>, <code>Temperature</code>, <code>Delta_e</code></td><td>亮度、均匀性、对比度、色温、ΔE。内容为 <code>min</code>、<code>typ</code>、<code>max</code>。</td></tr>
+<tr><td><code>Cg_rgb</code>, <code>Cg_ntsc</code>, <code>Cg_dcip3</code>, <code>Cg_rec2020</code></td><td>色域：不带后缀的是标准的覆盖率（三角形的交集），<code>_area</code> 是色域面积比，<code>_uv</code> 和 <code>_uv_area</code> 是在 CIE 1976 u′v′ 坐标下的相应值。共 4 个色彩空间 × 4 种变体；方法和公式见<a href="#gamut-groups">“色域：两种方法，两张图”</a>。</td></tr>
+<tr><td><code>Red_x</code>, <code>Red_y</code>, <code>Green_x</code>, <code>Green_y</code>, <code>Blue_x</code>, <code>Blue_y</code>, <code>White_x</code>, <code>White_y</code></td><td>原色和白色的坐标。只填 <code>typ</code> 一个字段即可。</td></tr>
+<tr><td><code>Coordinates_tolerance</code></td><td>一个数字：所有坐标共用的公差。界限自动计算：<code>typ ± 公差</code>。</td></tr>
+</table>
+<ul>
+<li>指标块中 <code>min</code>、<code>typ</code>、<code>max</code> 三个字段缺一不可。如果没有要求，写 <code>None</code>（必须是这样，不能留空，也不能写 <code>null</code>）。不得有多余字段。</li>
+<li>数值使用小数点：<code>0.638</code>，而不是 <code>0,638</code>。</li>
+<li>三个字段都是 <code>None</code> 的块会使该指标在报告汇总表中隐藏（针对色域和 ΔE）；若要让该指标出现，至少填一个数字。在各设备的表格中，测量值始终显示。</li>
+<li><code>Cg_rec2020*</code> 块可以省略，因此旧文件仍然有效；其余块是必需的。块名中的拼写错误会被视为错误：多余的键不会被忽略。</li>
+<li>对于坐标，<code>min</code>/<code>max</code> 是可选的；如果手动设置，则按原值使用。</li>
+</ul>
+<pre><code># SDX-43U4169.yaml   (文件名 = DeviceConfiguration)
+Brightness:
+  min: 260
+  typ: 280
+  max: None
+Contrast:
+  min: 3000
+  typ: 4000
+  max: None
+Cg_rgb:
+  min: 67
+  typ: 72
+  max: None
+Cg_rec2020:           # 整个块可以省略
+  min: None
+  typ: None
+  max: None
+Coordinates_tolerance: 0.030
+Red_x:
+  typ: 0.638          # 界限 0.608 … 0.668
+</code></pre>
+<h4>创建步骤</h4>
+<ol>
+<li>按上述规则，将 <code>configuration_example.yaml</code>（或类似机型的现成文件）复制为新名称。如果订单号文件夹尚不存在，请先创建。</li>
+<li>按机型规格填写数值；不使用的指标保留为 <code>None</code>。</li>
+<li>检查文件：在 sct-report-generator 仓库中运行 <code>uv run python tools/validate_device_configs.py 路径\到\文件.yaml</code>（适用于拥有该仓库的人；没有的话，请手动将文件与 <code>configuration_example.yaml</code> 对照）。检查可以发现名称中的非 ASCII 字符、拼写错误和缺失的块、<code>min</code>/<code>typ</code>/<code>max</code> 格式错误以及非数字的公差。结果为 <code>[OK]</code> 或附带原因的 <code>[FAIL]</code>。</li>
+<li>将文件放入 <code>config/device_configs</code>（通过 Updater 更新时，本地配置会被服务器数据替换，见第 13 节）。重启 Screen Checker 后，新文件会出现在“设备配置”菜单中。</li>
+<li>实际验证：选择该配置，打开<a href="#spec">“规格”</a>面板（数值应与规格一致），然后创建测试报告，核对标题（不带文件夹的名称）和“Main Test Results”表。</li>
+</ol>
+<div class="note"><b>如果报告“不对”。</b>报告标题显示的是不带文件夹的配置名称。如果报告中的数值与 <code>configuration_example.yaml</code> 一致而不是您的机型，说明生成器没有找到文件：请核对大小写、后缀、文件夹，以及名称中是否含有非 ASCII 字符。</div>
+<h3 id="seriynyy-nomer">序列号 <a class="perma" href="#seriynyy-nomer" aria-label="本节链接">#</a></h3>
+<p>输入设备编号并按 <kbd>Enter</kbd>。只允许使用拉丁字母和数字。被接受的编号下方显示绿色下划线，被拒绝的显示红色。</p>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/serial_ok.png" data-src="video/serial_ok.mp4" width="505" height="170"></video><div class="pbar" title="点击跳转"><i></i></div></div><figcaption>编号被接受。</figcaption></figure>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/serial_bad.png" data-src="video/serial_bad.mp4" width="1170" height="460"></video><div class="pbar" title="点击跳转"><i></i></div></div><figcaption>含有非法字符的编号被拒绝。</figcaption></figure>
+<p>只有在分析仪已校准并输入序列号之后，点位按钮才可用。</p>
+
+<!-- ============================================================ -->
+<p class="see"><b>另见：</b><a href="#metodika">测量方法</a> · <a href="#vybor-konfiguracii">选择配置</a> · <a href="#seriynyy-nomer">序列号</a> · <a href="#tv">“TV”模式</a></p>
+
+<h2 id="measure">6. 测量点位 <a class="perma" href="#measure" aria-label="本节链接">#</a></h2>
+<h3 id="metodika">测量是如何进行的 <a class="perma" href="#metodika" aria-label="本节链接">#</a></h3>
+<p>勾选<b>“TV”</b>复选框后，<b>R</b>、<b>G</b>、<b>B</b>、<b>W</b> 和 <b>0</b> 按钮用于在<b>电视服务菜单中的测试画面</b>上测量（其他设备则用 USB 存储器或光盘中的图像显示同样的颜色，见下表）。这样做是为了让 PQ（画质）设置<b>不影响</b>所测的亮度、对比度和色域 (Gamut)。</p>
+<ol>
+<li>在电视上从服务菜单调出所需的测试画面。</li>
+<li>点击相应点位的按钮（或按 <kbd>R</kbd>、<kbd>G</kbd>、<kbd>B</kbd>、<kbd>W</kbd>、<kbd>0</kbd> 键）。</li>
+</ol>
+<h4 id="pattern-uniformity">均匀性测试画面 <a class="perma" href="#pattern-uniformity" aria-label="本节链接">#</a></h4>
+<p>亮度均匀性使用黑色背景上带九个白色圆圈的测试图像。圆心位于网格线交点处，水平方向在宽度的 <b>1/9、1/2 和 8/9</b>，垂直方向在高度的 <b>1/9、1/2 和 8/9</b>。这些圆对应程序的九个点位：上排为 <b>1、2、3</b>，中排为 <b>4、5、6</b>，下排为 <b>7、8、9</b>。将探头放在圆上，用该点位的按钮测量数值。</p>
+<figure><img src="img/uniformity_pattern.jpg" alt=""><figcaption>均匀性测量画面：九个圆；网格线旁的标注显示圆心位置（占宽度和高度的比例以及像素坐标）。</figcaption></figure>
+<h4 id="pattern-table">测量内容与显示画面 <a class="perma" href="#pattern-table" aria-label="本节链接">#</a></h4>
+<table>
+<tr><th></th><th>电视（勾选“TV”）</th><th>显示器、企业设备（未勾选）</th></tr>
+<tr><td><b>R, G, B</b></td><td>电视<b>服务菜单中</b>的红、绿、蓝测试画面</td><td>与屏幕分辨率相同、<b>来自 USB 存储器或光盘</b>的所述颜色的<b>全屏</b>图像</td></tr>
+<tr><td><b>白点</b></td><td><b>W</b> 按钮：服务菜单中的白色画面</td><td>没有单独的按钮：由中心点 <b>5</b> 充当白点</td></tr>
+<tr><td><b>0</b>（黑）</td><td>服务菜单中的黑色画面</td><td>来自 USB 存储器或光盘的全屏黑色图像</td></tr>
+<tr><td><b>1–9</b>（均匀性）</td><td colspan="2">同一张带九个圆的画面（见上文），来自 USB 存储器或光盘的图像</td></tr>
+</table>
+<p>测量彩色画面（<b>R</b>、<b>G</b>、<b>B</b>、<b>W</b>、<b>0</b>）时，探头放在<b>屏幕中心</b>。所有画面（彩色、白色和黑色）都必须铺满整个屏幕，而不是只占一部分（例如画面中央的一块区域）：带局部调光背光、Mini LED 和 OLED 面板的亮度取决于被点亮区域的占比（例如某机型的规格中：全白场时为 380–450 cd/m²，APL 15 % 时为 1700–2000 cd/m²）。所测原色的坐标，进而色域，也取决于亮度。这样测得的数值将不再符合规格——规格中的亮度、对比度和色域是针对全场画面设定的。测量时的背光模式（包括局部调光）必须与<b>机型规格</b>中设定数值时的条件一致：亮度、对比度和色域可能取决于它。测量条件请查阅规格。</p>
+<h4 id="usloviya">测量条件 <a class="perma" href="#usloviya" aria-label="本节链接">#</a></h4>
+<ul>
+<li><b>探头护罩。</b>垂直、紧密地压在屏幕上时可隔绝外界光线；有助于保持距离（约 30 mm，公差取决于探头）以及与屏幕成 90° 的角度。测量时保持探头不动。</li>
+<li><b>放置位置。</b>彩色画面时探头放在屏幕中心，九个均匀性点位时放在相应的圆上（<a href="#pattern-uniformity">测试画面</a>）。</li>
+<li><b>屏幕模式。</b>画面铺满全屏，背光模式与机型规格一致（见上文）。</li>
+<li><b>环境。</b>分析仪适用于气温 10–35 °C、相对湿度不超过 85 %（依据 CA-410 手册）。</li>
+</ul>
+<h3 id="points">点位与快捷键 <a class="perma" href="#points" aria-label="本节链接">#</a></h3>
+<div class="pair">
+<figure><img src="img/point_buttons_idle.png" alt=""><figcaption>未勾选“TV”：屏幕的九个区域以及 R、G、B、0 点。中心点 5 充当白点。</figcaption></figure>
+<figure><img src="img/point_buttons_tv.png" alt=""><figcaption>已勾选“TV”：增加“W. 白色”按钮（电视服务菜单中的白色画面）。</figcaption></figure>
+</div>
+<table>
+<tr><th>按键</th><th>点位</th></tr>
+<tr><td><kbd>1</kbd>…<kbd>9</kbd>（以及数字小键盘）</td><td>屏幕的九个区域：1–3 上排，4–6 中排，7–9 下排；5 为中心</td></tr>
+<tr><td><kbd>R</kbd> <kbd>G</kbd> <kbd>B</kbd></td><td>红、绿、蓝</td></tr>
+<tr><td><kbd>W</kbd></td><td>电视的白点：白色画面（勾选“TV”时按钮可见；其他设备由中心点 5 代替白点）</td></tr>
+<tr><td><kbd>0</kbd></td><td>黑</td></tr>
+</table>
+<div class="note"><b>白点：W 还是点 5。</b>电视的白色和黑色是在彩色画面上测量的：亮度取自白色 (<b>W</b>)，对比度为白色与黑色之比 (<b>W / 0</b>)。企业设备和显示器的亮度和对比度按<b>中心点 5</b> 计算：亮度取自它，对比度为中心与黑色之比。因此只有电视才需要 W 按钮，其他设备由点 5 代替白点。黑点 <b>0</b> 对任何设备都要测量。方法和测试画面见<a href="#metodika">测量是如何进行的</a>；电视的规则见<a href="#tv">“TV”模式</a>。</div>
+<p>与 <kbd>Ctrl</kbd> 和 <kbd>Alt</kbd> 组合的按键不算作点位键，因此 <kbd>Ctrl</kbd>+<kbd>R</kbd> 是创建报告，而不是测量红点。</p>
+<p>在设备屏幕上显示所需的测试颜色，把探头放到相应区域，然后点击按钮。测量期间所有按钮都会变暗；测量被接受后，该点位的按钮亮起绿色并保持绿色。</p>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/measure_button.png" data-src="video/measure_button.mp4" width="605" height="232"></video><div class="pbar" title="点击跳转"><i></i></div></div><figcaption>测量中心点：按钮变暗，然后按钮闪现绿色；角上的红色标记表示与规格相比有备注。</figcaption></figure>
+<p>结果立即进入<b>“结果”</b>，<b>“规格”</b>随之重新计算：</p>
+<div class="pair" style="--c:525fr 593fr">
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/measure_results.png" data-src="video/measure_results.mp4" width="525" height="325"></video><div class="pbar" title="点击跳转"><i></i></div></div><figcaption>该点位所在行滚动到可见区域，并带着半透明的绿色高光“呼吸”。</figcaption></figure>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/measure_spec.png" data-src="video/measure_spec.mp4" width="593" height="326"></video><div class="pbar" title="点击跳转"><i></i></div></div><figcaption>“规格”面板获得数值和行的颜色。</figcaption></figure>
+</div>
+<h3 id="badges">备注标记与提示 <a class="perma" href="#badges" aria-label="本节链接">#</a></h3>
+<p>点位按钮上的标记（<a href="#spec">“规格”面板的规则</a>）显示对<i>该点位自身</i>条件的检查结果：</p>
+<table>
+<tr><th>标记</th><th>含义</th></tr>
+<tr><td><span class="dot a"></span>琥珀色“!”</td><td>数值低于典型值</td></tr>
+<tr><td><span class="dot r"></span>红色“×”</td><td>数值超出最小/最大界限</td></tr>
+<tr><td>无标记</td><td>没有备注，或该点位尚未测量</td></tr>
+</table>
+<figure><img src="img/tooltip_badge.png" alt=""><figcaption>标记的提示列出该点位的备注。</figcaption></figure>
+<figure><img src="img/tooltip_point_remark.png" alt=""><figcaption>按钮本身的提示显示测得的 x、y、Lv 和 T。</figcaption></figure>
+<figure><img src="img/badges_amber.png" alt=""><figcaption>琥珀色“!”标记：数值低于典型值，但仍在最小/最大界限之内（电视，已测量 R、G、B、W）。</figcaption></figure>
+<figure><img src="img/tooltip_badge_amber.png" alt=""><figcaption>琥珀色标记的提示：“亮度 (cd/m²) 364 &lt; 典型 400”。</figcaption></figure>
+<p>如果备注涉及由多个点位决定的指标（对比度——白和黑；色域——红、绿、蓝），这些点位都会显示标记，提示会列出所有点位：<code>对比度 4789 &lt; 最小 5000 (白 + 黑)</code>。九个点位的均匀性只显示在规格表中。</p>
+
+<h3 id="reject">被拒绝的测量 <a class="perma" href="#reject" aria-label="本节链接">#</a></h3>
+<p>记录测量之前，程序会检查其合理性：点位的亮度以及颜色在色度图上的位置。这样可以排除检验员常见的错误：探头处于 0-CAL 位置、被遮住或不在正确的点位上、屏幕上显示的画面不对。</p>
+<h4 id="accept-rules">验收规则 <a class="perma" href="#accept-rules" aria-label="本节链接">#</a></h4>
+<table>
+<tr><th>点位</th><th>满足下列条件时测量被接受</th><th>否则拒绝的原因</th></tr>
+<tr><td><b>0</b>（黑）</td><td>亮度 Lv <b>低于 5</b> cd/m²</td><td>“黑色亮度意外偏高，请检查色彩分析仪位置”（同时显示亮度）</td></tr>
+<tr><td><b>R, G, B, W</b> 和 <b>1–9</b></td><td>亮度 Lv <b>高于 5</b> cd/m²，<b>并且</b>坐标 x 和 y 与预期值的差都不超过 <b>0.15</b>（预期值取自规格，见下文）</td><td>Lv 不高于 5：“注意：测得的亮度 Lv 过低”，并建议将探头从 0-CAL 切换到 MEAS。坐标超出公差：“该颜色的测量值超出预期范围”，并显示实际的 x 和 y</td></tr>
+</table>
+<p><b>预期坐标</b>是所选规格的典型值 (<code>typ</code>)：<code>Red_x/y</code>、<code>Green_x/y</code>、<code>Blue_x/y</code> 和 <code>White_x/y</code>。点位 1–9 在白场上测量，与白色比较。程序在第一次按规格检查之后（即选择配置之后）读取一次，选择其他配置时丢弃。</p>
+<p>如果没有规格，或规格中没有设定全部八个典型值，则使用 sRGB 坐标：红 R — 0.67 · 0.33；绿 G — 0.21 · 0.71；蓝 B — 0.14 · 0.08；白 W — 0.3127 · 0.3290 (D65)。</p>
+<p>该公差比较宽松：它只剔除明显错误的测量，是否符合规格由<a href="#spec">“规格”面板</a>判断。</p>
+<h4 id="accept-attempts">拒绝后会发生什么 <a class="perma" href="#accept-attempts" aria-label="本节链接">#</a></h4>
+<ol>
+<li>该点位<b>连续第一次被拒绝</b>：弹出带原因和“请重新测量一次”字样的警告，写入<a href="#log">日志</a>（“位置测量失败 … (第 1 次)”），点位按钮变红。结果不会被记录：该点位原有的数值不变，这次测量也不计入次数。</li>
+<li>同一点位<b>连续第二次被拒绝</b>：程序不再让您重复，而是询问“该测量点的结果似乎仍然不正确。您是否仍要保存？”并显示原因。<b>“是”</b>——测量按普通一次记录（原因保留在日志中），按钮变绿；<b>“否”</b>——取消保存，按钮变红，该点位原有的结果保持不变。</li>
+<li><b>被接受的测量</b>会重置该点位的拒绝计数。第 2 项的询问之后也会重置，因此后续的失败会重复“拒绝、询问”的循环。</li>
+</ol>
+<p>如果分析仪返回了错误或无效数值，测量不会进入这些规则：按钮变红，原因写入日志。</p>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/reject_grid.png" data-src="video/reject_grid.mp4" width="605" height="232"></video><div class="pbar" title="点击跳转"><i></i></div></div><figcaption>测量被拒绝：点位按钮<b>变红</b>（红色 = 被拒绝），并出现警告。</figcaption></figure>
+<div class="pair" style="--c:640fr 525fr">
+<figure><img src="img/dlg_reject.png" alt=""><figcaption>带原因和建议的警告。</figcaption></figure>
+<figure><img src="img/reject_log.png" alt=""><figcaption>原因记录在<a href="#log">日志</a>中。</figcaption></figure>
+</div>
+<p>纠正探头位置或画面模式，然后重新测量该点位。</p>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/reject_retry.png" data-src="video/reject_retry.mp4" width="605" height="232"></video><div class="pbar" title="点击跳转"><i></i></div></div><figcaption>被拒绝后的重新测量。录制开始时按钮仍是<b>红色</b>（上一次被拒绝），随后进行新的测量，按钮变为<b>绿色</b>——测量被接受。请注意动画下方的进度条：红色只出现在开头。</figcaption></figure>
+
+<h3 id="attempts">测量次数 <a class="perma" href="#attempts" aria-label="本节链接">#</a></h3>
+<p>只要点位符合规格，重复测量就只是<b>替换</b>上一次的结果。从<b>第一次带备注的测量</b>（数值低于典型值或超出最小/最大）开始，进入一个多次测量的系列：之后每一次被接受的测量都会加入该系列。这样可以避免把“探头不在正确点位”的错误测量算作最佳结果。</p>
+<ul>
+<li>“<a href="#results">结果</a>”选项卡的<b>“次数”</b>列在没有备注时显示短横线，之后显示 <code>N/3</code>。</li>
+<li><span style="color:var(--warn)">琥珀色</span>的 <code>N/3</code>：不足三次；<span style="color:var(--ok)">绿色</span>：三次及以上，或该点位已不再有备注。</li>
+<li>最佳的一次由 <a href="#report">Report Generator</a> 选择（<a href="#povtornye-izmereniya">在报告中的显示</a>）：先看状态，再看亮度（R/G/B 看与典型坐标的接近程度，黑色越暗越好）。在它给出答复之前，显示的是最后一次。</li>
+<li>该系列在更换设备之前一直有效；在保存的 JSON 中，该点位的所有测量都在 <code>Attempts</code> 列表中。</li>
+</ul>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/attempts_results.png" data-src="video/attempts_results.mp4" width="525" height="325"></video><div class="pbar" title="点击跳转"><i></i></div></div><figcaption>黑点的重复测量：“1/3”（对比度低于最小值）→ “2/3”（已在范围内，但低于典型值）→ 第三次已没有备注，计数器消失。</figcaption></figure>
+<p>建议把有备注的点位补测到三次：保存时，程序会提示次数不足的点位。</p>
+
+<!-- ============================================================ -->
+<p class="see"><b>另见：</b><a href="#points">点位与快捷键</a> · <a href="#badges">备注标记</a> · <a href="#reject">被拒绝的测量</a> · <a href="#attempts">测量次数</a> · <a href="#keys">快捷键</a></p>
+
+<h2 id="panels">7. 结果、日志与规格 <a class="perma" href="#panels" aria-label="本节链接">#</a></h2>
+<figure><img src="img/overview_measured.png" alt=""><figcaption>所有点位已测量。这一批符合规格，仅“红”（x 超出界限）和“黑”（对比度低于最小值）有备注：它们的测量次数计数为“1/3”；中心点上有标记，因为对比度由它和黑点共同计算。</figcaption></figure>
+
+<h3 id="results">“结果”选项卡 <a class="perma" href="#results" aria-label="本节链接">#</a></h3>
+<p>所有点位的表格：圆点表示该点位最近一次测量的结果（<span class="dot g"></span>绿色——已接受，<span class="dot r"></span>红色——被拒绝或出错，<span class="dot n"></span>灰色——尚未测量），然后是名称、<code>x</code>、<code>y</code>、<code>Lv</code> (cd/m²)、<code>T</code> (K) 和“次数”。尚未测量的点位显示短横线。数值按判定所用的精度显示（<a href="#harakteristiki">见特性表</a>），因此屏幕上的数字就是判定该点位是否被接受所依据的数字。颜色没有的色温显示为“无”。只有勾选“TV”时才显示“W”行。</p>
+<figure><img src="img/results_all.png" alt=""><figcaption>所有点位测完后的表格。</figcaption></figure>
+<h4 id="sledovanie-za-izmereniem-i-polosy-vniman">跟随测量与提示条 <a class="perma" href="#sledovanie-za-izmereniem-i-polosy-vniman" aria-label="本节链接">#</a></h4>
+<p>测量完成后，选项卡会滚动到对应的行（下一行在其下方可见）。如果列表中被滚动隐藏的部分还有带备注的行，列表边缘会有一个提示条闪动：<b>琥珀色</b>表示低于典型值，<b>红色</b>表示被拒绝或超出最小/最大。若一行可见的高度不足一半，就视为被隐藏。已经达到预期三次的点位不再需要关注。</p>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/results_scroll.png" data-src="video/results_scroll.mp4" width="525" height="325"></video><div class="pbar" title="点击跳转"><i></i></div></div><figcaption>列表随测量滚动：下一行始终可见。</figcaption></figure>
+
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/results_strip.png" data-src="video/results_strip.mp4" width="525" height="325"></video><div class="pbar" title="点击跳转"><i></i></div></div><figcaption>红色提示条。开始时列表向下滚动，带有超出最小/最大备注的“中心”几乎滑出上边缘，顶部有红色提示条闪动。列表向上滚动：“中心”可见，但“红”和“黑”被隐藏，红色提示条移到下方。返回后它又回到顶部。</figcaption></figure>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/results_strip_warn.png" data-src="video/results_strip_warn.mp4" width="525" height="325"></video><div class="pbar" title="点击跳转"><i></i></div></div><figcaption>琥珀色提示条：第二次测量后“红”已在范围内，而“黑”和“中心”（对比度）仍低于典型值但高于最小值。带有此类备注的隐藏行会产生琥珀色提示条。</figcaption></figure>
+<h3 id="log">“日志”选项卡 <a class="perma" href="#log" aria-label="本节链接">#</a></h3>
+<p>日志中只记录事件：校准、序列号、被拒绝的测量及原因、与规格的偏差、保存、报告、上传和错误。各行按重要程度着色：<span style="color:var(--warn)">琥珀色为警告</span>，<span style="color:var(--err)">红色为错误</span>。时间显示为 时:分。选项卡未打开时，其上会显示未读警告和错误的计数（琥珀色；其中有错误时为红色；超过 99 时显示“99+”）。右键单击：“复制日志”（完整文本含秒数，复制到剪贴板）和“清除日志窗口”。</p>
+<div class="pair">
+<figure><img src="img/log_tab.png" alt=""><figcaption>日志：规格备注，附带测量次数编号和“建议重新测量”的提示。</figcaption></figure>
+<figure><img src="img/reject_log.png" alt=""><figcaption>被拒绝测量的原因。</figcaption></figure>
+</div>
+
+<h3 id="spec">“规格”面板 <a class="perma" href="#spec" aria-label="本节链接">#</a></h3>
+<p>每次测量被接受之后（以及更换配置或“TV”模式时），程序都会在后台以检查模式调用 Report Generator，因此面板中和单台设备报告中对每个数值的检查规则<b>完全相同</b>。针对典型值的公差只用于报告的汇总表。面板中包含：</p>
+<ul>
+<li><b>结论标签</b>：“暂无问题”（尚未测量任何点位）、“无问题”、“警告”（低于典型值）、“不合格”（超出最小/最大）。</li>
+<li><b>“N/M 点”</b>——已测量的点位数。</li>
+<li><b>指标行</b>：规格中设定了界限的<a href="#harakteristiki">特性</a>（坐标除外）——数值、“最小 · 典型 · 最大”界限和状态颜色。所需点位尚未测量的指标保持灰色。</li>
+</ul>
+<table>
+<tr><th>颜色</th><th>含义</th></tr>
+<tr><td><span class="dot g"></span>绿色</td><td>在范围内</td></tr>
+<tr><td><span class="dot a"></span>琥珀色</td><td>低于典型值</td></tr>
+<tr><td><span class="dot r"></span>红色</td><td>超出最小/最大</td></tr>
+<tr><td><span class="dot n"></span>灰色</td><td>未测量</td></tr>
+</table>
+<div class="pair" style="--c:593fr 815fr">
+<figure><img src="img/spec_all.png" alt=""><figcaption>13 个点位全部测量完毕，结论为“不合格”。</figcaption></figure>
+<figure><img src="img/tooltip_spec_row.png" alt=""><figcaption>行的提示说明原因。</figcaption></figure>
+</div>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/spec_strip.png" data-src="video/spec_strip.mp4" width="593" height="326"></video><div class="pbar" title="点击跳转"><i></i></div></div><figcaption>指标列表边缘的红色提示条：带偏差的行（红色的“对比度”，超出最小/最大）在滚动时滑出了上边缘，顶部出现红色提示条；返回时它消失。提示条出现或改变级别时会闪烁三次，然后恢复平静。</figcaption></figure>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/spec_strip_warn.png" data-src="video/spec_strip_warn.mp4" width="593" height="326"></video><div class="pbar" title="点击跳转"><i></i></div></div><figcaption>琥珀色提示条：同样是“对比度”行，但低于典型值（数值介于最小值和典型值之间）。琥珀色提示条表示低于典型值的行，红色表示超出最小/最大。</figcaption></figure>
+<p>新的偏差还会另外写入<a href="#log">日志</a>。如果找不到 <a href="#report">Report Generator</a>、找不到规格或调用失败，则跳过检查，并在日志中记录。</p>
+
+<h3 id="tv">“TV”模式 <a class="perma" href="#tv" aria-label="本节链接">#</a></h3>
+<p>勾选<b>“TV”</b>会启用白点按钮 <b>W</b> 和电视的规则：亮度和对比度按 <b>W</b> 和 <b>0</b> 计算；其他设备（未勾选）按中心点 5 和 <b>0</b> 计算（<a href="#harakteristiki">特性</a>）。电视的公差和特殊检查规则适用于报告的汇总表（面板不带公差进行比较）；这些规则描述在 sct-report-generator 仓库的 <code>docs/validation_exceptions.md</code> 中。</p>
+<figure><img src="img/tv_checked.png" alt=""><figcaption>“TV”复选框。</figcaption></figure>
+<figure><img src="img/tv_overview.png" alt=""><figcaption>电视配置：琥珀色标记和“警告”结论。</figcaption></figure>
+
+<!-- ============================================================ -->
+<p class="see"><b>另见：</b><a href="#results">“结果”</a> · <a href="#log">“日志”</a> · <a href="#spec">“规格”</a> · <a href="#tv">“TV”模式</a></p>
+
+<h2 id="finish">8. 保存、报告与上传 <a class="perma" href="#finish" aria-label="本节链接">#</a></h2>
+<p>底部按钮的工作方式相同：成功时按钮平滑地以绿色“呼吸”，并显示结果文字（“已保存”“完成”“已上传”“已清除”）；无事可做时为琥珀色（“无数据”“无新报告”）；出错或取消时为红色（“失败”“已取消”）。在对话框中选择拒绝则不显示任何提示。</p>
+<h3 id="sohranit-ctrl-s">保存结果 (<kbd>Ctrl</kbd>+<kbd>S</kbd>) <a class="perma" href="#sohranit-ctrl-s" aria-label="本节链接">#</a></h3>
+<p>结果写入 <code>data/&lt;序列号&gt;.json</code>。如果并非所有点位都已测量或存在偏差，程序会在单独的窗口中以表格形式提出<b>一个</b>问题。顶部是“保存前请重新测量”部分：测量不足三次的点位的备注，每个点位一行，先是次数（“1× 红”），然后是参数、数值和被违反的界限；重新测量仍有可能解决这些问题。下方以安静的列表列出规格的其余备注（这些点位已测量三次）：左侧的彩色圆点：红色为超出最小/最大，琥珀色为数值低于典型值；同一颜色的 x 和 y 合并为一行，例如“白 (x / y)”。如果并非所有点位都已测量，表格上方会有提示“尚未完成所有测量。”窗口以“仍要保存结果吗？”这个问题结束。</p>
+<figure><img src="img/dlg_save_warning.png" alt=""><figcaption>保存确认：“中心”和“黑”各只测量了一次，对比度低于最小值 4800；“红”的 x 超出最大值。</figcaption></figure>
+<p>保存之后，程序会询问“结果已保存。清除所有字段？”。</p>
+<figure><img src="img/dlg_clear_after_save.png" alt=""><figcaption>保存后清除字段。</figcaption></figure>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/save_flow.png" data-src="video/save_flow.mp4" width="1123" height="53"></video><div class="pbar" title="点击跳转"><i></i></div></div><figcaption>“保存结果”按钮以绿色的“已保存”回应。</figcaption></figure>
+<h3 id="ochistit">清除字段 <a class="perma" href="#ochistit" aria-label="本节链接">#</a></h3>
+<p>重置当前设备的字段和结果（需确认）。关闭程序时如果有未保存的测量，也会要求确认。</p>
+<figure><img src="img/dlg_close_unsaved.png" alt=""><figcaption>存在未保存的测量时关闭程序。</figcaption></figure>
+<h3 id="sozdat-otchet-ctrl-r">创建报告 (<kbd>Ctrl</kbd>+<kbd>R</kbd>) <a class="perma" href="#sozdat-otchet-ctrl-r" aria-label="本节链接">#</a></h3>
+<p>根据已保存的 <code>data/*.json</code> 文件启动 Report Generator；HTML 报告出现在 <code>results/</code> 中，处理过的数据和压缩包放入 <code>report_archive/</code>。运行期间按钮显示“处理中...”且仍可点击：<b>再次点击会取消创建</b>（生成器进程被强制终止）。如果生成器没有找到测量数据（没有保存任何内容），按钮以琥珀色闪烁并显示“无数据”——这不是错误，而是提示先保存结果；日志中的记录是提示性的。生成器真正出现故障时，仍以红色的“失败”显示。</p>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/report_ok.png" data-src="video/report_ok.mp4" width="1123" height="53"></video><div class="pbar" title="点击跳转"><i></i></div></div><figcaption>创建报告：“处理中...” → 绿色的“完成”。</figcaption></figure>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/report_nodata.png" data-src="video/report_nodata.mp4" width="1123" height="53"></video><div class="pbar" title="点击跳转"><i></i></div></div><figcaption>没有已保存数据时创建报告：琥珀色的“无数据”。</figcaption></figure>
+<h3 id="vygruzit">上传报告 <a class="perma" href="#vygruzit" aria-label="本节链接">#</a></h3>
+<p>通过 Nextcloud CLI 将报告压缩包并行发送到 Nextcloud。按钮会显示有多少份报告等待上传：“上传报告 (3)”。运行期间显示“上传中...”，再次点击可取消。成功后，压缩包被移入 <code>uploaded_reports</code>，结果文件被删除。设备名称、订单和日期取自压缩包的名称，因此上传时不需要配置。如果没有任何报告等待上传，按钮以琥珀色闪烁并显示“无新报告”（以前它像成功时一样闪绿色）。</p>
+<figure><img src="img/bottom_after_report.png" alt=""><figcaption>创建报告后，按钮上出现计数：“上传报告 (1)”表示有一份报告等待上传。</figcaption></figure>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/upload_nothing.png" data-src="video/upload_nothing.mp4" width="1123" height="53"></video><div class="pbar" title="点击跳转"><i></i></div></div><figcaption>无可上传内容时上传：琥珀色的“无新报告”。</figcaption></figure>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/upload_ok.png" data-src="video/upload_ok.mp4" width="1123" height="53"></video><div class="pbar" title="点击跳转"><i></i></div></div><figcaption>上传：按钮显示“上传报告 (1)”，随后是绿色的“已上传”；报告不再等待上传，按钮重新显示为“上传报告”。在测试服务器上录制。</figcaption></figure>
+
+<!-- ============================================================ -->
+<p class="see"><b>另见：</b><a href="#sohranit-ctrl-s">“保存结果” (<kbd>Ctrl</kbd>+<kbd>S</kbd>)</a> · <a href="#sozdat-otchet-ctrl-r">“创建报告”</a> · <a href="#vygruzit">“上传报告”</a> · <a href="#files">程序文件</a> · <a href="#report">报告</a></p>
+
+<h2 id="settings">9. 设置 <a class="perma" href="#settings" aria-label="本节链接">#</a></h2>
+<figure><img src="img/settings_page.png" alt=""><figcaption>“设置”页面。</figcaption></figure>
+<table>
+<tr><th>参数</th><th>取值</th><th>生效时机</th></tr>
+<tr><td>语言</td><td>English、中文、Русский</td><td>立即</td></tr>
+<tr><td>主题</td><td>深色、浅色、跟随系统</td><td>立即</td></tr>
+<tr><td>界面大小</td><td>与系统一致、125 %、150 %、175 %、200 %</td><td>立即</td></tr>
+<tr><td>色彩分析仪通道</td><td>0–99；仅在分析仪已连接时可编辑</td><td>“保存”</td></tr>
+<tr><td>测量速度</td><td>Slow、Fast、Auto</td><td>“保存”，之后在零点校准时</td></tr>
+<tr><td>同步模式</td><td>NTSC、PAL、EXT、UNIV、INT、MANUAL</td><td>“保存”，之后在零点校准时</td></tr>
+</table>
+<h3 id="yazyk">语言 <a class="perma" href="#yazyk" aria-label="本节链接">#</a></h3>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/language_switch.png" data-src="video/language_switch.mp4" width="687" height="375"></video><div class="pbar" title="点击跳转"><i></i></div></div><figcaption>即时切换语言：English → 中文 → Русский。语言标签是双语的，因此无论当前使用哪种语言都能找到它。</figcaption></figure>
+<p>中文界面使用 Microsoft YaHei UI 字体和更大的标签，以便于辨认汉字。</p>
+<h3 id="tema">主题 <a class="perma" href="#tema" aria-label="本节链接">#</a></h3>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/theme_switch.png" data-src="video/theme_switch.mp4" width="825" height="289"></video><div class="pbar" title="点击跳转"><i></i></div></div><figcaption>在深色和浅色主题之间切换。“跟随系统”遵循 Windows 主题（在启动时和选择该模式时读取）。标题栏在两种主题下都保持深色。</figcaption></figure>
+<h3 id="razmer-interfeysa">界面大小 <a class="perma" href="#razmer-interfeysa" aria-label="本节链接">#</a></h3>
+<p>立即更改窗口、页面和对话框的大小，无需重启；在 Windows 缩放的基础上叠加。窗口双向跟随大小变化：放大时变大，恢复为较小值时缩小（已最大化的窗口不受影响）。如果在所选大小下窗口放不进屏幕的工作区，界面会按比例缩小，并在列表右侧出现黄色警告“屏幕太小，无法使用此大小：界面已缩小以适应屏幕”。下拉列表、右键菜单和提示都按同样的大小绘制。</p>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/interface_scale.png" data-src="video/interface_scale.mp4" width="960" height="570"></video><div class="pbar" title="点击跳转"><i></i></div></div><figcaption>界面大小：125 % → 150 % → 200 % → “与系统一致”。在 150 % 和 200 % 时，窗口抵达屏幕工作区的边界，并出现警告。</figcaption></figure>
+<h3 id="kanal-skorost-i-sinhronizaciya">通道、速度与同步 <a class="perma" href="#kanal-skorost-i-sinhronizaciya" aria-label="本节链接">#</a></h3>
+<ul>
+<li><b>通道</b> (0–99) 是探头的校准通道编号；按探头序列号保存在 <code>analyzers.json</code> 注册表中。</li>
+<li><b>测量速度</b>：
+<ul>
+<li><b>Slow</b>（默认）——仪器重复多次快速测量并取平均：重复性最好，尤其是在低亮度时（黑点 0）；测量耗时较长。</li>
+<li><b>Fast</b>——测量时间最短，但低亮度时重复性较差。</li>
+<li><b>Auto</b>——仪器根据亮度自动选择模式；制造商称其适合日常使用。</li>
+</ul></li>
+<li><b>同步模式</b>根据屏幕的扫描频率设定积分时间：
+<ul>
+<li><b>UNIV</b>（默认）——积分 100 ms，无需知道屏幕频率；适用于频率未知的情况。背光采用 PWM 调光时，数值的离散可能更大。</li>
+<li><b>NTSC</b> (59.94 Hz) 和 <b>PAL</b> (50 Hz)——适用于具有此扫描频率的屏幕。</li>
+<li><b>INT</b>——扫描频率已知，手动输入（频率字段：CA-310 和 CA-210 — 40–200 Hz，CA-410 和 CA-510 — 0.5–240 Hz）。</li>
+<li><b>EXT</b>——与送入分析仪的屏幕垂直同步信号同步。</li>
+<li><b>MANUAL</b>（仅 CA-410 和 CA-510；CA-510 的范围文档中未确认）——手动设定积分时间，4–4000 ms；对于 LCD 屏幕，建议取两个帧周期的整数倍时间。</li>
+</ul>
+已连接的分析仪不支持的模式会被替换为 UNIV，并在日志中记录。</li>
+</ul>
+<p>各模式的说明依据柯尼卡美能达的 CA-410、CA-510、CA-310 和 CA-210 手册。</p>
+<figure><img src="img/settings_sync_list.png" alt=""><figcaption>同步模式。</figcaption></figure>
+<figure><img src="img/settings_sync_int.png" alt=""><figcaption>选择 INT 时会出现频率字段。</figcaption></figure>
+<h3 id="sohranit-i-sbrosit">保存与恢复默认 <a class="perma" href="#sohranit-i-sbrosit" aria-label="本节链接">#</a></h3>
+<p>“保存” (<kbd>Ctrl</kbd>+<kbd>S</kbd>) 写入通道、速度和同步模式；“恢复默认”将速度恢复为 Slow、同步恢复为 UNIV（之后需要保存）。语言、主题和界面大小立即生效，不受这两个按钮影响。</p>
+<div class="pair">
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/settings_save.png" data-src="video/settings_save.mp4" width="325" height="80"></video><div class="pbar" title="点击跳转"><i></i></div></div><figcaption>“已保存”。</figcaption></figure>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/settings_reset.png" data-src="video/settings_reset.mp4" width="325" height="80"></video><div class="pbar" title="点击跳转"><i></i></div></div><figcaption>“已重置”。</figcaption></figure>
+</div>
+
+<!-- ============================================================ -->
+<p class="see"><b>另见：</b><a href="#yazyk">语言</a> · <a href="#tema">主题</a> · <a href="#razmer-interfeysa">界面大小</a> · <a href="#kanal-skorost-i-sinhronizaciya">通道、速度、同步</a></p>
+
+<h2 id="display">10. 屏幕缩放与窗口大小 <a class="perma" href="#display" aria-label="本节链接">#</a></h2>
+<ul>
+<li>程序支持 <b>Per-Monitor DPI</b>：按其所在显示器的缩放比例绘制，移到另一台显示器时会重新绘制，而不是由系统拉伸。</li>
+<li>窗口启动时为 1100×600“逻辑”像素，但不超过显示器的工作区。在 200 % 缩放的 Full HD 屏幕上，剩余 960×520，页面会按比例缩小，而不会超出屏幕。</li>
+<li>如果缩放过大，请减小“<a href="#razmer-interfeysa">界面大小</a>”或 Windows 缩放比例。</li>
+</ul>
+
+<!-- ============================================================ -->
+<p class="see"><b>另见：</b><a href="#attempts">点位的测量次数</a> · <a href="#spec">“规格”面板</a> · <a href="#tv">“TV”模式</a> · <a href="#sozdat-otchet-ctrl-r">“创建报告”按钮</a></p>
+
+<h2 id="report">11. Report Generator <a class="perma" href="#report" aria-label="本节链接">#</a></h2>
+<p>Report Generator 由 Screen Checker 的“创建报告”按钮启动，独立运行，不需要检验员做任何操作。其结果是一个 HTML 文件，可在任何浏览器中打开，并可打印为 PDF（A4，带页码，保留颜色）。</p>
+<h3 id="chto-v-otchete">报告内容 <a class="perma" href="#chto-v-otchete" aria-label="本节链接">#</a></h3>
+<figure><img src="img/report_main.png" alt=""><figcaption>标题（配置、日期、带通道的色度计）、“Main Test Results”表（每项指标的实际值与预期的最小/典型/最大值以及状态）和“Color Coordinates”。此处及下文均为同一配置的 10 台电视组成的一批；SN555007 的对比度低于最小值，红色 (x) 高于最大值，原因列在“Fails description”中。配置中只设定了部分指标，其余指标不出现在报告中。</figcaption></figure>
+<ul>
+<li><b>Fails description</b>——每个不合格参数的原因表。</li>
+<li><b>Color Coordinates</b>——红、绿、蓝、中心点的坐标。</li>
+<li><b>Color Gamut Plot</b>——CIE 图，含 NTSC、sRGB、DCI-P3、Rec.2020、设备以及规格的三角形（用复选框开关）。</li>
+<li><b>Device reports</b>——每台设备一行：序列号按最差结果高亮（红色为严重，黄色为低于典型值）。</li>
+<li><b>Repeated measurements</b>——如果点位被重复测量，则出现此部分。</li>
+<li><b>源数据</b>——报告本身（HTML 以及由它打印的 PDF）中不可见地嵌入了其所依据的测量文件和设备规格。它们用于分析有争议的情况：Report Generator 仓库中的脚本 <code>tools/extract_report_data.py</code> 会将它们还原到文件夹 <code>&lt;报告名&gt;_source/</code> 中（<code>data/&lt;序列号&gt;.json</code> 和规格 YAML）。对于 PDF，需要 <code>pypdf</code> 包。这不影响报告的外观。</li>
+</ul>
+<figure><img src="img/report_gamut.png" alt=""><figcaption>色域图。</figcaption></figure>
+<figure><img src="img/report_devices.png" alt=""><figcaption>各设备的表格：每台电视一行。红色高亮的是 SN555007（对比度低于最小值），黄色为低于典型值的数值：SN555007 和 SN555009 的亮度，SN555010 的均匀性。</figcaption></figure>
+<h3 id="povtornye-izmereniya">重复测量 <a class="perma" href="#povtornye-izmereniya" aria-label="本节链接">#</a></h3>
+<p>对每个被重复测量的点位，会绘制带有规格区域（在范围内 / 低于典型值或接近界限 / 超出最小–最大）的数值轴，各次测量带有编号，并圈出最佳的一次——报告据此计算。该点位会给出结果：<b>Fixed</b>（第一次有备注，最佳一次没有）、<b>Improved</b>（优于第一次）、<b>No effect</b>（第一次即最佳）。顶部是计数：有重复测量的设备数、点位数、已修复的点位数、平均亮度提升。</p>
+<figure><img src="img/report_attempts.png" alt=""><figcaption>同一批的“Repeated measurements”部分：10 个样品中有 8 个的部分点位被重复测量。SN555003 的白色以及 SN555002、SN555004 和 SN555008 的红色通过重复测量得到修复 (Fixed)；SN555007 的红色有所改善，但仍超出公差 (Improved, still fail)。</figcaption></figure>
+<h3 id="pravila-proverki">检查规则 <a class="perma" href="#pravila-proverki" aria-label="本节链接">#</a></h3>
+<p>检查规则（典型值的公差、电视、企业设备和个别配置的例外、取整方式）属于公司内部规则。它们描述在 sct-report-generator 仓库的 <code>docs/validation_exceptions.md</code> 中。</p>
+<!-- ============================================================ -->
+<h2 id="nc">12. Nextcloud CLI <a class="perma" href="#nc" aria-label="本节链接">#</a></h2>
+<p>控制台程序 <code>Nextcloud CLI.exe</code>；检验员通过“上传报告”按钮启动它。账号信息取自 <code>.env</code> 文件（键名 <code>NC_*_QC</code>，<a href="#env">配置方法</a>）。输出为 UTF-8。</p>
+<table>
+<tr><th>命令</th><th>作用</th></tr>
+<tr><td><code>upload -l &lt;文件&gt; -r &lt;路径&gt;</code></td><td>将文件上传到服务器</td></tr>
+<tr><td><code>download -r &lt;路径&gt; -l &lt;文件&gt;</code></td><td>下载文件</td></tr>
+<tr><td><code>list -r &lt;路径&gt;</code></td><td>递归列出文件夹中的文件</td></tr>
+<tr><td><code>download-dir -r &lt;路径&gt; -l &lt;文件夹&gt; -j 10</code></td><td>并行下载文件夹（默认 5 个线程）</td></tr>
+</table>
+<p>如果上传失败，Screen Checker 的日志中会出现 CLI 的输出及退出代码。</p>
+
+<!-- ============================================================ -->
+<p class="see"><b>另见：</b><a href="#vygruzit">“上传报告”按钮</a> · <a href="#files">文件和文件夹</a> · <a href="#trouble">问题与解决</a></p>
+
+<h2 id="updater">13. SCT Updater <a class="perma" href="#updater" aria-label="本节链接">#</a></h2>
+<p>Updater 从 Nextcloud 服务器更新整个套件，在班次开始时使用。</p>
+<ul>
+<li>将已安装的版本与服务器清单比较，并提示安装新版本；新版本可能先发布到 <code>dev</code> 通道（标题中显示 <code>[DEV]</code>），再发布到主通道。</li>
+<li>更新自身；如果无法替换，会显示错误，而不是反复重启。</li>
+<li>同步<b>设备配置</b>（<code>config/device_configs</code>，包括嵌套文件夹；以“_”开头的文件夹会被跳过）。</li>
+<li>对于单独的文件，只下载有变化的部分，并行下载。</li>
+<li>识别被重新构建的版本（“Rebuilt”）并提示重新安装。</li>
+<li>如果文件被占用，显示“Application in use”对话框：“Yes”关闭该程序并继续更新，“No”取消更新。</li>
+<li>没有正确的 <code>.env</code> 时，启动时关闭，不会访问服务器（<a href="#env">配置 <code>.env</code></a>）。</li>
+<li>日志为 <code>logs/sct_updater.log</code>（保留最近几次运行）。</li>
+</ul>
+<h3 id="upd-pervaya">在工位上首次安装 <a class="perma" href="#upd-pervaya" aria-label="本节链接">#</a></h3>
+<ol>
+<li>安装 .NET 8 Desktop Runtime，以及分析仪的驱动（CA-410 用 CA-S40，CA-310 用 CA-SDK；见“系统要求”）。</li>
+<li>创建一个有写入权限的套件文件夹，将 <code>Updater.exe</code> 和 <code>.env</code> 文件放入其中（<a href="#env">如何配置</a>）。</li>
+<li>运行 <code>Updater.exe</code>：所有模块都显示为“Not Installed”，带有“Install”按钮，“Device configs”也是“Install”。</li>
+<li>点击“Update all”：Updater 会将模块和配置下载并解压到同一文件夹。完成后所有行都显示灰色的“✔”，文件夹中会出现 <code>Screen Checker.exe</code>、<code>Report Generator.exe</code>、<code>Nextcloud CLI.exe</code> 和 <code>config/device_configs</code>。</li>
+<li>运行 <code>Screen Checker.exe</code>，然后进行零点校准（第 4 节）。</li>
+</ol>
+<figure><img src="img/upd_fresh.png" alt=""><figcaption>首次启动：未安装任何内容，所有行都有绿色的“Install”按钮。</figcaption></figure>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/upd_install_all.png" data-src="video/upd_install_all.mp4" width="894" height="605"></video><div class="pbar" title="点击跳转"><i></i></div></div><figcaption>首次安装时的“Update all”：配置和模块依次安装。</figcaption></figure>
+<h3 id="upd-okno">Updater 窗口 <a class="perma" href="#upd-okno" aria-label="本节链接">#</a></h3>
+<p>Updater 的界面是英文的，本手册中按钮和对话框的名称与程序中一致。只有一个窗口。表格显示每个模块的已安装版本和可用版本；右侧有两个按钮：“⟳”为重新安装，“Update” / “Install”为更新或安装（绿色），灰色的“✔”表示模块已是最新。第一行是“Device configs”：它没有版本号，当 <code>config/device_configs</code> 中的文件数与服务器上的不同时，按钮可用。底部是状态栏、下载进度指示器以及“Check updates”（重新检查）和“Update all”（更新所有需要更新的内容）按钮。</p>
+<figure><img src="img/upd_checked.png" alt=""><figcaption>检查后的窗口：“Device configs”和“Report Generator”已过期，“Nextcloud CLI”未安装，“Screen Checker”落后一个版本。版本号仅作示例，截图是在测试服务器上拍摄的。</figcaption></figure>
+<h3 id="upd-obnovlenie">更新模块 <a class="perma" href="#upd-obnovlenie" aria-label="本节链接">#</a></h3>
+<p>行内的按钮更新单个模块，“Update all”依次更新所有模块。对于由单独文件组成的模块，只下载有变化的文件；对于压缩包，则下载整个压缩包；进度显示在指示器中，文件名显示在状态栏中。下载期间按钮不可用。</p>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/upd_update_one.png" data-src="video/upd_update_one.mp4" width="894" height="605"></video><div class="pbar" title="点击跳转"><i></i></div></div><figcaption>更新单个模块：“Screen Checker”只补下载有变化的文件。</figcaption></figure>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/upd_update_all.png" data-src="video/upd_update_all.mp4" width="894" height="605"></video><div class="pbar" title="点击跳转"><i></i></div></div><figcaption>“Update all”：先是配置，然后是“Nextcloud CLI”和“Report Generator”；最后所有行都显示“✔”。</figcaption></figure>
+<figure><img src="img/upd_uptodate.png" alt=""><figcaption>全部已更新：按钮为灰色。再次点击“Update all”不会启动任何操作。</figcaption></figure>
+<figure><img src="img/upd_dlg_nothing.png" alt=""><figcaption>如果没有可更新的内容，Updater 会显示“Nothing to do”对话框。</figcaption></figure>
+<h3 id="upd-pereustanovka">重新安装 <a class="perma" href="#upd-pereustanovka" aria-label="本节链接">#</a></h3>
+<p>“⟳”按钮会删除模块的本地文件并重新下载；对于“Device configs”，会删除所有本地配置并重新下载。在此之前，Updater 会打开“Confirm Re-install”对话框：“Yes”继续，“No”取消。</p>
+<figure><img src="img/upd_dlg_reinstall.png" alt=""><figcaption>确认重新安装模块。</figcaption></figure>
+<figure><img src="img/upd_dlg_reinstall_configs.png" alt=""><figcaption>确认重新安装设备配置。</figcaption></figure>
+<h3 id="upd-osobye">特殊情况 <a class="perma" href="#upd-osobye" aria-label="本节链接">#</a></h3>
+<p><b>被重新构建的软件包。</b>如果服务器上的软件包被替换但版本号没变，检查时 Updater 会打开“Package rebuilt”对话框（“Reinstall them now?”）：“Yes”重新安装这些模块，“No”推迟；此时该模块保留绿色的“Rebuilt”按钮。</p>
+<figure><img src="img/upd_dlg_rebuilt.png" alt=""><figcaption>检测到被重新构建的软件包时的提示。</figcaption></figure>
+<figure><img src="img/upd_rebuilt.png" alt=""><figcaption>拒绝重新安装：该模块以“Rebuilt”按钮标记。</figcaption></figure>
+<p><b>应用程序被占用。</b>如果需要替换的文件正被该模块正在运行的程序使用，Updater 会提示关闭该程序并继续（“Yes”）或取消更新（“No”）。</p>
+<figure><img src="img/upd_dlg_inuse.png" alt=""><figcaption>模块文件被占用时的提示。</figcaption></figure>
+<p><b>更新 Updater 自身。</b>如果服务器上有新版本的 Updater，则不会检查其他模块：Updater 显示“Update Required”对话框（“OK”），下载新版本并重新启动；重启后标题中显示新版本。如果文件替换失败，不会再次重启，而是出现带日志指引的“Self-update failed”对话框。</p>
+<figure><img src="img/upd_dlg_selfupdate.png" alt=""><figcaption>需要更新 Updater 的提示。</figcaption></figure>
+<figure><img src="img/upd_selfupdated.png" alt=""><figcaption>重启后：标题中显示新版本，其他模块已检查。</figcaption></figure>
+<figure><img src="img/upd_dlg_selfupdate_failed.png" alt=""><figcaption>文件未被替换：更新不会重复，请将日志 <code>logs\sct_updater.log</code> 和 <code>logs\sct_updater.1.log</code> 发给开发人员。</figcaption></figure>
+<p><b>无法连接服务器，或没有 <code>.env</code>。</b></p>
+<figure><img src="img/upd_dlg_offline.png" alt=""><figcaption>服务器不可用：显示原因和清单地址。</figcaption></figure>
+<figure><img src="img/upd_dlg_noenv.png" alt=""><figcaption>Updater 旁边没有 <code>.env</code> 文件：程序关闭，不访问服务器。</figcaption></figure>
+
+
+<!-- ============================================================ -->
+<h2 id="files">14. 文件与工作日志 <a class="perma" href="#files" aria-label="本节链接">#</a></h2>
+<table>
+<tr><th>文件或文件夹（位于 <code>Screen Checker.exe</code> 旁边）</th><th>内容</th></tr>
+<tr><td><code>appsettings.json</code></td><td>语言、主题、界面大小、速度、同步</td></tr>
+<tr><td><code>analyzers.json</code></td><td>每个探头序列号最近一次确认的通道</td></tr>
+<tr><td><code>config/device_configs</code></td><td>机型规格（由 Updater 同步）</td></tr>
+<tr><td><code>data</code></td><td>设备的测量结果 (<code>&lt;SN&gt;.json</code>)</td></tr>
+<tr><td><code>results</code></td><td>HTML 报告</td></tr>
+<tr><td><code>report_archive</code>、<code>uploaded_reports</code></td><td>会话压缩包：待上传的和已上传的</td></tr>
+<tr><td><code>logs/app_YYYYMMDD_HHMMSS.log</code></td><td>程序的工作日志（最近 10 次运行）</td></tr>
+</table>
+<p><b>工作日志</b>始终在记录：每个事件一行并带时间——鼠标和按键、点击、选择、窗口、每次状态变化、每次服务调用（含参数、结果和耗时）、命令、未处理的错误。您输入的文本<b>不会被记录</b>，只记录其长度。第一行是版本、Windows 和文件夹。报告问题时，请附上所需的文件。</p>
+<p>在测量 JSON 中，数值按分析仪给出的原样保存（最多十位），不做取整；无穷大的值（CA-410 上饱和色的色温）记为 <code>null</code>。如果探头设置了用户自定义的通道名称，则保存为 <code>ChannelName</code>。</p>
+
+<h3 id="env">.env 文件：Nextcloud 账号信息 <a class="perma" href="#env" aria-label="本节链接">#</a></h3>
+<p>Updater 和 Nextcloud CLI 使用 <code>.env</code> 文件中的账号连接 Nextcloud 服务器。该文件在每个工位上创建一次，并与套件中的程序放在一起。</p>
+<ul>
+<li><b>存放位置。</b>在 <code>Updater.exe</code> 所在的文件夹中（Updater 只读取这个文件）。如果 Updater 位于套件文件夹中、与 <code>Screen Checker.exe</code> 并列，Nextcloud CLI 也会使用同一个文件：它从自己所在的文件夹向上查找 <code>.env</code>（<code>apps\nextcloud_cli</code>），并且环境变量中设置的值优先于文件。</li>
+<li><b>格式。</b>普通文本文件，每个键一行：<code>键名=值</code>。值两边不需要引号；值写到行尾，末尾不要有空格。</li>
+<li><b>数值从哪里来。</b>地址是 Nextcloud 服务器地址，不带路径 (<code>https://…</code>)。用户名是对 <code>SCT/Updater</code> 文件夹有访问权限（读取）、对报告文件夹有访问权限（写入）的账号。密码是在 Nextcloud 中创建的“应用密码”（设置 → 安全 → 应用密码），而不是登录密码；它可以单独撤销，无需更改主密码。</li>
+</ul>
+<table>
+<tr><th>键名</th><th>读取者</th><th>值</th></tr>
+<tr><td><code>NC_SERVER_URL_QA</code></td><td>Updater</td><td>服务器地址</td></tr>
+<tr><td><code>NC_USER_QA</code></td><td>Updater</td><td>用户名</td></tr>
+<tr><td><code>NC_PASSWORD_QA</code></td><td>Updater</td><td>应用密码</td></tr>
+<tr><td><code>NC_CHANNEL</code></td><td>Updater</td><td>可选。<code>dev</code> 为测试更新通道（窗口标题中会出现 <code>[DEV]</code>）；不设置则使用主通道</td></tr>
+<tr><td><code>NC_SERVER_URL_QC</code>、<code>NC_USER_QC</code>、<code>NC_PASSWORD_QC</code></td><td>Nextcloud CLI</td><td>用于上传报告的相同内容</td></tr>
+</table>
+<pre><code>NC_SERVER_URL_QA=https://nextcloud.example.com
+NC_USER_QA=sct_user
+NC_PASSWORD_QA=xxxxx-xxxxx-xxxxx-xxxxx-xxxxx
+NC_SERVER_URL_QC=https://nextcloud.example.com
+NC_USER_QC=sct_user
+NC_PASSWORD_QC=xxxxx-xxxxx-xxxxx-xxxxx-xxxxx</code></pre>
+<p><b>如何在其他工位上配置或更换账号。</b></p>
+<ol>
+<li>将 <code>.env</code> 文件复制到新工位上 <code>Updater.exe</code> 所在的文件夹，或按上面的示例创建。</li>
+<li>如果更换账号，请同时修改两组键（QA 和 QC）。Updater 在启动时读取该文件：请重启它。Nextcloud CLI 在每次上传时读取该文件，无需重启。</li>
+<li>验证：运行 Updater。如果显示了更新信息，说明 QA 的键正确；然后保存一台测试设备、创建报告并点击“上传报告”——Screen Checker 的日志中不应出现 CLI 错误。</li>
+</ol>
+<p>该文件包含密码：不要通过邮件发送，也不要放入共享文件夹和代码仓库。如果没有该文件，Updater 在启动时会关闭并提示“<code>.env file not found</code>”；如果数值错误或服务器不可用，则提示“Could not check for updates”并给出清单地址（见第 13 节）。</p>
+<h3 id="server">服务器上的结构 <a class="perma" href="#server" aria-label="本节链接">#</a></h3>
+<p>套件的所有数据都位于 <code>.env</code> 中账号的存储空间的 <code>SCT</code> 文件夹中。<code>.env</code> 中的地址不带路径；其余部分由程序自行补全。</p>
+<pre><code>SCT/
+├─ Updater/                        Updater 下载的内容
+│  ├─ suite_manifest.json          各模块及其最新版本
+│  ├─ versions/&lt;模块&gt;/              版本清单和软件包文件
+│  ├─ device_configs/              机型规格（含订单子文件夹）
+│  └─ runtime/                     Python 及 Python 模块所需的库
+└─ &lt;设备&gt;/&lt;订单&gt;/&lt;日期&gt;/          由“上传报告”上传的报告</code></pre>
+<ul>
+<li><b><code>suite_manifest.json</code></b>——带有最新版本的模块列表。主列表在 <code>products</code> 键中；可选的 <code>dev</code> 键设定测试通道的列表（<code>NC_CHANNEL=dev</code>）。如果 <code>dev</code> 为空或不存在，测试通道使用主列表。</li>
+<li><b><code>versions</code></b>——对于模块的每个版本，有一个清单 <code>&lt;模块&gt;/&lt;模块&gt;_&lt;版本&gt;.json</code>（含软件包模式和文件哈希），以及存放文件本身的文件夹（一个 <code>.zip</code> 压缩包或若干单独的文件）。Updater 根据哈希只下载有变化的内容，并能发现被重新构建的软件包。</li>
+<li><b><code>device_configs</code></b>——<code>config/device_configs</code> 文件夹的副本：<code>.yaml</code> 文件和订单子文件夹 (<code>CH28</code>)。Updater 比较服务器与本地的文件数量，不一致时提示“Update”；名称以“_”开头的文件夹会被忽略。</li>
+<li><b>报告。</b>“上传报告”从 <code>report_archive</code> 取出压缩包；压缩包名称 <code>&lt;设备&gt;_&lt;订单&gt;_&lt;YYYYMMDD&gt;_&lt;HHMM&gt;.zip</code> 决定文件夹：设备是配置名称中最后一个“_”之前的全部内容，订单是其后的部分（如果没有“_”，则为 <code>General</code> 文件夹），日期是时间戳的前八位数字。例如，<code>SDF-55UQ7000MBAC_CH28_20261203_1033.zip</code> 会进入 <code>SCT/SDF-55UQ7000MBAC/CH28/20261203/</code>；同名的 HTML 报告会放在它旁边。</li>
+</ul>
+<p>模块版本的发布方法见 sct-updater 仓库：工具 <code>tools/release/app_release.py</code>，说明文档 <code>docs/release-setup.md</code> 和 <code>docs/module-release.md</code>。该工具将软件包上传到 <code>versions</code> 和 <code>runtime</code>（缺少的文件夹会自动创建）；使用 <code>--promote</code> 参数时，会切换 <code>suite_manifest.json</code> 中已列出的产品的当前版本。</p>
+
+<!-- ============================================================ -->
+<h2 id="trouble">15. 问题与解决 <a class="perma" href="#trouble" aria-label="本节链接">#</a></h2>
+<table>
+<tr><th>提示信息</th><th>原因与处理</th></tr>
+<tr><td>连接失败。请尝试重新启动色彩分析仪</td><td>与分析仪失去连接。检查 USB 和电源，重新校准。</td></tr>
+<tr><td>零点校准失败：探头受到光照</td><td>CA-410：将探头移离屏幕和光源。CA-310：将探头旋环转到 0-CAL 位置。</td></tr>
+<tr><td>检查探头！可能需要将模式从 0-CAL 更改为 MEAS</td><td>CA-310 校准后，将旋环转回测量位置 (MEAS)。</td></tr>
+<tr><td>未找到分析仪</td><td>检查 USB 线和电源；是否已安装 CA-S40（针对 CA-410）。</td></tr>
+<tr><td>分析仪端口被其他程序占用</td><td>关闭其他使用分析仪的程序。</td></tr>
+<tr><td>无同步信号</td><td>检查“设置”中的同步模式以及与屏幕的连接。</td></tr>
+<tr><td>注意：测得的亮度 Lv 过低</td><td>探头被遮住或处于 0-CAL：检查位置并重新测量。</td></tr>
+<tr><td>黑色亮度意外偏高，请检查色彩分析仪位置</td><td>探头不在暗点上，或者有杂散光照到屏幕。</td></tr>
+<tr><td>请输入正确的序列号（仅限拉丁字母和数字）</td><td>删除非法字符。</td></tr>
+<tr><td>请先进行零点校准！</td><td>执行“零点校准”后重新测量。</td></tr>
+<tr><td>规格检查不可用：…</td><td>在“规格”面板中：找不到 Report Generator 或它没有响应；请用 Updater 更新套件。</td></tr>
+<tr><td>“创建报告”按钮变红（“失败”）</td><td>Report Generator 没有正常结束。检查 <code>data</code> 中是否有测量文件，并查看程序日志。如果报告是按别的规格生成的，请检查配置名称（“创建配置”一节）。</td></tr>
+<tr><td>“创建报告”按钮以琥珀色闪烁（“无数据”）</td><td>没有保存任何内容：请先点击“保存结果”。</td></tr>
+<tr><td>“上传报告”按钮变红（“失败”）</td><td>日志中有 Nextcloud CLI 的输出及退出代码。检查 <code>.env</code>（<code>NC_*_QC</code> 键）、网络和账号权限（第 14 节）。</td></tr>
+<tr><td>“上传报告”按钮以琥珀色闪烁（“无新报告”）</td><td>没有等待上传的报告：请先创建报告。</td></tr>
+<tr><td>菜单中没有新配置</td><td>文件必须位于 <code>config/device_configs</code>；菜单在启动时读取，请重启 Screen Checker。</td></tr>
+<tr><td>Updater：“.env Error”</td><td><code>Updater.exe</code> 旁边没有 <code>.env</code> 文件（第 14 节）。</td></tr>
+<tr><td>Updater：“Could not check for updates”</td><td>服务器不可用，或 <code>.env</code> 中的地址和账号信息有误；提示中给出了清单地址。</td></tr>
+<tr><td>Updater：“Task Failed”</td><td>某个模块没有更新；原因见对话框文字和 <code>logs/sct_updater.log</code>。关闭套件中的程序后重试。</td></tr>
+<tr><td>Updater：“Self-update failed”</td><td>Updater 的文件没有被替换；更新不会重复。请将 <code>logs\sct_updater.log</code> 和 <code>logs\sct_updater.1.log</code> 发给开发人员。</td></tr>
+<tr><td>窗口超出屏幕</td><td>减小“界面大小”或 Windows 缩放比例（第 <a href="#display">10</a> 节）。</td></tr>
+</table>
+<p>分析仪的其他错误会附带清楚的说明和括号中的代码一并显示。联系技术支持时，请提供程序版本（在窗口标题中）和分析仪型号，并附上 <code>logs</code> 中的文件。</p>
+
+<!-- ============================================================ -->
+<p class="see"><b>另见：</b><a href="#points">测量点位</a> · <a href="#sohranit-ctrl-s">保存</a> · <a href="#sozdat-otchet-ctrl-r">报告</a> · <a href="#settings">设置</a></p>
+
+<h2 id="keys">16. 快捷键 <a class="perma" href="#keys" aria-label="本节链接">#</a></h2>
+<table>
+<tr><th>按键</th><th>操作</th></tr>
+<tr><td><kbd>1</kbd>…<kbd>9</kbd>、<kbd>R</kbd>、<kbd>G</kbd>、<kbd>B</kbd>、<kbd>W</kbd>、<kbd>0</kbd></td><td>测量点位（“测量”页面）</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>保存结果 / 保存设置（在“设置”页面）</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>R</kbd></td><td>创建报告</td></tr>
+<tr><td>序列号字段中的 <kbd>Enter</kbd></td><td>应用该编号</td></tr>
+</table>
+
+<p class="sub" style="margin-top:60px">文档版本：1.5.1 · 构建日期 2026-12-03</p>
+</main>
+<script>
+(function(){
+  var vids=[].slice.call(document.querySelectorAll('.vid video'));
+  function fill(v){var i=v.parentNode.querySelector('.pbar i');if(v.duration)i.style.width=(v.currentTime/v.duration*100)+'%';}
+  function tick(){vids.forEach(function(v){if(!v.paused)fill(v);});requestAnimationFrame(tick);}
+  requestAnimationFrame(tick);
+  function play(v){v.play().then(function(){v.parentNode.classList.remove('paused');}).catch(function(){});}
+  function stop(v){v.pause();}
+  vids.forEach(function(v){
+    var box=v.parentNode;
+    box.addEventListener('click',function(e){
+      if(e.target.closest('.pbar')){var r=box.querySelector('.pbar').getBoundingClientRect();
+        if(!v.src)v.src=v.dataset.src;
+        var go=function(){v.currentTime=(e.clientX-r.left)/r.width*v.duration;fill(v);};
+        if(v.readyState>0)go();else v.addEventListener('loadedmetadata',go,{once:true});return;}
+      if(v.paused){v.dataset.hold='';if(!v.src)v.src=v.dataset.src;play(v);}
+      else{v.dataset.hold='1';stop(v);box.classList.add('paused');}
+    });
+  });
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){
+    var v=e.target;
+    if(e.isIntersecting){
+      if(v.dataset.hold)return;
+      if(!v.src)v.src=v.dataset.src;
+      try{v.currentTime=0;}catch(x){}
+      play(v);
+    }else{stop(v);}
+  });},{threshold:0.7});
+  vids.forEach(function(v){io.observe(v);});
+})();
+</script>
+</body>
+</html>

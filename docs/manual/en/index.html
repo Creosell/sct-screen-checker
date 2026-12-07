@@ -1,0 +1,783 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screen Check Tool — User manual</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--acc:#6a3fb5;--side:#f6f8fa;--code:#eff1f3;--ok:#1a7f37;--warn:#9a6700;--err:#cf222e;--note:#ddf4ff;--notel:#0969da;--todo:#fff8c5}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#30363d;--acc:#b392f0;--side:#151b23;--code:#1f2630;--ok:#3fb950;--warn:#d29922;--err:#f85149;--note:#0c2d4d;--notel:#58a6ff;--todo:#3b2e00}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Segoe UI",system-ui,sans-serif}
+nav{position:fixed;inset:0 auto 0 0;width:290px;overflow:auto;background:var(--side);border-right:1px solid var(--line);padding:20px 16px}
+nav h2{font-size:15px;margin:0 0 12px}
+nav a{display:block;color:var(--fg);text-decoration:none;padding:3px 8px;border-radius:6px;font-size:14px}
+nav a:hover{background:var(--line)}
+nav a.l3{padding-left:36px;color:var(--mut);font-size:12.5px}
+nav a.l2{padding-left:22px;color:var(--mut);font-size:13px}
+main{margin-left:290px;max-width:1000px;padding:32px 40px 120px}
+main a{color:var(--acc)}
+h1{font-size:32px;margin:0 0 4px}h2{font-size:26px;margin:56px 0 12px;padding-top:12px;border-top:1px solid var(--line)}
+h3{font-size:19px;margin:32px 0 8px}h4{font-size:16px;margin:20px 0 4px}
+.sub{color:var(--mut);margin:0 0 24px}
+figure{margin:16px 0 24px;padding:0}
+figure img{max-width:100%;border:1px solid var(--line);border-radius:8px;display:block}
+figcaption{font-size:13.5px;color:var(--mut);margin-top:6px}
+figure.gif{position:relative;padding-top:26px}
+figure.gif::before{content:"▶ animation";position:absolute;top:0;left:0;background:var(--acc);color:#fff;font:600 11px/1 sans-serif;padding:4px 6px;border-radius:4px;z-index:1}
+.pair{display:grid;grid-template-columns:var(--c,1fr 1fr);gap:16px;align-items:start}
+@media (max-width:1100px){nav{position:static;width:auto;border:0}main{margin:0;padding:20px}.pair{grid-template-columns:1fr}}
+@media (max-width:600px){td code,th code,li code,p code{overflow-wrap:anywhere}table{display:block;overflow-x:auto}}
+table{border-collapse:collapse;margin:12px 0 20px;width:100%;font-size:14.5px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{background:var(--side)}
+code,kbd{background:var(--code);border-radius:4px;padding:1px 5px;font:13.5px Consolas,monospace}
+kbd{border:1px solid var(--line);border-bottom-width:2px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:6px;padding:10px 14px;overflow-x:auto;margin:12px 0 20px}
+pre code{background:none;padding:0}
+.note,.todo,.warn{border-left:4px solid var(--notel);background:var(--note);padding:10px 14px;border-radius:0 6px 6px 0;margin:16px 0}
+.warn{border-color:var(--err);background:color-mix(in srgb,var(--err) 12%,transparent)}
+.todo{border-color:var(--warn);background:var(--todo)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
+.g{background:var(--ok)}.a{background:var(--warn)}.r{background:var(--err)}.n{background:#888}
+.flow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.flow span a{color:inherit;text-decoration:none}.flow span a:hover{text-decoration:underline}
+.flow span{border:1px solid var(--line);background:var(--side);padding:6px 12px;border-radius:20px;font-size:14px}
+.flow i{color:var(--mut);font-style:normal}
+.perma{opacity:0;margin-left:6px;color:var(--mut);text-decoration:none;font-weight:400}
+h2:hover .perma,h3:hover .perma,h4:hover .perma{opacity:1}
+html{scroll-behavior:smooth}
+h2,h3,h4{scroll-margin-top:12px}
+.see{margin:14px 0;padding:8px 12px;background:var(--side);border:1px solid var(--line);border-radius:6px;font-size:14.5px}
+
+.vid{position:relative;display:block;width:fit-content;max-width:100%;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#1e1e21;cursor:pointer}
+.vid video{display:block;max-width:100%;max-height:540px;width:auto;height:auto}
+.vid .pbar{position:relative;height:3px;background:#3a3a3e;cursor:ew-resize}
+.vid .pbar::after{content:"";position:absolute;left:0;right:0;top:-8px;bottom:-4px}
+.vid .pbar i{display:block;height:100%;width:0;background:#b392f0}
+.vid.paused::after{content:"▶";position:absolute;left:50%;top:calc(50% - 4px);transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:20px;line-height:46px;text-align:center}
+</style>
+</head>
+<body>
+<nav>
+<h2>Screen Check Tool</h2>
+<a href="#intro">1. About the suite</a>
+<a class="l2" href="#trebovaniya">Requirements</a>
+<a class="l2" href="#podderzhivaemye-ustroystva">Supported devices</a>
+<a class="l2" href="#harakteristiki">Reported characteristics</a>
+<a class="l3" href="#gamut-groups">Color gamut groups</a>
+<a href="#flow">2. Workflow</a>
+<a href="#window">3. Program window</a>
+<a href="#calib">4. Connection and zero calibration</a>
+<a class="l2" href="#kartochka-analizatora">Analyzer card</a>
+<a class="l2" href="#kanal-zonda">Probe channel</a>
+<a class="l2" href="#oshibki-analizatora">Analyzer errors</a>
+<a href="#device">5. Configuration and serial number</a>
+<a class="l2" href="#vybor-konfiguracii">Choosing a configuration</a>
+<a class="l2" href="#sozdanie-konfiguracii">Creating a configuration</a>
+<a class="l2" href="#seriynyy-nomer">Serial number</a>
+<a href="#measure">6. Measuring points</a>
+<a class="l2" href="#metodika">How a measurement is made</a>
+<a class="l3" href="#pattern-uniformity">Pattern for uniformity</a>
+<a class="l3" href="#pattern-table">What is measured and on what</a>
+<a class="l3" href="#usloviya">Measurement conditions</a>
+<a class="l2" href="#points">Points and hotkeys</a>
+<a class="l2" href="#badges">Remark badges and tooltips</a>
+<a class="l2" href="#reject">Rejected measurements</a>
+<a class="l3" href="#accept-rules">Acceptance rules</a>
+<a class="l3" href="#accept-attempts">What happens on rejection</a>
+<a class="l2" href="#attempts">Attempts</a>
+<a href="#panels">7. Results, Log and Specification</a>
+<a class="l2" href="#results">The “Results” tab</a>
+<a class="l3" href="#sledovanie-za-izmereniem-i-polosy-vniman">Following the measurement and attention strips</a>
+<a class="l2" href="#log">The “Log” tab</a>
+<a class="l2" href="#spec">The “Specification” panel</a>
+<a class="l2" href="#tv">“TV” mode</a>
+<a href="#finish">8. Saving, report and upload</a>
+<a class="l2" href="#sohranit-ctrl-s">Save results (Ctrl+S)</a>
+<a class="l2" href="#ochistit">Clear fields</a>
+<a class="l2" href="#sozdat-otchet-ctrl-r">Create report (Ctrl+R)</a>
+<a class="l2" href="#vygruzit">Upload reports</a>
+<a href="#settings">9. Settings</a>
+<a class="l2" href="#yazyk">Language</a>
+<a class="l2" href="#tema">Theme</a>
+<a class="l2" href="#razmer-interfeysa">Interface size</a>
+<a class="l2" href="#kanal-skorost-i-sinhronizaciya">Channel, speed and sync</a>
+<a class="l2" href="#sohranit-i-sbrosit">Save and Reset to default</a>
+<a href="#display">10. Display scaling and window size</a>
+<a href="#report">11. Report Generator</a>
+<a class="l2" href="#chto-v-otchete">What is in the report</a>
+<a class="l2" href="#povtornye-izmereniya">Repeated measurements</a>
+<a class="l2" href="#pravila-proverki">Validation rules</a>
+<a href="#nc">12. Nextcloud CLI</a>
+<a href="#updater">13. SCT Updater</a>
+<a class="l2" href="#upd-pervaya">First installation</a>
+<a class="l2" href="#upd-okno">The Updater window</a>
+<a class="l2" href="#upd-obnovlenie">Updating modules</a>
+<a class="l2" href="#upd-pereustanovka">Reinstalling</a>
+<a class="l2" href="#upd-osobye">Special cases</a>
+<a href="#files">14. Files and the work log</a>
+<a class="l2" href="#env">The .env file</a>
+<a class="l2" href="#server">Structure on the server</a>
+<a href="#trouble">15. Troubleshooting</a>
+<a href="#keys">16. Hotkeys</a>
+</nav>
+<main>
+
+<h1>Screen Check Tool</h1>
+<p class="sub">User manual · Screen Checker 1.5.1 · English version</p>
+
+<div class="note"><b>How to read this manual.</b> The gray captions under the figures describe what exactly is shown. Figures marked <b>“animation”</b> play by themselves while they are visible on the screen (click a picture to pause and resume): they record only the aspect being described (a tooltip or a button, for example), without the preparation for it. <b>The thin bar under an animation</b> shows the progress of the recording: an empty bar is the start of the demonstration, a full bar is the end; then the animation starts again. Click the bar to rewind. All screenshots were taken in the dark theme on the analyzer simulator, so the values in them are illustrative.</div>
+
+<!-- ============================================================ -->
+<h2 id="intro">1. About the suite <a class="perma" href="#intro" aria-label="Link to this section">#</a></h2>
+<p>Screen Check Tool (SCT) is a set of four programs for checking the color characteristics of LCD displays and TVs with Konica Minolta colorimeters. The inspector measures the points of the screen, the program immediately compares the values with the model's specification, builds a report and sends it to the server.</p>
+<table>
+<tr><th>Program</th><th>Purpose</th><th>When it is used</th></tr>
+<tr><td><b>Screen Checker</b> (<code>Screen Checker.exe</code>)<br><a href="#window">sections 3–10</a></td><td>The main application: analyzer calibration, measurement of the 9 points of the screen as well as the R, G, B, 0 points and (for TVs) W, real-time check against the specification, saving of the results.</td><td>Every device</td></tr>
+<tr><td><b>Report Generator</b> (<code>Report Generator.exe</code>)<br><a href="#report">section 11</a></td><td>Calculates brightness, contrast, uniformity, color gamut and ΔE and builds an HTML report with a CIE diagram. It is started by the “Create report” button. Screen Checker also uses its validation mode during measurements.</td><td>After a series of devices</td></tr>
+<tr><td><b>Nextcloud CLI</b> (<code>Nextcloud CLI.exe</code>)<br><a href="#nc">section 12</a></td><td>Uploads the report archives to the Nextcloud server. It is started by the “Upload reports” button.</td><td>After a report is created</td></tr>
+<tr><td><b>SCT Updater</b> (<code>Updater.exe</code>)<br><a href="#updater">section 13</a></td><td>Installs and updates all programs of the suite and the device configurations from the server.</td><td>At the start of a shift and when a new version is released</td></tr>
+</table>
+
+<h3 id="trebovaniya">Requirements <a class="perma" href="#trebovaniya" aria-label="Link to this section">#</a></h3>
+<ul>
+<li>Windows 10/11 x64, .NET 8 Desktop Runtime.</li>
+<li>The <b>CA-S40</b> package (it contains CA-SDK2 and the USB driver) for the CA-410 and CA-510. For the CA-310 and CA-210, the CA-SDK driver, which is supplied separately.</li>
+<li>A <code>.env</code> file with the Nextcloud credentials (needed by the Updater and for uploading reports): <a href="#env">how to create and set it up</a>.</li>
+</ul>
+<h3 id="podderzhivaemye-ustroystva">Supported devices <a class="perma" href="#podderzhivaemye-ustroystva" aria-label="Link to this section">#</a></h3>
+<p><b>Analyzers.</b> CA-410 and CA-510 (CA-SDK2), CA-310 and CA-210 (CA-SDK, COM). The model is detected during zero calibration, no setup is needed. Confirmed on hardware for the CA-310 and CA-410; the CA-210 and CA-510 use the same interfaces but have not been tested on hardware.</p>
+<p><b>Devices under test.</b> TVs and corporate devices (monitors, laptops). For every model, the <code>config/device_configs</code> folder holds a specification file <code>&lt;configuration&gt;.yaml</code> (in the root or in an order subfolder, for example <code>CH28</code>; the configuration name in the <a href="#vybor-konfiguracii">“Device Configuration”</a> list is the path to the file without the extension). The files are installed and updated by the <a href="#updater">Updater</a>.</p>
+<p>The <code>_CHxx</code> / <code>_ELxx</code> suffix in the name is the order code: one model may have separate specifications for different orders. If there is no file for the configuration, the report is built from <code>configuration_example.yaml</code>, and the check in the “Specification” panel is skipped.</p>
+
+<h3 id="harakteristiki">Reported characteristics <a class="perma" href="#harakteristiki" aria-label="Link to this section">#</a></h3>
+<p>The characteristics are calculated by Report Generator (in validation mode, the <a href="#spec">“Specification”</a> panel shows the same values). In the specification, each of them may have <b>min · typ · max</b> limits; the value is compared with them after rounding to the number of decimals shown in the report. Gamut areas, coverages and ΔE that have no limit at all in the specification are hidden in the summary table of the report (they stay in the per-device report); the other metrics are always shown.</p>
+<table>
+<tr><th>Characteristic</th><th>How it is calculated</th><th>Decimals</th></tr>
+<tr><td><b>Brightness</b>, cd/m²</td><td>Brightness at the <b>W</b> point for TVs and at the center point 5 for other devices.</td><td>0</td></tr>
+<tr><td><b>Uniformity</b>, %</td><td>The lowest brightness among the nine points of the screen (1–9) divided by the highest, × 100. The color points R, G, B, W and 0 do not take part.</td><td>1</td></tr>
+<tr><td><b>Contrast ratio</b></td><td>The brightness of white (TV: W; others: point 5) divided by the brightness of the black point 0. It is not rounded in the calculation; for comparison with the specification it is rounded to an integer.</td><td>0</td></tr>
+<tr><td><b>Black</b>, cd/m²</td><td>The brightness of the black point 0. It is only shown; the specification has no limits for it.</td><td>4</td></tr>
+<tr><td><b>Temperature</b>, K</td><td>The correlated color temperature measured by the analyzer at the center point 5.</td><td>0</td></tr>
+<tr><td><b>ΔE</b> (color uniformity)</td><td>The mean ΔE CIE 2000 between the center (the reference point) and the other eight points of the screen; the lower, the better.</td><td>1</td></tr>
+<tr><td><b>Coordinates</b> x, y</td><td>Of the red (R), green (G), blue (B) and white (W for a TV) points and of the center (5). The specification sets a typical value and a common tolerance <code>Coordinates_tolerance</code>; the min/max limits are the typical value ± the tolerance. The panel has no coordinates: the values are visible in the tooltip of a point button and on the “Results” tab. For non-TV devices, the <code>White_x/y</code> requirements in the report are checked against the coordinates of the center (5).</td><td>3</td></tr>
+<tr><td><b>Gamut areas and coverages</b> of color spaces</td><td>16 values, see below.</td><td>1</td></tr>
+</table>
+
+<h4 id="gamut-groups">Color gamut: two methods on two diagrams <a class="perma" href="#gamut-groups" aria-label="Link to this section">#</a></h4>
+<p>The measured coordinates of the R, G, B points form the triangle of the device. It is compared with the triangles of the sRGB, NTSC, DCI-P3 and Rec.2020 standards by two methods, each on two chromaticity diagrams: <b>16 values</b>.</p>
+<table>
+<tr><th>Method</th><th>What is calculated</th></tr>
+<tr><td><b>Coverage</b></td><td>What part of the area of the <b>standard's</b> triangle is overlapped by the device's triangle (the intersection of the polygons). It is never above 100 %: it shows how well the colors of the standard are reproduced.</td></tr>
+<tr><td><b>Gamut area</b></td><td>The area of the device's triangle divided by the area of the standard's triangle. It can be above 100 %: it accounts for size but not for the position of the corners.</td></tr>
+</table>
+<table>
+<tr><th>Chromaticity diagram</th><th>Coverage</th><th>Gamut area</th></tr>
+<tr><td>CIE 1931 xy</td><td><code>Cg_rgb</code>, <code>Cg_ntsc</code>, <code>Cg_dcip3</code>, <code>Cg_rec2020</code><br>“sRGB gamut coverage (CIE 1931)”</td><td><code>Cg_rgb_area</code>, <code>Cg_ntsc_area</code>, …<br>“sRGB gamut area (CIE 1931)”</td></tr>
+<tr><td>CIE 1976 u′v′</td><td><code>Cg_rgb_uv</code>, <code>Cg_ntsc_uv</code>, …<br>“sRGB gamut coverage (CIE 1976)”</td><td><code>Cg_rgb_uv_area</code>, <code>Cg_ntsc_uv_area</code>, …<br>“sRGB gamut area (CIE 1976)”</td></tr>
+</table>
+<p>For the CIE 1976 diagram, the coordinates of the device and of the standards are recalculated with the formulas u′ = 4x / (−2x + 12y + 3), v′ = 9y / (−2x + 12y + 3). The key <code>rgb</code> stands for sRGB (a historical name). The standards that are checked (R, G, B coordinates in CIE 1931 xy):</p>
+<table>
+<tr><th>Space</th><th>Red</th><th>Green</th><th>Blue</th></tr>
+<tr><td>sRGB</td><td>0.640 · 0.330</td><td>0.300 · 0.600</td><td>0.150 · 0.060</td></tr>
+<tr><td>NTSC</td><td>0.670 · 0.330</td><td>0.210 · 0.710</td><td>0.140 · 0.080</td></tr>
+<tr><td>DCI-P3</td><td>0.680 · 0.320</td><td>0.265 · 0.690</td><td>0.150 · 0.060</td></tr>
+<tr><td>Rec.2020</td><td>0.708 · 0.292</td><td>0.170 · 0.797</td><td>0.131 · 0.046</td></tr>
+</table>
+
+
+<!-- ============================================================ -->
+<h2 id="flow">2. Workflow <a class="perma" href="#flow" aria-label="Link to this section">#</a></h2>
+<div class="flow"><span><a href="#updater">Updater: update the suite</a></span><i>→</i><span><a href="#calib">Zero Calibration</a></span><i>→</i><span><a href="#device">Choose the configuration and serial number</a></span><i>→</i><span><a href="#measure">Measure the points</a></span><i>→</i><span><a href="#sohranit-ctrl-s">Save results</a></span><i>→</i><span><a href="#sozdat-otchet-ctrl-r">Create report</a></span><i>→</i><span><a href="#vygruzit">Upload reports</a></span></div>
+<ol>
+<li>Start the <b>Updater</b> and update the suite (section <a href="#updater">13</a>).</li>
+<li>Start <b>Screen Checker</b>, connect the analyzer and run the <b>zero calibration</b> (<a href="#calib">section 4</a>, <a href="#kartochka-analizatora">analyzer card</a>, <a href="#kanal-zonda">probe channel</a>).</li>
+<li>Choose the device <b>configuration</b> (<a href="#vybor-konfiguracii">how to choose</a>) and enter the <b>serial number</b> (<a href="#seriynyy-nomer">allowed characters</a>). For a TV, tick “TV”.</li>
+<li>Measure all the points; watch the buttons, the tabs and the “Specification” panel (sections <a href="#measure">6</a>, <a href="#panels">7</a>). Measure the points with remarks again, up to three times (<a href="#attempts">how attempts are counted</a>).</li>
+<li>Click <b>“Save results”</b> (<a href="#sohranit-ctrl-s"><kbd>Ctrl</kbd>+<kbd>S</kbd></a>); after a series of devices, click <b>“Create report”</b> (<a href="#sozdat-otchet-ctrl-r"><kbd>Ctrl</kbd>+<kbd>R</kbd></a>) and <b>“Upload reports”</b> (<a href="#vygruzit">details</a>).</li>
+</ol>
+
+<!-- ============================================================ -->
+<h2 id="window">3. Program window <a class="perma" href="#window" aria-label="Link to this section">#</a></h2>
+<figure><img src="img/overview_start.png" alt=""><figcaption>The “Measurement” page right after start: the analyzer is not connected, the point buttons are unavailable.</figcaption></figure>
+<table>
+<tr><th>Area</th><th>What is in it</th></tr>
+<tr><td>Left panel</td><td>The page switch: “Measurement” and “Settings”.</td></tr>
+<tr><td>Upper left block</td><td>The “Zero Calibration” button, the analyzer card, the configuration choice, the serial number, the “TV” checkbox.</td></tr>
+<tr><td>Upper right block</td><td>The measurement point buttons.</td></tr>
+<tr><td>Lower left block</td><td>The “Results” and “Log” tabs, the “Create report” and “Upload reports” buttons.</td></tr>
+<tr><td>Lower right block</td><td>The “Specification” panel, the “Save results” and “Clear results” buttons.</td></tr>
+</table>
+<div class="pair" style="--c:200fr 145fr">
+<figure><img src="img/nav_panel.png" alt=""><figcaption>The page switch.</figcaption></figure>
+<figure><img src="img/title_buttons.png" alt=""><figcaption>Window buttons. In a maximized window, the second button shows the “Restore” icon.</figcaption></figure>
+</div>
+<figure><img src="img/settings_window.png" alt=""><figcaption>The “Settings” page (see <a href="#settings">section 9</a>). A maximized window fills the work area of the monitor and does not cover the taskbar.</figcaption></figure>
+
+<!-- ============================================================ -->
+<h2 id="calib">4. Connection and zero calibration <a class="perma" href="#calib" aria-label="Link to this section">#</a></h2>
+<p>Until the analyzer is calibrated, the point buttons are unavailable. Zero calibration sets the zero level of the sensor with the receiver fully shielded from light. Connect the analyzer by USB, prepare the probe (the way depends on the model, see below) and click <b>“Zero Calibration”</b>.</p>
+<table>
+<tr><th></th><th>CA-410</th><th>CA-310</th></tr>
+<tr><td><b>How the receiver is closed</b></td><td>Automatically: there is a shutter inside the probe, and it closes by itself for the time of the calibration. You do not need to cover the probe by hand or with a cap.</td><td>By hand: turn the probe ring from the <b>MEAS</b> position to <b>0-CAL</b> (pull the ring stop towards you). Without this, the calibration is done incorrectly.</td></tr>
+<tr><td><b>What to do before clicking</b></td><td>Move the probe away from the screen and from light sources: it must not point at a bright source.</td><td>Turn the ring to <b>0-CAL</b> and do not point the probe at a bright source.</td></tr>
+<tr><td><b>What to do after</b></td><td>Nothing: measurement starts automatically.</td><td>Turn the ring back to <b>MEAS</b>. While it is in 0-CAL, the probe measures nothing, and the values will be close to zero.</td></tr>
+<tr><td><b>The “light is reaching the probe” error</b></td><td>Move the probe away from the screen and from light sources and repeat.</td><td>Turn the ring to 0-CAL and repeat.</td></tr>
+<tr><td><b>How to check the result</b></td><td colspan="2">Cover the probe receiver (with light-tight cloth or similar): Lv must show zero. If the value is not zero, the calibration must be repeated.</td></tr>
+</table>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/calibration.png" data-src="video/calibration.mp4" width="435" height="117"></video><div class="pbar" title="Click to rewind"><i></i></div></div><figcaption>Zero calibration: the “No analyzer” card → “Calibrating…” (the amber dot blinks) → the model, channel and serial number of the probe; the button turns green for a moment and is labeled “Calibrated”.</figcaption></figure>
+<div class="pair">
+<figure><img src="img/card_none.png" alt=""><figcaption>Before the calibration.</figcaption></figure>
+<figure><img src="img/card_calibrated.png" alt=""><figcaption>After the calibration: CA-410, channel 2, probe S/N.</figcaption></figure>
+</div>
+<h3 id="kartochka-analizatora">Analyzer card <a class="perma" href="#kartochka-analizatora" aria-label="Link to this section">#</a></h3>
+<p>The card has three lines: the <b>model</b>; the <b>channel</b> (in brackets, the user-defined channel name, up to 10 characters); the <b>serial number of the probe</b>. The colored dot shows the state; hover over the card to see the full tooltip.</p>
+<table>
+<tr><th>Dot</th><th>State</th></tr>
+<tr><td><span class="dot n"></span>gray</td><td>Not connected</td></tr>
+<tr><td><span class="dot a"></span>amber</td><td>Connected, not calibrated (blinks during the calibration)</td></tr>
+<tr><td><span class="dot g"></span>green</td><td>Connected and calibrated</td></tr>
+</table>
+<h3 id="kanal-zonda">Probe channel <a class="perma" href="#kanal-zonda" aria-label="Link to this section">#</a></h3>
+<p>For every probe serial number, the program remembers the last <b>confirmed</b> channel in the <code>analyzers.json</code> file next to the program. At start, the channel of the probe used last is applied. During zero calibration, the program reads the channel that is <b>currently</b> set on the analyzer and compares it with the one recorded for this probe. If they differ, the <b>“Channel mismatch”</b> dialog appears.</p>
+<ul>
+<li>The <b>first number</b> in the dialog text is the channel that was used on this analyzer last time (the record in <code>analyzers.json</code>); in brackets, its name if one was set (the <code>LastChannelName</code> field, reset when the channel is changed in the settings).</li>
+<li>The <b>second number</b> is the channel that is stored in the analyzer now; in brackets, the name read from the analyzer.</li>
+<li><b>“Keep N” (“Save it as the last used channel”)</b>: the channel in the analyzer is not changed; it is recorded in <code>analyzers.json</code> as the last used one.</li>
+<li><b>“Return to M” (“Set the last saved channel”)</b>: the channel in the analyzer is overwritten with the value from <code>analyzers.json</code>.</li>
+</ul>
+<p>Closing the dialog cancels the calibration.</p>
+<figure><img src="img/dlg_channel_mismatch.png" alt=""><figcaption>The “Channel mismatch” dialog: last time, channel 5 (Line 2) was used on this analyzer, but channel 2 (Lab TV) is stored in it now. The first button keeps channel 2 and remembers it, the second writes channel 5 into the analyzer. The first line of a button is the choice, the second is what it does.</figcaption></figure>
+<h3 id="oshibki-analizatora">Analyzer errors <a class="perma" href="#oshibki-analizatora" aria-label="Link to this section">#</a></h3>
+<p>Errors are shown in the interface language with the cause and the action, then the model and the code in brackets, for example <code>[CA-410 · 523]</code>. For typical cases, see section <a href="#trouble">15 “Troubleshooting”</a>.</p>
+
+<!-- ============================================================ -->
+<p class="see"><b>See also:</b> <a href="#kartochka-analizatora">analyzer card</a> · <a href="#kanal-zonda">probe channel</a> · <a href="#oshibki-analizatora">analyzer errors</a> · <a href="#kanal-skorost-i-sinhronizaciya">channel and sync settings</a></p>
+
+<h2 id="device">5. Configuration and serial number <a class="perma" href="#device" aria-label="Link to this section">#</a></h2>
+<h3 id="vybor-konfiguracii">Choosing a configuration <a class="perma" href="#vybor-konfiguracii" aria-label="Link to this section">#</a></h3>
+<p>A configuration is the specification file of a model (the minimum, typical and maximum for brightness, contrast, gamut areas, primary color coordinates, temperature and ΔE). Configurations are stored in <code>config/device_configs</code> and updated by the Updater. The folders in the menu are submenus (by order number, for example <code>CH28</code>), the files are ready models.</p>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/config_select.png" data-src="video/config_select.mp4" width="835" height="775"></video><div class="pbar" title="Click to rewind"><i></i></div></div><figcaption>The configuration menu: a submenu opens on hover, and choosing a model underlines the field in green. The button tooltip shows the whole name.</figcaption></figure>
+<p>Without a chosen configuration, saving is unavailable, and the “Specification” panel asks you to choose a configuration.</p>
+<h3 id="sozdanie-konfiguracii">Creating a configuration <a class="perma" href="#sozdanie-konfiguracii" aria-label="Link to this section">#</a></h3>
+<p>The name of a configuration is not just a label in the menu: Screen Checker writes it into every measurement file (the <code>DeviceConfiguration</code> field), and Report Generator uses this name to <b>find the specification file</b> and to <b>group the devices into one report</b>. So the file name and the names of the blocks inside it must follow the rules below.</p>
+<h4>File name and folder</h4>
+<ul>
+<li>The file is in <code>config/device_configs</code>, with the <code>.yaml</code> extension. The file name without the extension is the name of the configuration: <code>SDX-43U4169.yaml</code> → <code>SDX-43U4169</code>.</li>
+<li>An order is encoded by the suffix <code>_CH&lt;number&gt;</code> (the code and number of the order): <code>SDF-55UQ7000MBAC_CH28.yaml</code>. Such files are put into a subfolder with the same name, <code>CH28</code>. In the menu, the folder becomes a submenu, and the measurement file receives the path together with the folder: <code>CH28\SDF-55UQ7000MBAC_CH28</code>.</li>
+<li>The same name in different folders means <b>different configurations</b>. The generator never picks a file from a subfolder by the bare name: the full name with the folder is needed.</li>
+<li>ASCII only: Latin letters, digits, <code>-</code>, <code>_</code>. Cyrillic and “look-alike” letters are not allowed: the generator reads the name without recoding, and names that look the same will not match. Spaces at the start and at the end are forbidden, inside the name they are not recommended.</li>
+<li>The name from the measurement file must match the file <b>completely</b>, including the case, the suffix and the folder. If the file is not found, the report is built from the fallback <code>configuration_example.yaml</code>, and a warning appears in the log of the generator. This is not an error: it is not visible in the report itself or in Screen Checker, and the report gets a foreign specification, so after creating a new configuration, always check the values in the report.</li>
+<li>One report receives the measurement files with the same configuration name that are in the data folder at the moment the generator starts; another name means a separate report and a separate archive. After the run, the processed files go to the archive, so devices from different runs always end up in different reports.</li>
+<li>For some configurations, the validation rules depend on the beginning of the name; for details, see <code>docs/validation_exceptions.md</code> in the sct-report-generator repository.</li>
+</ul>
+<h4>Blocks of the file</h4>
+<p>The file is a flat list of top-level blocks, without a wrapper. The name of a block is the metric key; it is by this key that a value is matched with the measured one and with the title in the report. The keys are fixed by the reference <code>config/configuration_example.yaml</code>; new ones must not be invented.</p>
+<table>
+<tr><th>Block</th><th>What it sets</th></tr>
+<tr><td><code>Brightness</code>, <code>Brightness_uniformity</code>, <code>Contrast</code>, <code>Temperature</code>, <code>Delta_e</code></td><td>Brightness, uniformity, contrast, color temperature, ΔE. The content is <code>min</code>, <code>typ</code>, <code>max</code>.</td></tr>
+<tr><td><code>Cg_rgb</code>, <code>Cg_ntsc</code>, <code>Cg_dcip3</code>, <code>Cg_rec2020</code></td><td>Color gamut: without a suffix, the coverage of the standard (the intersection of the triangles); <code>_area</code>, the gamut area; <code>_uv</code> and <code>_uv_area</code>, the same in CIE 1976 u′v′ coordinates. In all, 4 color spaces × 4 variants; for the methods and formulas, see <a href="#gamut-groups">“Color gamut: two methods on two diagrams”</a>.</td></tr>
+<tr><td><code>Red_x</code>, <code>Red_y</code>, <code>Green_x</code>, <code>Green_y</code>, <code>Blue_x</code>, <code>Blue_y</code>, <code>White_x</code>, <code>White_y</code></td><td>The coordinates of the primary colors and of white. One <code>typ</code> field is enough.</td></tr>
+<tr><td><code>Coordinates_tolerance</code></td><td>One number: the tolerance for all coordinates. The limits are calculated automatically: <code>typ ± tolerance</code>.</td></tr>
+</table>
+<ul>
+<li>In a metric block, all three fields <code>min</code>, <code>typ</code>, <code>max</code> are mandatory. If there is no requirement, write <code>None</code> (exactly so, not empty and not <code>null</code>). There must be no extra fields.</li>
+<li>The values are numbers with a decimal point: <code>0.638</code>, not <code>0,638</code>.</li>
+<li>A block with three <code>None</code> hides the metric in the summary table of the report (for gamut areas and ΔE); to make the metric appear, set at least one number. In the per-device tables, the measured values are always shown.</li>
+<li>The <code>Cg_rec2020*</code> blocks may be omitted, so old files stay valid; the other blocks are mandatory. A typo in a block name is an error: an extra key is not ignored.</li>
+<li>For coordinates, <code>min</code>/<code>max</code> are optional; if they are set by hand, they are used as they are.</li>
+</ul>
+<pre><code># SDX-43U4169.yaml   (file name = DeviceConfiguration)
+Brightness:
+  min: 260
+  typ: 280
+  max: None
+Contrast:
+  min: 3000
+  typ: 4000
+  max: None
+Cg_rgb:
+  min: 67
+  typ: 72
+  max: None
+Cg_rec2020:           # the whole block may be omitted
+  min: None
+  typ: None
+  max: None
+Coordinates_tolerance: 0.030
+Red_x:
+  typ: 0.638          # limits 0.608 … 0.668
+</code></pre>
+<h4>Order of creation</h4>
+<ol>
+<li>Copy <code>configuration_example.yaml</code> (or a ready file of a similar model) under a new name following the rules above. Create the folder with the order number if it does not exist yet.</li>
+<li>Fill in the values from the specification of the model; leave the unused metrics with <code>None</code>.</li>
+<li>Check the file: <code>uv run python tools/validate_device_configs.py path\to\file.yaml</code> in the sct-report-generator repository (for those who have this repository; without it, compare the file with <code>configuration_example.yaml</code> by hand). The check catches non-ASCII characters in the name, typos and missing blocks, a wrong <code>min</code>/<code>typ</code>/<code>max</code> format and a non-numeric tolerance. The result is <code>[OK]</code> or <code>[FAIL]</code> with the reasons.</li>
+<li>Put the file into <code>config/device_configs</code> (when updating through the Updater, local configurations are replaced by the data of the server, see section 13). In the “Device Configuration” menu, the new file appears after Screen Checker is restarted.</li>
+<li>Check it in practice: choose the configuration and open the <a href="#spec">“Specification”</a> panel (the values must match the specification), then create a test report and check the title (the name without the folder) and the “Main Test Results” table.</li>
+</ol>
+<div class="note"><b>If the report is “not the right one”.</b> The title of the report shows the configuration name without the folder. If the values in the report match <code>configuration_example.yaml</code> and not your model, the generator did not find the file: check the case, the suffix, the folder and that there are no non-ASCII characters in the name.</div>
+<h3 id="seriynyy-nomer">Serial number <a class="perma" href="#seriynyy-nomer" aria-label="Link to this section">#</a></h3>
+<p>Enter the device number and press <kbd>Enter</kbd>. Only Latin letters and digits are allowed. An accepted number is underlined in green, a rejected one in red.</p>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/serial_ok.png" data-src="video/serial_ok.mp4" width="505" height="170"></video><div class="pbar" title="Click to rewind"><i></i></div></div><figcaption>The number is accepted.</figcaption></figure>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/serial_bad.png" data-src="video/serial_bad.mp4" width="1170" height="460"></video><div class="pbar" title="Click to rewind"><i></i></div></div><figcaption>A number with invalid characters is rejected.</figcaption></figure>
+<p>The point buttons are active only when the analyzer is calibrated and a serial number is entered.</p>
+
+<!-- ============================================================ -->
+<p class="see"><b>See also:</b> <a href="#metodika">measurement method</a> · <a href="#vybor-konfiguracii">choosing a configuration</a> · <a href="#seriynyy-nomer">serial number</a> · <a href="#tv">“TV” mode</a></p>
+
+<h2 id="measure">6. Measuring points <a class="perma" href="#measure" aria-label="Link to this section">#</a></h2>
+<h3 id="metodika">How a measurement is made <a class="perma" href="#metodika" aria-label="Link to this section">#</a></h3>
+<p>With the <b>“TV”</b> checkbox on, the <b>R</b>, <b>G</b>, <b>B</b>, <b>W</b> and <b>0</b> buttons are meant for measuring on the <b>test patterns from the service menu of the TV</b> (for other devices, the same colors are shown as images from a USB drive or a disc, see the table below). This is done so that the PQ (picture quality) settings <b>do not affect</b> the measured brightness, contrast and color gamut.</p>
+<ol>
+<li>Show the required pattern from the service menu on the TV.</li>
+<li>Click the button of the corresponding point (or press <kbd>R</kbd>, <kbd>G</kbd>, <kbd>B</kbd>, <kbd>W</kbd>, <kbd>0</kbd>).</li>
+</ol>
+<h4 id="pattern-uniformity">Pattern for uniformity <a class="perma" href="#pattern-uniformity" aria-label="Link to this section">#</a></h4>
+<p>For brightness uniformity, a test image with nine white circles on a black background is used. The centers of the circles are at the intersections of the grid lines at <b>1/9, 1/2 and 8/9</b> of the width horizontally and of the height vertically. The circles correspond to the nine points of the program: the top row is <b>1, 2, 3</b>, the middle row <b>4, 5, 6</b>, the bottom row <b>7, 8, 9</b>. The probe is placed on a circle, and the value is measured with the button of that point.</p>
+<figure><img src="img/uniformity_pattern.jpg" alt=""><figcaption>The pattern for measuring uniformity: nine circles; the labels at the grid lines show the positions of the centers (fractions of the width and height and coordinates in pixels).</figcaption></figure>
+<h4 id="pattern-table">What is measured and on what <a class="perma" href="#pattern-table" aria-label="Link to this section">#</a></h4>
+<table>
+<tr><th></th><th>TV (“TV” checkbox)</th><th>Monitor, corporate device (checkbox off)</th></tr>
+<tr><td><b>R, G, B</b></td><td>a red, green, blue pattern <b>from the service menu</b> of the TV</td><td>a <b>full-screen</b> image of the named color <b>from a USB drive or a disc</b>, of the same resolution as the screen</td></tr>
+<tr><td><b>White point</b></td><td>the <b>W</b> button: a white pattern from the service menu</td><td>there is no separate button: the center point <b>5</b> plays the role of the white point</td></tr>
+<tr><td><b>0</b> (black)</td><td>a black pattern from the service menu</td><td>a full-screen black image from a USB drive or a disc</td></tr>
+<tr><td><b>1–9</b> (uniformity)</td><td colspan="2">the same pattern with nine circles (see above), an image from a USB drive or a disc</td></tr>
+</table>
+<p>When measuring the color patterns (<b>R</b>, <b>G</b>, <b>B</b>, <b>W</b>, <b>0</b>), the probe is placed <b>in the center of the screen</b>. All patterns (colored, white and black) must fill the whole screen and not a part of it (for example, a field in the center of the frame): the brightness of panels with local dimming, Mini LED and OLED depends on the share of the lit area (for example, in the specification of one model: 380–450 cd/m² on a full white field and 1700–2000 cd/m² at an APL of 15 %). The measured coordinates of the primary colors, and therefore the color gamut, also depend on brightness. The measured values will stop matching the specification, in which brightness, contrast and gamut are set for the full field. The backlight mode (including local dimming) during measurement must match the conditions for which the values are set in the <b>model's specification</b>: brightness, contrast and gamut may depend on it. Look up the measurement conditions in the specification.</p>
+<h4 id="usloviya">Measurement conditions <a class="perma" href="#usloviya" aria-label="Link to this section">#</a></h4>
+<ul>
+<li><b>Probe cap.</b> It shields from outside light when it is pressed tightly and perpendicularly against the screen; it helps to keep the distance (about 30 mm, the tolerance depends on the probe) and the 90° angle to the screen. Hold the probe still.</li>
+<li><b>Placement.</b> For the color patterns, the probe is placed in the center of the screen; for the nine uniformity points, on the corresponding circle (<a href="#pattern-uniformity">pattern</a>).</li>
+<li><b>Screen mode.</b> The pattern fills the whole screen, and the backlight mode is as in the model's specification (see above).</li>
+<li><b>Environment.</b> The analyzer is designed for an air temperature of 10–35 °C and a relative humidity of no more than 85 % (according to the CA-410 manual).</li>
+</ul>
+<h3 id="points">Points and hotkeys <a class="perma" href="#points" aria-label="Link to this section">#</a></h3>
+<div class="pair">
+<figure><img src="img/point_buttons_idle.png" alt=""><figcaption>The “TV” checkbox is off: nine areas of the screen and the R, G, B, 0 points. The center point 5 serves as the white point.</figcaption></figure>
+<figure><img src="img/point_buttons_tv.png" alt=""><figcaption>The “TV” checkbox is on: the “W. White” button is added (a white pattern from the service menu of the TV).</figcaption></figure>
+</div>
+<table>
+<tr><th>Key</th><th>Point</th></tr>
+<tr><td><kbd>1</kbd>…<kbd>9</kbd> (and the numeric keypad)</td><td>The nine areas of the screen: 1–3 the top row, 4–6 the middle row, 7–9 the bottom row; 5 is the center</td></tr>
+<tr><td><kbd>R</kbd> <kbd>G</kbd> <kbd>B</kbd></td><td>Red, green, blue</td></tr>
+<tr><td><kbd>W</kbd></td><td>The white point of a TV: the white color pattern (the button is visible when “TV” is on; for other devices, the center point 5 replaces the white point)</td></tr>
+<tr><td><kbd>0</kbd></td><td>Black</td></tr>
+</table>
+<div class="note"><b>The white point: W or point 5.</b> For TVs, white and black are measured on color patterns: brightness is taken from white (<b>W</b>), and contrast is the ratio of white to black (<b>W / 0</b>). For corporate devices and monitors, brightness and contrast are calculated from the <b>center point 5</b>: brightness is taken from it, and contrast is the ratio of the center to black. That is why the W button is needed only for a TV, and for other devices point 5 replaces the white point. The black point <b>0</b> is measured for any device. For the method and patterns, see <a href="#metodika">how a measurement is made</a>; for the rules for TVs, see <a href="#tv">“TV” mode</a>.</div>
+<p>Combinations with <kbd>Ctrl</kbd> and <kbd>Alt</kbd> are not counted as point keys, so <kbd>Ctrl</kbd>+<kbd>R</kbd> creates a report and does not measure the red point.</p>
+<p>Show the required test color on the screen of the device, put the probe into the required area and click the button. During a measurement, all buttons darken; when the measurement is accepted, the button of the point lights up green and stays green.</p>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/measure_button.png" data-src="video/measure_button.mp4" width="605" height="232"></video><div class="pbar" title="Click to rewind"><i></i></div></div><figcaption>Measuring the center point: the buttons darken, then the button flashes green; the red badge in the corner means a remark against the specification.</figcaption></figure>
+<p>The result goes straight into <b>“Results”</b>, and <b>“Specification”</b> is recalculated:</p>
+<div class="pair" style="--c:525fr 593fr">
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/measure_results.png" data-src="video/measure_results.mp4" width="525" height="325"></video><div class="pbar" title="Click to rewind"><i></i></div></div><figcaption>The row of the point scrolls into view and “breathes” with a translucent green highlight.</figcaption></figure>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/measure_spec.png" data-src="video/measure_spec.mp4" width="593" height="326"></video><div class="pbar" title="Click to rewind"><i></i></div></div><figcaption>The “Specification” panel gets the value and the color of the row.</figcaption></figure>
+</div>
+<h3 id="badges">Remark badges and tooltips <a class="perma" href="#badges" aria-label="Link to this section">#</a></h3>
+<p>The badge on a point button (<a href="#spec">the rules of the “Specification” panel</a>) shows the result of the check of <i>its own</i> conditions:</p>
+<table>
+<tr><th>Badge</th><th>Meaning</th></tr>
+<tr><td><span class="dot a"></span>amber “!”</td><td>The value is below typical</td></tr>
+<tr><td><span class="dot r"></span>red “×”</td><td>The value is outside the min/max limits</td></tr>
+<tr><td>no badge</td><td>No remarks, or the point has not been measured yet</td></tr>
+</table>
+<figure><img src="img/tooltip_badge.png" alt=""><figcaption>The tooltip of the badge lists the remarks of the point.</figcaption></figure>
+<figure><img src="img/tooltip_point_remark.png" alt=""><figcaption>The tooltip of the button itself shows the measured x, y, Lv and T.</figcaption></figure>
+<figure><img src="img/badges_amber.png" alt=""><figcaption>Amber “!” badges: the value is below typical but within the min/max limits (a TV, R, G, B, W measured).</figcaption></figure>
+<figure><img src="img/tooltip_badge_amber.png" alt=""><figcaption>The tooltip of an amber badge: “Brightness (cd/m²) 364 &lt; typ 400”.</figcaption></figure>
+<p>If a remark concerns a metric that depends on several points (contrast: white and black; gamut: red, green, blue), every one of these points gets a badge, and the tooltip names them all: <code>Contrast ratio 4789 &lt; min 5000 (White + Black)</code>. The uniformity over the nine points is shown only in the specification table.</p>
+
+<h3 id="reject">Rejected measurements <a class="perma" href="#reject" aria-label="Link to this section">#</a></h3>
+<p>Before recording a measurement, the program checks that it is plausible: the brightness of the point and the position of the color on the diagram. This filters out the typical operator errors: the probe in the 0-CAL position, covered or on the wrong point, the wrong pattern on the screen.</p>
+<h4 id="accept-rules">Acceptance rules <a class="perma" href="#accept-rules" aria-label="Link to this section">#</a></h4>
+<table>
+<tr><th>Point</th><th>The measurement is accepted if</th><th>Otherwise, the reason for rejection</th></tr>
+<tr><td><b>0</b> (black)</td><td>the brightness Lv is <b>below 5</b> cd/m²</td><td>“Brightness for black color unexpectedly high, please check color analyzer position” (the brightness is shown too)</td></tr>
+<tr><td><b>R, G, B, W</b> and <b>1–9</b></td><td>the brightness Lv is <b>above 5</b> cd/m² <b>and</b> the x and y coordinates differ from the expected ones by no more than <b>0.15</b> each (the expected ones are taken from the specification, see below)</td><td>Lv is not above 5: “Caution: The measured brightness Lv is too low” and advice to switch the probe from 0-CAL to MEAS. Coordinates out of tolerance: “Measurement is out of expected range for this color” with the actual x and y</td></tr>
+</table>
+<p><b>The expected coordinates</b> are the typical values (<code>typ</code>) of the chosen specification: <code>Red_x/y</code>, <code>Green_x/y</code>, <code>Blue_x/y</code> and <code>White_x/y</code>. Points 1–9 are measured on a white field and compared with white. The program reads them once, after the first check against the specification (that is, right after a configuration is chosen), and forgets them when another configuration is chosen.</p>
+<p>If there is no specification or it does not set all eight typical values, the sRGB coordinates are used: red R — 0.67 · 0.33; green G — 0.21 · 0.71; blue B — 0.14 · 0.08; white W — 0.3127 · 0.3290 (D65).</p>
+<p>The tolerance is coarse: it only filters out obviously wrong measurements, and conformity to the specification is judged by the <a href="#spec">“Specification” panel</a>.</p>
+<h4 id="accept-attempts">What happens on rejection <a class="perma" href="#accept-attempts" aria-label="Link to this section">#</a></h4>
+<ol>
+<li><b>The first rejection in a row</b> for this point: a warning with the reason and the text “Please, try to measure again”, an entry in the <a href="#log">log</a> (“Failed measurement for location … (attempt 1)”), and the point button turns red. The result is not recorded: the previous values of the point do not change, and the measurement does not count as an attempt.</li>
+<li><b>The second rejection in a row</b> of the same point: instead of one more repeat, the program asks “The result for this measurement point still appears to be incorrect. Do you want to save it anyway?” and shows the reason. <b>“Yes”</b>: the measurement is recorded as an ordinary attempt (the reason stays in the log), and the button turns green; <b>“No”</b>: the save is canceled, the button turns red, and the previous result of the point stays.</li>
+<li><b>An accepted measurement</b> resets the rejection counter of the point. It is also reset after the question in step 2, so the “rejection, question” cycle repeats for the following failures.</li>
+</ol>
+<p>If the analyzer returned an error or an invalid value, the measurement does not get as far as these rules: the button turns red and the reason is written to the log.</p>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/reject_grid.png" data-src="video/reject_grid.mp4" width="605" height="232"></video><div class="pbar" title="Click to rewind"><i></i></div></div><figcaption>The measurement is rejected: the point button turns <b>red</b> (red = rejected), and a warning appears.</figcaption></figure>
+<div class="pair" style="--c:640fr 525fr">
+<figure><img src="img/dlg_reject.png" alt=""><figcaption>The warning with the reason and the advice.</figcaption></figure>
+<figure><img src="img/reject_log.png" alt=""><figcaption>The reason is recorded in the <a href="#log">log</a>.</figcaption></figure>
+</div>
+<p>Correct the position of the probe or the mode and measure the point again.</p>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/reject_retry.png" data-src="video/reject_retry.mp4" width="605" height="232"></video><div class="pbar" title="Click to rewind"><i></i></div></div><figcaption>A repeated measurement after a rejection. At the start of the recording the button is still <b>red</b> (the previous attempt was rejected), then a new measurement is made and the button turns <b>green</b>: the measurement is accepted. Watch the bar under the animation: the red color is only at its start.</figcaption></figure>
+
+<h3 id="attempts">Attempts <a class="perma" href="#attempts" aria-label="Link to this section">#</a></h3>
+<p>While a point fits the specification, a repeated measurement simply <b>replaces</b> the previous one. A series of attempts starts with <b>the first measurement with a remark</b> (the value is below typical or outside min/max): every following accepted measurement is added to it. This protects against the case where an erroneous “probe on the wrong point” measurement is then counted as the best.</p>
+<ul>
+<li>The <b>“Tries”</b> column of the “<a href="#results">Results</a>” tab shows a dash while there were no remarks, then <code>N/3</code>.</li>
+<li><code>N/3</code> in <span style="color:var(--warn)">amber</span>: fewer than three attempts; in <span style="color:var(--ok)">green</span>: three or more, or the point has no remarks any more.</li>
+<li>The best attempt is chosen by <a href="#report">Report Generator</a> (<a href="#povtornye-izmereniya">how it looks in the report</a>): first by status, then by brightness (for R/G/B, by closeness to the typical coordinates; for black, the darker the better). Until it answers, the last one is shown.</li>
+<li>The series lasts until the device is changed; in the saved JSON, all attempts of a point are in the <code>Attempts</code> list.</li>
+</ul>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/attempts_results.png" data-src="video/attempts_results.mp4" width="525" height="325"></video><div class="pbar" title="Click to rewind"><i></i></div></div><figcaption>Repeated measurements of the black point: “1/3” (contrast below the minimum) → “2/3” (already within the norm but below typical) → on the third attempt there are no remarks, and the counter disappears.</figcaption></figure>
+<p>It is recommended to bring the points with remarks up to three attempts: on saving, the program warns about the points with fewer.</p>
+
+<!-- ============================================================ -->
+<p class="see"><b>See also:</b> <a href="#points">points and hotkeys</a> · <a href="#badges">remark badges</a> · <a href="#reject">rejected measurements</a> · <a href="#attempts">attempts</a> · <a href="#keys">hotkeys</a></p>
+
+<h2 id="panels">7. Results, Log and Specification <a class="perma" href="#panels" aria-label="Link to this section">#</a></h2>
+<figure><img src="img/overview_measured.png" alt=""><figcaption>All points are measured. The batch fits the specification, with remarks only for “Red” (x outside the limit) and “Black” (contrast below the minimum): they have the attempt counter “1/3”, and the center point has a badge, because contrast is calculated from it and from black.</figcaption></figure>
+
+<h3 id="results">The “Results” tab <a class="perma" href="#results" aria-label="Link to this section">#</a></h3>
+<p>A table of all points: a circle with the outcome of the last measurement of the point (<span class="dot g"></span>green: accepted, <span class="dot r"></span>red: rejected or error, <span class="dot n"></span>gray: not measured yet), the name, <code>x</code>, <code>y</code>, <code>Lv</code> (cd/m²), <code>T</code> (K) and “Tries”. Points not measured yet show dashes. The values are shown with the precision of the verdict (<a href="#harakteristiki">see the table of characteristics</a>), so the number on the screen is the one by which the point is accepted. A temperature that a color does not have is shown as “n/a”. The “W” row is shown only when the “TV” checkbox is on.</p>
+<figure><img src="img/results_all.png" alt=""><figcaption>The table after all the points are measured.</figcaption></figure>
+<h4 id="sledovanie-za-izmereniem-i-polosy-vniman">Following the measurement and attention strips <a class="perma" href="#sledovanie-za-izmereniem-i-polosy-vniman" aria-label="Link to this section">#</a></h4>
+<p>When a measurement is finished, the tab scrolls to its row (the next row is visible below). If there are rows with remarks in the part of the list hidden by scrolling, a strip pulses at the edge of the list: <b>amber</b> for below typical, <b>red</b> for a rejection or a value outside min/max. A row counts as hidden if less than half of its height is visible. A point that has reached the three expected attempts no longer needs attention.</p>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/results_scroll.png" data-src="video/results_scroll.mp4" width="525" height="325"></video><div class="pbar" title="Click to rewind"><i></i></div></div><figcaption>The list scrolls after the measurement: the next row is always visible.</figcaption></figure>
+
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/results_strip.png" data-src="video/results_strip.mp4" width="525" height="325"></video><div class="pbar" title="Click to rewind"><i></i></div></div><figcaption>The red strip. At the start, the list is scrolled down, “Center” with a remark outside min/max has almost gone beyond the top edge, and a red strip pulses at the top. The list is scrolled up: “Center” is visible, but “Red” and “Black” are hidden, and the red strip moves to the bottom. After the return, it is at the top again.</figcaption></figure>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/results_strip_warn.png" data-src="video/results_strip_warn.mp4" width="525" height="325"></video><div class="pbar" title="Click to rewind"><i></i></div></div><figcaption>The amber strip: after the second attempt, “Red” is within the norm, while “Black” and “Center” (contrast) are still below typical but above min. A hidden row with such a remark gives an amber strip.</figcaption></figure>
+<h3 id="log">The “Log” tab <a class="perma" href="#log" aria-label="Link to this section">#</a></h3>
+<p>The log contains only events: calibration, the serial number, rejected measurements and their reasons, deviations from the specification, saving, reports, upload and errors. The lines are colored by importance: <span style="color:var(--warn)">amber is a warning</span>, <span style="color:var(--err)">red is an error</span>. The time is shown as HH:MM. When the tab is not open, it shows a counter of unread warnings and errors (amber; red if there is an error among them; “99+” if there are more than 99). Right-click: “Copy log” (the full text with seconds goes to the clipboard) and “Clear log window”.</p>
+<div class="pair">
+<figure><img src="img/log_tab.png" alt=""><figcaption>The log: specification remarks with the attempt number and the advice “Repeat the measurement”.</figcaption></figure>
+<figure><img src="img/reject_log.png" alt=""><figcaption>The reason for a rejected measurement.</figcaption></figure>
+</div>
+
+<h3 id="spec">The “Specification” panel <a class="perma" href="#spec" aria-label="Link to this section">#</a></h3>
+<p>After every accepted measurement (and when the configuration or the “TV” mode is changed), the program calls Report Generator in validation mode (in the background), so the rules for checking each value are <b>the same</b> in the panel and in the per-device report. The tolerances on typical values are applied only in the summary table of the report. In the panel:</p>
+<ul>
+<li><b>The verdict chip</b>: “No issues yet” (nothing is measured), “No issues”, “Warning” (below typical), “Fail” (outside min/max).</li>
+<li><b>“N of M points”</b>: how many points are measured.</li>
+<li><b>Metric rows</b>: the <a href="#harakteristiki">characteristics</a> for which the specification sets limits (except coordinates): the value, the “min · typ · max” limits and the status color. Metrics whose required points are not measured stay gray.</li>
+</ul>
+<table>
+<tr><th>Color</th><th>Meaning</th></tr>
+<tr><td><span class="dot g"></span>green</td><td>Within the norm</td></tr>
+<tr><td><span class="dot a"></span>amber</td><td>Below the typical value</td></tr>
+<tr><td><span class="dot r"></span>red</td><td>Outside min/max</td></tr>
+<tr><td><span class="dot n"></span>gray</td><td>Not measured</td></tr>
+</table>
+<div class="pair" style="--c:593fr 815fr">
+<figure><img src="img/spec_all.png" alt=""><figcaption>All 13 points are measured, the verdict is “Fail”.</figcaption></figure>
+<figure><img src="img/tooltip_spec_row.png" alt=""><figcaption>The tooltip of a row explains the reason.</figcaption></figure>
+</div>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/spec_strip.png" data-src="video/spec_strip.mp4" width="593" height="326"></video><div class="pbar" title="Click to rewind"><i></i></div></div><figcaption>The red strip at the edge of the metric list: the row with a deviation (a red “Contrast ratio”, outside min/max) has gone beyond the top edge when scrolling, and a red strip appeared at the top; on return it disappears. When it appears or changes its level, the strip blinks three times and then calms down.</figcaption></figure>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/spec_strip_warn.png" data-src="video/spec_strip_warn.mp4" width="593" height="326"></video><div class="pbar" title="Click to rewind"><i></i></div></div><figcaption>The amber strip: the same “Contrast ratio” row, but below typical (the value is between min and typ). An amber strip means rows below typical, a red one means a value outside min/max.</figcaption></figure>
+<p>New deviations are additionally written to the <a href="#log">log</a>. If <a href="#report">Report Generator</a> is not found, the specification is not found or the call failed, the check is skipped with an entry in the log.</p>
+
+<h3 id="tv">“TV” mode <a class="perma" href="#tv" aria-label="Link to this section">#</a></h3>
+<p>The <b>“TV”</b> checkbox turns on the white point button <b>W</b> and the rules for TVs: brightness and contrast are calculated from <b>W</b> and <b>0</b>; for other devices (checkbox off), from the center point 5 and <b>0</b> (<a href="#harakteristiki">characteristics</a>). The tolerances and special validation rules for TVs apply in the summary table of the report (the panel compares without tolerances); they are described in <code>docs/validation_exceptions.md</code> of the sct-report-generator repository.</p>
+<figure><img src="img/tv_checked.png" alt=""><figcaption>The “TV” checkbox.</figcaption></figure>
+<figure><img src="img/tv_overview.png" alt=""><figcaption>A TV configuration: amber badges and the verdict “Warning”.</figcaption></figure>
+
+<!-- ============================================================ -->
+<p class="see"><b>See also:</b> <a href="#results">“Results”</a> · <a href="#log">“Log”</a> · <a href="#spec">“Specification”</a> · <a href="#tv">“TV” mode</a></p>
+
+<h2 id="finish">8. Saving, report and upload <a class="perma" href="#finish" aria-label="Link to this section">#</a></h2>
+<p>The bottom buttons work in the same way: on success, the button gently “breathes” green with the label of the result (“Saved”, “Done”, “Uploaded”, “Cleared”); when there was nothing to do, amber (“No data”, “Nothing new”); on an error or a cancellation, red (“Failed”, “Canceled”). Declining in a dialog shows nothing.</p>
+<h3 id="sohranit-ctrl-s">Save results (<kbd>Ctrl</kbd>+<kbd>S</kbd>) <a class="perma" href="#sohranit-ctrl-s" aria-label="Link to this section">#</a></h3>
+<p>The results are written to <code>data/&lt;serial number&gt;.json</code>. If not all points are measured or there are deviations, the program asks <b>one</b> question in a separate window with a table. At the top is the block “Measure again before saving”: the remarks of points measured fewer than three times, one row per point, with the attempts first (“1× Red”), then the parameter, the value and the violated limit; a repeated measurement may still fix them. Below, in a quiet list, are the other remarks against the specification (the points already have three attempts): a colored dot on the left: red for outside min/max, amber for a value below typical; the x and y of one color are merged into one row, for example “White (x / y)”. If not all points are measured, there is a note above the table: “Not all measurements have been taken.” The window ends with the question “Save the results anyway?”</p>
+<figure><img src="img/dlg_save_warning.png" alt=""><figcaption>The save confirmation: “Center” and “Black” are measured once each, contrast is below the min of 4800; “Red” is above the max in x.</figcaption></figure>
+<p>After saving, the program asks “Results are saved. Clear all fields?”.</p>
+<figure><img src="img/dlg_clear_after_save.png" alt=""><figcaption>Clearing the fields after saving.</figcaption></figure>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/save_flow.png" data-src="video/save_flow.mp4" width="1123" height="53"></video><div class="pbar" title="Click to rewind"><i></i></div></div><figcaption>The “Save results” button answers with a green “Saved”.</figcaption></figure>
+<h3 id="ochistit">Clear fields <a class="perma" href="#ochistit" aria-label="Link to this section">#</a></h3>
+<p>Resets the fields and the results of the current device (after confirmation). Closing the program with unsaved measurements also asks for confirmation.</p>
+<figure><img src="img/dlg_close_unsaved.png" alt=""><figcaption>Closing with unsaved measurements.</figcaption></figure>
+<h3 id="sozdat-otchet-ctrl-r">Create report (<kbd>Ctrl</kbd>+<kbd>R</kbd>) <a class="perma" href="#sozdat-otchet-ctrl-r" aria-label="Link to this section">#</a></h3>
+<p>Starts Report Generator on the saved <code>data/*.json</code> files; the HTML report appears in <code>results/</code>, and the processed data and the archive go to <code>report_archive/</code>. While it works, the button shows “Processing...” and stays clickable: <b>clicking again cancels the creation</b> (the generator process is stopped forcibly). If the generator found no measurement data (nothing is saved), the button blinks amber with the label “No data”: this is not an error but a hint to save the results first; the log entry is informational. A real failure of the generator is still shown in red as “Failed”.</p>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/report_ok.png" data-src="video/report_ok.mp4" width="1123" height="53"></video><div class="pbar" title="Click to rewind"><i></i></div></div><figcaption>Creating a report: “Processing...” → a green “Done”.</figcaption></figure>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/report_nodata.png" data-src="video/report_nodata.mp4" width="1123" height="53"></video><div class="pbar" title="Click to rewind"><i></i></div></div><figcaption>Creating a report without saved data: an amber “No data”.</figcaption></figure>
+<h3 id="vygruzit">Upload reports <a class="perma" href="#vygruzit" aria-label="Link to this section">#</a></h3>
+<p>Sends the report archives to Nextcloud in parallel through Nextcloud CLI. The button shows how many reports are waiting for upload: “Upload reports (3)”. While it works, “Uploading...” is shown, and clicking again cancels. After success, the archive is moved to <code>uploaded_reports</code>, and the result files are deleted. The device name, the order and the date are taken from the archive names, so no configuration is needed for the upload. If no report is waiting for upload, the button blinks amber with the label “Nothing new” (earlier it blinked green, as on success).</p>
+<figure><img src="img/bottom_after_report.png" alt=""><figcaption>After a report is created, a counter appears on the button: “Upload reports (1)” means one report is waiting for upload.</figcaption></figure>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/upload_nothing.png" data-src="video/upload_nothing.mp4" width="1123" height="53"></video><div class="pbar" title="Click to rewind"><i></i></div></div><figcaption>Upload when there is nothing to upload: an amber “Nothing new”.</figcaption></figure>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/upload_ok.png" data-src="video/upload_ok.mp4" width="1123" height="53"></video><div class="pbar" title="Click to rewind"><i></i></div></div><figcaption>Upload: the button reads “Upload reports (1)”, then a green “Uploaded”; the report is no longer waiting for upload, and the button is called “Upload reports” again. Recorded on a test server.</figcaption></figure>
+
+<!-- ============================================================ -->
+<p class="see"><b>See also:</b> <a href="#sohranit-ctrl-s">“Save results” (<kbd>Ctrl</kbd>+<kbd>S</kbd>)</a> · <a href="#sozdat-otchet-ctrl-r">“Create report”</a> · <a href="#vygruzit">“Upload reports”</a> · <a href="#files">program files</a> · <a href="#report">the report</a></p>
+
+<h2 id="settings">9. Settings <a class="perma" href="#settings" aria-label="Link to this section">#</a></h2>
+<figure><img src="img/settings_page.png" alt=""><figcaption>The “Settings” page.</figcaption></figure>
+<table>
+<tr><th>Parameter</th><th>Values</th><th>When it is applied</th></tr>
+<tr><td>Language</td><td>English, 中文, Русский</td><td>Immediately</td></tr>
+<tr><td>Theme</td><td>Dark, Light, System (Windows)</td><td>Immediately</td></tr>
+<tr><td>Interface size</td><td>As in system, 125 %, 150 %, 175 %, 200 %</td><td>Immediately</td></tr>
+<tr><td>Color analyzer channel</td><td>0–99; editable only when the analyzer is connected</td><td>“Save”</td></tr>
+<tr><td>Measurement speed</td><td>Slow, Fast, Auto</td><td>“Save”, then at zero calibration</td></tr>
+<tr><td>Sync mode</td><td>NTSC, PAL, EXT, UNIV, INT, MANUAL</td><td>“Save”, then at zero calibration</td></tr>
+</table>
+<h3 id="yazyk">Language <a class="perma" href="#yazyk" aria-label="Link to this section">#</a></h3>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/language_switch.png" data-src="video/language_switch.mp4" width="687" height="375"></video><div class="pbar" title="Click to rewind"><i></i></div></div><figcaption>Switching the language on the fly: English → 中文 → Русский. The language label is bilingual so that it can be found with any active language.</figcaption></figure>
+<p>The Chinese interface uses the Microsoft YaHei UI font and larger labels for the legibility of the characters.</p>
+<h3 id="tema">Theme <a class="perma" href="#tema" aria-label="Link to this section">#</a></h3>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/theme_switch.png" data-src="video/theme_switch.mp4" width="825" height="289"></video><div class="pbar" title="Click to rewind"><i></i></div></div><figcaption>Switching between the dark and light themes. “System (Windows)” follows the Windows theme (read at start and when the mode is chosen). The title bar stays dark in both themes.</figcaption></figure>
+<h3 id="razmer-interfeysa">Interface size <a class="perma" href="#razmer-interfeysa" aria-label="Link to this section">#</a></h3>
+<p>Changes the size of the window, pages and dialogs at once, without a restart; on top of the Windows scaling. The window follows the size in both directions: it grows on an increase and shrinks on a return to a smaller one (a maximized window is not touched). If the window does not fit into the work area of the screen at the chosen size, the interface is proportionally shrunk, and a yellow warning appears to the right of the list: “The screen is too small for this size: the interface is shrunk to fit”. Drop-down lists, context menus and tooltips are drawn at the same size.</p>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/interface_scale.png" data-src="video/interface_scale.mp4" width="960" height="570"></video><div class="pbar" title="Click to rewind"><i></i></div></div><figcaption>Interface size: 125 % → 150 % → 200 % → “As in system”. At 150 % and 200 %, the window reaches the work area of the screen, and the warning appears.</figcaption></figure>
+<h3 id="kanal-skorost-i-sinhronizaciya">Channel, speed and sync <a class="perma" href="#kanal-skorost-i-sinhronizaciya" aria-label="Link to this section">#</a></h3>
+<ul>
+<li><b>Channel</b> (0–99) is the calibration channel number of the probe; it is stored in the <code>analyzers.json</code> registry by the serial number of the probe.</li>
+<li><b>Measurement speed</b>:
+<ul>
+<li><b>Slow</b> (the default): the instrument repeats a fast measurement several times and averages: the best repeatability, especially at low brightness (the black point 0); the measurement takes longer.</li>
+<li><b>Fast</b>: the shortest measurement, but the repeatability is worse at low brightness.</li>
+<li><b>Auto</b>: the instrument chooses the mode by brightness itself; the manufacturer calls it recommended for everyday work.</li>
+</ul></li>
+<li><b>Sync mode</b> sets the integration time depending on the scan frequency of the screen:
+<ul>
+<li><b>UNIV</b> (the default): an integration of 100 ms, which does not require knowing the screen frequency; suitable when it is unknown. With PWM backlight control, the scatter of values may be larger.</li>
+<li><b>NTSC</b> (59.94 Hz) and <b>PAL</b> (50 Hz): for screens with such a scan frequency.</li>
+<li><b>INT</b>: the scan frequency is known and entered by hand (the frequency field: CA-310 and CA-210 — 40–200 Hz, CA-410 and CA-510 — 0.5–240 Hz).</li>
+<li><b>EXT</b>: synchronization to the vertical sync signal of the screen fed to the analyzer.</li>
+<li><b>MANUAL</b> (CA-410 and CA-510 only; the CA-510 range is not confirmed by the documentation): the integration time is set by hand, 4–4000 ms; for an LCD screen, a time that is a multiple of two frame periods is recommended.</li>
+</ul>
+A mode that the connected analyzer does not support is replaced with UNIV, with an entry in the log.</li>
+</ul>
+<p>The description of the modes follows the Konica Minolta manuals for the CA-410, CA-510, CA-310 and CA-210.</p>
+<figure><img src="img/settings_sync_list.png" alt=""><figcaption>The sync modes.</figcaption></figure>
+<figure><img src="img/settings_sync_int.png" alt=""><figcaption>For INT, a frequency field appears.</figcaption></figure>
+<h3 id="sohranit-i-sbrosit">Save and Reset to default <a class="perma" href="#sohranit-i-sbrosit" aria-label="Link to this section">#</a></h3>
+<p>“Save” (<kbd>Ctrl</kbd>+<kbd>S</kbd>) writes the channel, the speed and the sync mode; “Reset to default” returns the Slow speed and the UNIV sync (then you need to save). The language, the theme and the interface size are applied at once and are not affected by the buttons.</p>
+<div class="pair">
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/settings_save.png" data-src="video/settings_save.mp4" width="325" height="80"></video><div class="pbar" title="Click to rewind"><i></i></div></div><figcaption>“Saved”.</figcaption></figure>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/settings_reset.png" data-src="video/settings_reset.mp4" width="325" height="80"></video><div class="pbar" title="Click to rewind"><i></i></div></div><figcaption>“Reset”.</figcaption></figure>
+</div>
+
+<!-- ============================================================ -->
+<p class="see"><b>See also:</b> <a href="#yazyk">language</a> · <a href="#tema">theme</a> · <a href="#razmer-interfeysa">interface size</a> · <a href="#kanal-skorost-i-sinhronizaciya">channel, speed, sync</a></p>
+
+<h2 id="display">10. Display scaling and window size <a class="perma" href="#display" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>The program supports <b>Per-Monitor DPI</b>: it is drawn at the scale of the monitor it is on and is redrawn when moved to another monitor, rather than stretched by the system.</li>
+<li>The window starts at 1100×600 “logical” pixels but not larger than the work area of the monitor. On a Full HD screen at 200 % scaling, 960×520 remains, and the page is proportionally reduced instead of going beyond the screen.</li>
+<li>If the scale is too large, reduce the “<a href="#razmer-interfeysa">Interface size</a>” or the Windows scaling.</li>
+</ul>
+
+<!-- ============================================================ -->
+<p class="see"><b>See also:</b> <a href="#attempts">attempts of points</a> · <a href="#spec">the “Specification” panel</a> · <a href="#tv">“TV” mode</a> · <a href="#sozdat-otchet-ctrl-r">the “Create report” button</a></p>
+
+<h2 id="report">11. Report Generator <a class="perma" href="#report" aria-label="Link to this section">#</a></h2>
+<p>Report Generator is started from Screen Checker by the “Create report” button, works on its own and requires nothing from the inspector. Its result is one HTML file that opens in any browser and can be printed to PDF (A4, page numbers, colors preserved).</p>
+<h3 id="chto-v-otchete">What is in the report <a class="perma" href="#chto-v-otchete" aria-label="Link to this section">#</a></h3>
+<figure><img src="img/report_main.png" alt=""><figcaption>The heading (configuration, date, colorimeter with channel), the “Main Test Results” table (the actual and expected min/typ/max and the status of each metric) and “Color Coordinates”. Here and below is a batch of 10 TVs of one configuration; SN555007 has contrast below the minimum and red (x) above the maximum, and the reasons are listed in “Fails description”. The configuration sets only some of the metrics; the rest do not appear in the report.</figcaption></figure>
+<ul>
+<li><b>Fails description</b>: a table of reasons for each failed parameter.</li>
+<li><b>Color Coordinates</b>: the coordinates of the red, green, blue and center points.</li>
+<li><b>Color Gamut Plot</b>: a CIE diagram with the triangles of NTSC, sRGB, DCI-P3, Rec.2020, of the device and of the specification (switched on with checkboxes).</li>
+<li><b>Device reports</b>: a row for each device; the serial number is highlighted by the worst result (red is critical, yellow is below typical).</li>
+<li><b>Repeated measurements</b>: the section appears if points were measured repeatedly.</li>
+<li><b>Source data</b>: the report itself (the HTML and the PDF printed from it) invisibly embeds the measurement files and the device specification it is built on. They are needed for analyzing disputed cases: the script <code>tools/extract_report_data.py</code> from the Report Generator repository restores them into the folder <code>&lt;report name&gt;_source/</code> (<code>data/&lt;serial number&gt;.json</code> and the specification YAML). For a PDF, the <code>pypdf</code> package is needed. This does not affect the look of the report.</li>
+</ul>
+<figure><img src="img/report_gamut.png" alt=""><figcaption>The color gamut diagram.</figcaption></figure>
+<figure><img src="img/report_devices.png" alt=""><figcaption>The per-device tables: a row per TV. SN555007 is highlighted in red (contrast below min); values below typical are in yellow: brightness for SN555007 and SN555009, uniformity for SN555010.</figcaption></figure>
+<h3 id="povtornye-izmereniya">Repeated measurements <a class="perma" href="#povtornye-izmereniya" aria-label="Link to this section">#</a></h3>
+<p>For every point measured repeatedly, a value axis is drawn with the specification zones (within the norm / below typical or near the limit / outside min–max), the attempts are numbered, and the best one, the one the report is calculated from, is circled. The point gets an outcome: <b>Fixed</b> (the first attempt had a remark, the best one does not), <b>Improved</b> (better than the first), <b>No effect</b> (the first one is the best). At the top are counters: devices with repeats, points, fixed points, the average brightness gain.</p>
+<figure><img src="img/report_attempts.png" alt=""><figcaption>The “Repeated measurements” section for the same batch: in 8 samples out of 10, some points were measured repeatedly. White for SN555003 and red for SN555002, SN555004 and SN555008 were fixed by repeats (Fixed); for SN555007, red improved but stayed out of tolerance (Improved, still fail).</figcaption></figure>
+<h3 id="pravila-proverki">Validation rules <a class="perma" href="#pravila-proverki" aria-label="Link to this section">#</a></h3>
+<p>The validation rules (tolerances on typical values, exceptions for TVs, corporate devices and individual configurations, rounding) are internal company rules. They are described in <code>docs/validation_exceptions.md</code> of the sct-report-generator repository.</p>
+<!-- ============================================================ -->
+<h2 id="nc">12. Nextcloud CLI <a class="perma" href="#nc" aria-label="Link to this section">#</a></h2>
+<p>A console program, <code>Nextcloud CLI.exe</code>; the inspector starts it with the “Upload reports” button. The credentials are taken from the <code>.env</code> file (the <code>NC_*_QC</code> keys, <a href="#env">setup</a>). The output is in UTF-8.</p>
+<table>
+<tr><th>Command</th><th>Action</th></tr>
+<tr><td><code>upload -l &lt;file&gt; -r &lt;path&gt;</code></td><td>Upload a file to the server</td></tr>
+<tr><td><code>download -r &lt;path&gt; -l &lt;file&gt;</code></td><td>Download a file</td></tr>
+<tr><td><code>list -r &lt;path&gt;</code></td><td>A recursive list of the files of a folder</td></tr>
+<tr><td><code>download-dir -r &lt;path&gt; -l &lt;folder&gt; -j 10</code></td><td>Download a folder in parallel (5 threads by default)</td></tr>
+</table>
+<p>If the upload failed, the output of the CLI with the exit code appears in the Screen Checker log.</p>
+
+<!-- ============================================================ -->
+<p class="see"><b>See also:</b> <a href="#vygruzit">the “Upload reports” button</a> · <a href="#files">files and folders</a> · <a href="#trouble">troubleshooting</a></p>
+
+<h2 id="updater">13. SCT Updater <a class="perma" href="#updater" aria-label="Link to this section">#</a></h2>
+<p>The Updater updates the whole suite from the Nextcloud server and is needed at the start of a shift.</p>
+<ul>
+<li>It compares the installed versions with the server manifest and offers to install the new ones; new versions may be released first to the <code>dev</code> channel (<code>[DEV]</code> in the title) and then to the main one.</li>
+<li>It updates itself; if it cannot be replaced, it shows an error and does not restart in a loop.</li>
+<li>It synchronizes the <b>device configurations</b> (<code>config/device_configs</code>, including nested folders; folders starting with “_” are skipped).</li>
+<li>For separate files, it downloads only what changed; the downloads are parallel.</li>
+<li>It detects a rebuilt version (“Rebuilt”) and offers to reinstall.</li>
+<li>If a file is in use, it shows the “Application in use” dialog: “Yes” closes the program and continues the update, “No” cancels it.</li>
+<li>Without a correct <code>.env</code>, it closes at start and does not contact the server (<a href="#env">setting up <code>.env</code></a>).</li>
+<li>The log is <code>logs/sct_updater.log</code> (the latest runs are kept).</li>
+</ul>
+<h3 id="upd-pervaya">First installation at a workstation <a class="perma" href="#upd-pervaya" aria-label="Link to this section">#</a></h3>
+<ol>
+<li>Install the .NET 8 Desktop Runtime and, for the analyzer, the driver (CA-S40 for the CA-410, CA-SDK for the CA-310; see “Requirements”).</li>
+<li>Create the suite folder with write access and put <code>Updater.exe</code> and the <code>.env</code> file into it (<a href="#env">how to set it up</a>).</li>
+<li>Start <code>Updater.exe</code>: all modules are shown as “Not Installed” with an “Install” button, and “Device configs” also has “Install”.</li>
+<li>Click “Update all”: the Updater downloads and unpacks the modules and configurations into the same folder. When it is done, all rows have a gray “✔”, and the folder contains <code>Screen Checker.exe</code>, <code>Report Generator.exe</code>, <code>Nextcloud CLI.exe</code> and <code>config/device_configs</code>.</li>
+<li>Start <code>Screen Checker.exe</code> and go on to the zero calibration (section 4).</li>
+</ol>
+<figure><img src="img/upd_fresh.png" alt=""><figcaption>The first start: nothing is installed, and all rows have a green “Install” button.</figcaption></figure>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/upd_install_all.png" data-src="video/upd_install_all.mp4" width="894" height="605"></video><div class="pbar" title="Click to rewind"><i></i></div></div><figcaption>“Update all” at the first installation: the configurations and modules are installed one after another.</figcaption></figure>
+<h3 id="upd-okno">The Updater window <a class="perma" href="#upd-okno" aria-label="Link to this section">#</a></h3>
+<p>The Updater interface is in English, and the names of buttons and dialogs in this manual are given as in the program. There is one window. The table shows the installed and the available version of each module; on the right there are two buttons: “⟳” is a reinstall, “Update” / “Install” is an update or an installation (green), and a gray “✔” means the module is up to date. The first row is “Device configs”: it has no versions, and its button is active when the number of files in <code>config/device_configs</code> differs from the number on the server. At the bottom are the status line, the download indicator and the buttons “Check updates” (a repeated check) and “Update all” (update everything that needs updating).</p>
+<figure><img src="img/upd_checked.png" alt=""><figcaption>The window after a check: “Device configs” and “Report Generator” are outdated, “Nextcloud CLI” is not installed, and “Screen Checker” is one version behind. The versions are illustrative, and the screenshots were taken on a test server.</figcaption></figure>
+<h3 id="upd-obnovlenie">Updating modules <a class="perma" href="#upd-obnovlenie" aria-label="Link to this section">#</a></h3>
+<p>The button in a row updates one module, “Update all” updates all of them in turn. For modules made of separate files, only the changed files are downloaded; for an archive, the whole archive; the progress is visible in the indicator, and the file name in the status line. During a download, the buttons are unavailable.</p>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/upd_update_one.png" data-src="video/upd_update_one.mp4" width="894" height="605"></video><div class="pbar" title="Click to rewind"><i></i></div></div><figcaption>Updating one module: “Screen Checker” downloads only the changed files.</figcaption></figure>
+<figure class="gif"><div class="vid"><video muted loop playsinline preload="none" poster="video/upd_update_all.png" data-src="video/upd_update_all.mp4" width="894" height="605"></video><div class="pbar" title="Click to rewind"><i></i></div></div><figcaption>“Update all”: the configurations, then “Nextcloud CLI” and “Report Generator”; in the end all rows have “✔”.</figcaption></figure>
+<figure><img src="img/upd_uptodate.png" alt=""><figcaption>Everything is up to date: the buttons are gray. Clicking “Update all” again starts nothing.</figcaption></figure>
+<figure><img src="img/upd_dlg_nothing.png" alt=""><figcaption>If there is nothing to update, the Updater shows the “Nothing to do” dialog.</figcaption></figure>
+<h3 id="upd-pereustanovka">Reinstalling <a class="perma" href="#upd-pereustanovka" aria-label="Link to this section">#</a></h3>
+<p>The “⟳” button deletes the local files of a module and downloads it again; for “Device configs”, all local configurations are deleted and downloaded again. Before that, the Updater opens the “Confirm Re-install” dialog: “Yes” continues, “No” cancels.</p>
+<figure><img src="img/upd_dlg_reinstall.png" alt=""><figcaption>Confirming the reinstallation of a module.</figcaption></figure>
+<figure><img src="img/upd_dlg_reinstall_configs.png" alt=""><figcaption>Confirming the reinstallation of the device configurations.</figcaption></figure>
+<h3 id="upd-osobye">Special cases <a class="perma" href="#upd-osobye" aria-label="Link to this section">#</a></h3>
+<p><b>A rebuilt package.</b> If a package was replaced on the server without changing the version number, during a check the Updater opens the “Package rebuilt” dialog (“Reinstall them now?”): “Yes” reinstalls such modules, “No” postpones; in that case the module keeps a green “Rebuilt” button.</p>
+<figure><img src="img/upd_dlg_rebuilt.png" alt=""><figcaption>The prompt when a rebuilt package is detected.</figcaption></figure>
+<figure><img src="img/upd_rebuilt.png" alt=""><figcaption>Declining the reinstallation: the module is marked with a “Rebuilt” button.</figcaption></figure>
+<p><b>The application is in use.</b> If a file that must be replaced is used by a running program of the module, the Updater offers to close it and continue (“Yes”) or to cancel the update (“No”).</p>
+<figure><img src="img/upd_dlg_inuse.png" alt=""><figcaption>The prompt when a module file is in use.</figcaption></figure>
+<p><b>Updating the Updater itself.</b> If there is a new version of the Updater on the server, the other modules are not checked: the Updater shows the “Update Required” dialog (“OK”), downloads the new version and restarts; after the restart, the title shows the new version. If the files could not be replaced, there will be no second restart, and the “Self-update failed” dialog with a reference to the log appears.</p>
+<figure><img src="img/upd_dlg_selfupdate.png" alt=""><figcaption>The message that the Updater must be updated.</figcaption></figure>
+<figure><img src="img/upd_selfupdated.png" alt=""><figcaption>After the restart: the title shows the new version, and the other modules are checked.</figcaption></figure>
+<figure><img src="img/upd_dlg_selfupdate_failed.png" alt=""><figcaption>The files were not replaced: the update is not repeated; send the logs <code>logs\sct_updater.log</code> and <code>logs\sct_updater.1.log</code> to the developer.</figcaption></figure>
+<p><b>No connection to the server, or no <code>.env</code>.</b></p>
+<figure><img src="img/upd_dlg_offline.png" alt=""><figcaption>The server is unavailable: the reason and the manifest address are shown.</figcaption></figure>
+<figure><img src="img/upd_dlg_noenv.png" alt=""><figcaption>There is no <code>.env</code> file next to the Updater: the program closes and does not contact the server.</figcaption></figure>
+
+
+<!-- ============================================================ -->
+<h2 id="files">14. Files and the work log <a class="perma" href="#files" aria-label="Link to this section">#</a></h2>
+<table>
+<tr><th>File or folder (next to <code>Screen Checker.exe</code>)</th><th>Content</th></tr>
+<tr><td><code>appsettings.json</code></td><td>Language, theme, interface size, speed, sync</td></tr>
+<tr><td><code>analyzers.json</code></td><td>The last confirmed channel for each probe serial number</td></tr>
+<tr><td><code>config/device_configs</code></td><td>The model specifications (synchronized by the Updater)</td></tr>
+<tr><td><code>data</code></td><td>The measurement results of devices (<code>&lt;SN&gt;.json</code>)</td></tr>
+<tr><td><code>results</code></td><td>HTML reports</td></tr>
+<tr><td><code>report_archive</code>, <code>uploaded_reports</code></td><td>Session archives: waiting and already uploaded</td></tr>
+<tr><td><code>logs/app_YYYYMMDD_HHMMSS.log</code></td><td>The program's work log (the last 10 runs)</td></tr>
+</table>
+<p><b>The work log</b> is always kept: one line per event with the time: mouse and keys, clicks, choices, windows, every change of state, every call of the services with arguments, result and time, commands, unhandled errors. The texts you enter are <b>not recorded</b>, only their length. The first line is the version, Windows and the folder. Attach the needed file to an error report.</p>
+<p>In the measurement JSON, the values are saved as the analyzer returned them (up to ten digits), without rounding; infinite values (the temperature of saturated colors on the CA-410) are written as <code>null</code>. If the probe has a user-defined channel name, it is saved as <code>ChannelName</code>.</p>
+
+<h3 id="env">The .env file: Nextcloud credentials <a class="perma" href="#env" aria-label="Link to this section">#</a></h3>
+<p>The Updater and Nextcloud CLI connect to the Nextcloud server with the account from the <code>.env</code> file. The file is created once at each workstation and is kept together with the programs of the suite.</p>
+<ul>
+<li><b>Where it is.</b> In the folder with <code>Updater.exe</code> (the Updater reads only this file). If the Updater is in the suite folder, next to <code>Screen Checker.exe</code>, the same file is picked up by Nextcloud CLI too: it looks for <code>.env</code> upward from its own folder (<code>apps\nextcloud_cli</code>), and values set in environment variables take priority over the file.</li>
+<li><b>Format.</b> An ordinary text file, one line per key: <code>KEY=value</code>. No quotes around the value are needed; the value is written to the end of the line with no trailing spaces.</li>
+<li><b>Where the values come from.</b> The address is the Nextcloud server without a path (<code>https://…</code>). The user name is an account with access to the <code>SCT/Updater</code> folder (read) and to the folder for reports (write). The password is an “app password” created in Nextcloud (Settings → Security → App passwords), not the login password; it can be revoked without changing the main password.</li>
+</ul>
+<table>
+<tr><th>Key</th><th>Read by</th><th>Value</th></tr>
+<tr><td><code>NC_SERVER_URL_QA</code></td><td>Updater</td><td>The server address</td></tr>
+<tr><td><code>NC_USER_QA</code></td><td>Updater</td><td>The user name</td></tr>
+<tr><td><code>NC_PASSWORD_QA</code></td><td>Updater</td><td>The app password</td></tr>
+<tr><td><code>NC_CHANNEL</code></td><td>Updater</td><td>Optional. <code>dev</code> is the test update channel (<code>[DEV]</code> appears in the window title); without the key, the main channel is used</td></tr>
+<tr><td><code>NC_SERVER_URL_QC</code>, <code>NC_USER_QC</code>, <code>NC_PASSWORD_QC</code></td><td>Nextcloud CLI</td><td>The same for uploading reports</td></tr>
+</table>
+<pre><code>NC_SERVER_URL_QA=https://nextcloud.example.com
+NC_USER_QA=sct_user
+NC_PASSWORD_QA=xxxxx-xxxxx-xxxxx-xxxxx-xxxxx
+NC_SERVER_URL_QC=https://nextcloud.example.com
+NC_USER_QC=sct_user
+NC_PASSWORD_QC=xxxxx-xxxxx-xxxxx-xxxxx-xxxxx</code></pre>
+<p><b>How to set it up at another workstation or change the account.</b></p>
+<ol>
+<li>Copy the <code>.env</code> file into the folder with <code>Updater.exe</code> at the new place or create it from the sample above.</li>
+<li>If the account changes, edit both sets of keys (QA and QC). The Updater reads the file at start: restart it. Nextcloud CLI reads the file at every upload, no restart is needed.</li>
+<li>Check: start the Updater. If updates are shown, the QA keys are correct; then save a test device, create a report and click “Upload reports”: there must be no CLI errors in the Screen Checker log.</li>
+</ol>
+<p>The file contains a password: do not send it by e-mail and do not put it into shared folders and repositories. If the file is missing, the Updater closes at start with the message “<code>.env file not found</code>”; if the values are wrong or the server is unavailable, “Could not check for updates” with the manifest address (see section 13).</p>
+<h3 id="server">Structure on the server <a class="perma" href="#server" aria-label="Link to this section">#</a></h3>
+<p>All the data of the suite is in the <code>SCT</code> folder of the storage of the account from <code>.env</code>. The address in <code>.env</code> is given without a path; the programs build the rest themselves.</p>
+<pre><code>SCT/
+├─ Updater/                        what the Updater downloads
+│  ├─ suite_manifest.json          the modules and their latest versions
+│  ├─ versions/&lt;module&gt;/            version manifests and package files
+│  ├─ device_configs/              model specifications (with order subfolders)
+│  └─ runtime/                     Python and libraries for the Python modules
+└─ &lt;device&gt;/&lt;order&gt;/&lt;date&gt;/       reports uploaded by “Upload reports”</code></pre>
+<ul>
+<li><b><code>suite_manifest.json</code></b> is the list of modules with the latest versions. The main list is in the <code>products</code> key; the optional <code>dev</code> key sets the list for the test channel (<code>NC_CHANNEL=dev</code>). If <code>dev</code> is empty or missing, the test channel takes the main list.</li>
+<li><b><code>versions</code></b>: for every version of a module, a manifest <code>&lt;module&gt;/&lt;module&gt;_&lt;version&gt;.json</code> with the package mode and the file hashes, and a folder with the files themselves (one <code>.zip</code> archive or separate files). By the hash, the Updater downloads only what changed and notices a rebuilt package.</li>
+<li><b><code>device_configs</code></b> is a copy of the <code>config/device_configs</code> folder: <code>.yaml</code> files and order subfolders (<code>CH28</code>). The Updater compares the number of files on the server with the local one and offers “Update” if they differ; folders whose name starts with “_” are ignored.</li>
+<li><b>Reports.</b> “Upload reports” takes the archives from <code>report_archive</code>; the archive name <code>&lt;device&gt;_&lt;order&gt;_&lt;YYYYMMDD&gt;_&lt;HHMM&gt;.zip</code> determines the folder: the device is everything before the last “_” in the configuration name, the order is what follows it (if there is no “_”, the <code>General</code> folder), and the date is the first eight digits of the timestamp. For example, <code>SDF-55UQ7000MBAC_CH28_20261203_1033.zip</code> goes to <code>SCT/SDF-55UQ7000MBAC/CH28/20261203/</code>; the HTML report with the same name is put next to it.</li>
+</ul>
+<p>The release of module versions is described in the sct-updater repository: the tool <code>tools/release/app_release.py</code> and the instructions <code>docs/release-setup.md</code> and <code>docs/module-release.md</code>. The tool uploads the packages to <code>versions</code> and <code>runtime</code> (it creates missing folders); with the <code>--promote</code> key it switches the current version of a product already listed in <code>suite_manifest.json</code>.</p>
+
+<!-- ============================================================ -->
+<h2 id="trouble">15. Troubleshooting <a class="perma" href="#trouble" aria-label="Link to this section">#</a></h2>
+<table>
+<tr><th>Message</th><th>Cause and action</th></tr>
+<tr><td>Unsuccessful connection. Try to restart color analyzer</td><td>The connection with the analyzer is lost. Check the USB and the power, repeat the calibration.</td></tr>
+<tr><td>Zero calibration failed: light reaches the probe</td><td>CA-410: move the probe away from the screen and light sources. CA-310: turn the probe ring to the 0-CAL position.</td></tr>
+<tr><td>Check probe! Maybe need to change mode from 0-CAL to MEAS</td><td>After calibrating the CA-310, return the ring to the measurement position (MEAS).</td></tr>
+<tr><td>Analyzer not found</td><td>Check the USB cable and the power; whether CA-S40 is installed (for the CA-410).</td></tr>
+<tr><td>The analyzer port is used by another program</td><td>Close the other programs that work with the analyzer.</td></tr>
+<tr><td>No synchronization signal</td><td>Check the sync mode in “Settings” and the connection to the screen.</td></tr>
+<tr><td>Caution: The measured brightness Lv is too low</td><td>The probe is covered or is in 0-CAL: check the position and repeat the measurement.</td></tr>
+<tr><td>Brightness for black color unexpectedly high, please check color analyzer position</td><td>The probe is not on a dark point, or stray light reaches the screen.</td></tr>
+<tr><td>Please enter the correct serial number from Latin letters and digits</td><td>Remove the invalid characters.</td></tr>
+<tr><td>Please make zero calibration first!</td><td>Run “Zero Calibration” and repeat the measurement.</td></tr>
+<tr><td>Specification check is unavailable: …</td><td>In the “Specification” panel: Report Generator is not found or did not answer; update the suite with the Updater.</td></tr>
+<tr><td>The “Create report” button turned red (“Failed”)</td><td>Report Generator did not finish. Check that <code>data</code> has measurement files and look at the program log. If the report is built from a foreign specification, check the configuration name (the section “Creating a configuration”).</td></tr>
+<tr><td>The “Create report” button blinks amber (“No data”)</td><td>Nothing is saved: click “Save results” first.</td></tr>
+<tr><td>The “Upload reports” button turned red (“Failed”)</td><td>The log contains the output of Nextcloud CLI with the exit code. Check <code>.env</code> (the <code>NC_*_QC</code> keys), the network and the rights of the account (section 14).</td></tr>
+<tr><td>The “Upload reports” button blinks amber (“Nothing new”)</td><td>No reports are waiting for upload: create a report first.</td></tr>
+<tr><td>A new configuration is not in the menu</td><td>The file must be in <code>config/device_configs</code>; the menu is read at start, so restart Screen Checker.</td></tr>
+<tr><td>Updater: “.env Error”</td><td>There is no <code>.env</code> file next to <code>Updater.exe</code> (section 14).</td></tr>
+<tr><td>Updater: “Could not check for updates”</td><td>The server is unavailable, or the address and the credentials in <code>.env</code> are wrong; the message shows the manifest address.</td></tr>
+<tr><td>Updater: “Task Failed”</td><td>A module was not updated; the reason is in the text of the dialog and in <code>logs/sct_updater.log</code>. Close the programs of the suite and repeat.</td></tr>
+<tr><td>Updater: “Self-update failed”</td><td>The Updater files were not replaced; the update is not repeated. Send <code>logs\sct_updater.log</code> and <code>logs\sct_updater.1.log</code> to the developer.</td></tr>
+<tr><td>The window does not fit on the screen</td><td>Reduce the “Interface size” or the Windows scaling (section <a href="#display">10</a>).</td></tr>
+</table>
+<p>The other analyzer errors are shown with a clear description and the code in brackets. When contacting support, give the version of the program (in the window title) and the model of the analyzer, and attach a file from <code>logs</code>.</p>
+
+<!-- ============================================================ -->
+<p class="see"><b>See also:</b> <a href="#points">measurement points</a> · <a href="#sohranit-ctrl-s">saving</a> · <a href="#sozdat-otchet-ctrl-r">the report</a> · <a href="#settings">settings</a></p>
+
+<h2 id="keys">16. Hotkeys <a class="perma" href="#keys" aria-label="Link to this section">#</a></h2>
+<table>
+<tr><th>Key</th><th>Action</th></tr>
+<tr><td><kbd>1</kbd>…<kbd>9</kbd>, <kbd>R</kbd>, <kbd>G</kbd>, <kbd>B</kbd>, <kbd>W</kbd>, <kbd>0</kbd></td><td>Measure a point (the “Measurement” page)</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Save the results / save the settings (on the “Settings” page)</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>R</kbd></td><td>Create a report</td></tr>
+<tr><td><kbd>Enter</kbd> in the serial number field</td><td>Apply the number</td></tr>
+</table>
+
+<p class="sub" style="margin-top:60px">Document version: 1.5.1 · build date 2026-12-03</p>
+</main>
+<script>
+(function(){
+  var vids=[].slice.call(document.querySelectorAll('.vid video'));
+  function fill(v){var i=v.parentNode.querySelector('.pbar i');if(v.duration)i.style.width=(v.currentTime/v.duration*100)+'%';}
+  function tick(){vids.forEach(function(v){if(!v.paused)fill(v);});requestAnimationFrame(tick);}
+  requestAnimationFrame(tick);
+  function play(v){v.play().then(function(){v.parentNode.classList.remove('paused');}).catch(function(){});}
+  function stop(v){v.pause();}
+  vids.forEach(function(v){
+    var box=v.parentNode;
+    box.addEventListener('click',function(e){
+      if(e.target.closest('.pbar')){var r=box.querySelector('.pbar').getBoundingClientRect();
+        if(!v.src)v.src=v.dataset.src;
+        var go=function(){v.currentTime=(e.clientX-r.left)/r.width*v.duration;fill(v);};
+        if(v.readyState>0)go();else v.addEventListener('loadedmetadata',go,{once:true});return;}
+      if(v.paused){v.dataset.hold='';if(!v.src)v.src=v.dataset.src;play(v);}
+      else{v.dataset.hold='1';stop(v);box.classList.add('paused');}
+    });
+  });
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){
+    var v=e.target;
+    if(e.isIntersecting){
+      if(v.dataset.hold)return;
+      if(!v.src)v.src=v.dataset.src;
+      try{v.currentTime=0;}catch(x){}
+      play(v);
+    }else{stop(v);}
+  });},{threshold:0.7});
+  vids.forEach(function(v){io.observe(v);});
+})();
+</script>
+</body>
+</html>
