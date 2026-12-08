@@ -672,6 +672,14 @@
   <data name="SaveColLimit" xml:space="preserve">
     <value>Предел</value>
   </data>
+  <data name="TvFlagClearsWhiteQuestion" xml:space="preserve">
+    <value>Выбранная конфигурация не помечает устройство как ТВ, поэтому белая точка не измеряется. Измерение белой точки будет удалено.
+
+Продолжить?</value>
+  </data>
+  <data name="TvLockedToolTip" xml:space="preserve">
+    <value>Признак ТВ задан конфигурацией устройства</value>
+  </data>
   <data name="CloseUnsavedQuestion" xml:space="preserve">
     <value>Измерения не сохранены.
 

@@ -672,6 +672,14 @@ Set the last saved channel</value>
   <data name="SaveColLimit" xml:space="preserve">
     <value>Limit</value>
   </data>
+  <data name="TvFlagClearsWhiteQuestion" xml:space="preserve">
+    <value>The selected configuration does not mark the device as a TV, so the white point is not measured. The measurement of the white point will be deleted.
+
+Continue?</value>
+  </data>
+  <data name="TvLockedToolTip" xml:space="preserve">
+    <value>The TV flag is set by the device configuration</value>
+  </data>
   <data name="CloseUnsavedQuestion" xml:space="preserve">
     <value>The measurements of the current device are not saved.
 

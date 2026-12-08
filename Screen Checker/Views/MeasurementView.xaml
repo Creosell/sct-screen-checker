@@ -288,7 +288,6 @@
             <Setter Property="ItemContainerStyle" Value="{DynamicResource DeviceConfigMenuItemStyle}" />
             <Setter Property="Command" Value="{Binding SelectCommand}" />
             <Setter Property="CommandParameter" Value="{Binding RelativePath}" />
-            <EventSetter Event="Click" Handler="DeviceConfigMenuItem_Click" />
             <Style.Triggers>
                 <DataTrigger Binding="{Binding IsFolder}" Value="False">
                     <Setter Property="IsCheckable" Value="True" />
@@ -942,7 +941,12 @@
                             </Grid.ColumnDefinitions>
                             <Label Padding="5,0,15,0" Content="{DynamicResource TV}" />
                         </Grid>
-                        <CheckBox Margin="5" IsChecked="{Binding IsTvCheckboxChecked}" />
+                        <CheckBox
+                            Margin="5"
+                            IsChecked="{Binding IsTvCheckboxChecked}"
+                            IsEnabled="{Binding IsTvEditable}"
+                            ToolTip="{Binding TvCheckBoxToolTip}"
+                            ToolTipService.ShowOnDisabled="True" />
                     </StackPanel>
                 </Grid>
             </Grid>

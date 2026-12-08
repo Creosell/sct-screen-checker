@@ -1491,6 +1491,146 @@ namespace ScreenChecker.UnitTests.ViewModelsTests.MeasurementPage
             Assert.That(_viewModel.CurrentDevice.AttemptCount(location), Is.EqualTo(expectedAttempts));
             }
 
+        private void AnswerSpecWithTvFlag(bool? specIsTv)
+            {
+            _mockDispatcher.Setup(d => d.CheckAccess()).Returns(true);
+            _mockFileService.Setup(f => f.SerializeDevice(It.IsAny<DeviceUnderTest>())).Returns("{}");
+            var answer = new SpecEvaluation(SpecVerdict.Pass, false, []) { SpecIsTv = specIsTv };
+            _mockSpecEvaluationService.Setup(s => s.EvaluateAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new SpecEvaluationOutcome(answer, null));
+            }
+
+        private void MeasureWhitePoint()
+            {
+            _viewModel.CurrentDevice.RecordAttempt(new Measurement { Location = nameof(MeasurementLocation.WhiteColor), x = 0.3, y = 0.3, Lv = 150, T = 6500 });
+            }
+
+        [TestCase(true, true, false)]
+        [TestCase(false, false, false)]
+        [TestCase(null, false, true)]
+        public async Task SelectingAConfiguration_TakesItsTvFlagAndLocksTheCheckBoxOnlyWhenItIsStated(bool? specIsTv, bool expectedChecked, bool expectedEditable)
+            {
+            AnswerSpecWithTvFlag(specIsTv);
+            _viewModel.ExecuteApplySerialNumber("SN12345");
+
+            _viewModel.SelectedDeviceConfiguration = "TestConfig";
+            await Task.Delay(100);
+
+            Assert.That(_viewModel.IsTvCheckboxChecked, Is.EqualTo(expectedChecked));
+            Assert.That(_viewModel.IsTvEditable, Is.EqualTo(expectedEditable));
+            Assert.That(_viewModel.TvCheckBoxToolTip is null, Is.EqualTo(expectedEditable));
+            }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public async Task SelectingAConfigurationThatStatesTheFlag_ChecksTheSpecificationOnce(bool specIsTv)
+            {
+            AnswerSpecWithTvFlag(specIsTv);
+            _viewModel.IsTvCheckboxChecked = !specIsTv;
+            await Task.Delay(50);
+            _mockSpecEvaluationService.Invocations.Clear();
+            _viewModel.ExecuteApplySerialNumber("SN12345");
+            _viewModel.SelectedDeviceConfiguration = "TestConfig";
+            await Task.Delay(100);
+
+            Assert.That(_viewModel.IsTvCheckboxChecked, Is.EqualTo(specIsTv));
+            _mockSpecEvaluationService.Verify(s => s.EvaluateAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Once);
+            }
+
+        [Test]
+        public async Task SelectingAConfigurationWithoutTheFlag_UnlocksAndClearsTheCheckBoxALockedOneSet()
+            {
+            AnswerSpecWithTvFlag(true);
+            _viewModel.SelectedDeviceConfiguration = "WithFlag";
+            await Task.Delay(100);
+            Assert.That(_viewModel.IsTvEditable, Is.False);
+
+            AnswerSpecWithTvFlag(null);
+            _viewModel.SelectedDeviceConfiguration = "WithoutFlag";
+            await Task.Delay(100);
+
+            Assert.That(_viewModel.IsTvEditable, Is.True);
+            Assert.That(_viewModel.IsTvCheckboxChecked, Is.False);
+            }
+
+        [Test]
+        public async Task SelectingAConfigurationThatDropsAMeasuredWhitePoint_AsksAndRemovesThePoint()
+            {
+            AnswerSpecWithTvFlag(true);
+            _viewModel.ExecuteApplySerialNumber("SN12345");
+            _viewModel.SelectedDeviceConfiguration = "Tv";
+            await Task.Delay(100);
+            MeasureWhitePoint();
+            _mockDialogService.Setup(d => d.ShowQuestion(It.IsAny<string>(), It.IsAny<string>())).Returns(true);
+
+            AnswerSpecWithTvFlag(false);
+            _viewModel.SelectedDeviceConfiguration = "Monitor";
+            await Task.Delay(100);
+
+            _mockDialogService.Verify(d => d.ShowQuestion(It.IsAny<string>(), It.IsAny<string>()), Times.Once);
+            Assert.That(_viewModel.SelectedDeviceConfiguration, Is.EqualTo("Monitor"));
+            Assert.That(_viewModel.IsTvCheckboxChecked, Is.False);
+            Assert.That(_viewModel.CurrentDevice.Measurements.Any(m => m.Location == nameof(MeasurementLocation.WhiteColor)), Is.False);
+            }
+
+        [Test]
+        public async Task SelectingAConfigurationThatDropsAMeasuredWhitePoint_DoesNotLogTheRemarksOfTheStaleCheck()
+            {
+            AnswerSpecWithTvFlag(true);
+            _viewModel.ExecuteApplySerialNumber("SN12345");
+            _viewModel.SelectedDeviceConfiguration = "Tv";
+            await Task.Delay(100);
+            MeasureWhitePoint();
+            _mockDialogService.Setup(d => d.ShowQuestion(It.IsAny<string>(), It.IsAny<string>())).Returns(true);
+            var stale = new SpecEvaluation(SpecVerdict.Fail, false,
+                [new SpecCheck("Brightness", 100, 300, 350, null, SpecStatus.Fail, ["WhiteColor"], [])]);
+            _mockSpecEvaluationService.SetupSequence(s => s.EvaluateAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new SpecEvaluationOutcome(stale, null))
+                .ReturnsAsync(new SpecEvaluationOutcome(new SpecEvaluation(SpecVerdict.Pass, false, []), null));
+            _viewModel.LogService.Clear();
+
+            _viewModel.SelectedDeviceConfiguration = "Monitor";
+            await Task.Delay(150);
+
+            Assert.That(_viewModel.LogService.Entries, Is.Empty, "a remark about a point that was just deleted");
+            }
+
+        [Test]
+        public async Task SelectingAConfigurationThatDropsAMeasuredWhitePoint_DeclineKeepsThePreviousConfigurationAndTheMeasurement()
+            {
+            AnswerSpecWithTvFlag(true);
+            _viewModel.ExecuteApplySerialNumber("SN12345");
+            _viewModel.SelectedDeviceConfiguration = "Tv";
+            await Task.Delay(100);
+            MeasureWhitePoint();
+            _mockDialogService.Setup(d => d.ShowQuestion(It.IsAny<string>(), It.IsAny<string>())).Returns(false);
+
+            AnswerSpecWithTvFlag(false);
+            _viewModel.SelectedDeviceConfiguration = "Monitor";
+            await Task.Delay(100);
+
+            Assert.That(_viewModel.SelectedDeviceConfiguration, Is.EqualTo("Tv"));
+            Assert.That(_viewModel.IsTvCheckboxChecked, Is.True);
+            Assert.That(_viewModel.IsTvEditable, Is.False);
+            Assert.That(_viewModel.CurrentDevice.Measurements.Any(m => m.Location == nameof(MeasurementLocation.WhiteColor)), Is.True);
+            }
+
+        [Test]
+        public async Task SelectingAConfigurationThatDropsNoWhitePoint_AsksNothing()
+            {
+            AnswerSpecWithTvFlag(true);
+            _viewModel.ExecuteApplySerialNumber("SN12345");
+            _viewModel.SelectedDeviceConfiguration = "Tv";
+            await Task.Delay(100);
+
+            AnswerSpecWithTvFlag(false);
+            _viewModel.SelectedDeviceConfiguration = "Monitor";
+            await Task.Delay(100);
+
+            _mockDialogService.Verify(d => d.ShowQuestion(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+            Assert.That(_viewModel.IsTvCheckboxChecked, Is.False);
+            }
+
         [Test]
         public async Task ExecuteMeasureAsync_ACheckResultForAnOlderStateOfThePointIsNotApplied()
             {

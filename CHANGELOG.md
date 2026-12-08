@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- The TV check box follows the device configuration: when the specification states `IsTV: true|false` (the Report Generator answers it as `spec_is_tv` of the evaluation), selecting the configuration checks or clears the box and locks it; a configuration without the key clears and unlocks it. When the new state drops a measured white point the operator is asked first (the point is deleted on yes, the previous configuration stays on no). The Report Generator evaluates by the flag of the configuration, so the choice makes one specification check; a configuration without the key is checked with the flag of the box, then the box is cleared and checked again. Needs the Report Generator that answers `spec_is_tv`, an older one leaves the box as it was
 - The analyzer model is read from the product type the SDK reports (`CAType`) instead of being fixed by the SDK in use: CA-210 (CA-SDK, like the CA-310) and CA-510 (CA-SDK2, like the CA-410) are recognized and shown by name (`ColorAnalyzerModel.CA210`, `CA510`, `ColorAnalyzerModelExtensions.FromCaType`); an unreadable or unknown type keeps the model of the SDK, so nothing changes for the CA-310 and CA-410. Frequency and sync modes, and the wording of the error texts, follow the SDK family (`GetFamily`). The type string is written to the log. Not tried on a real CA-210 or CA-510
 
 ### Changed

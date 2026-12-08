@@ -35,6 +35,10 @@ namespace ScreenChecker.ViewModels.MeasurementPage
         private bool _isSerialNumberConfirmed;
         private readonly IMeasurementAcceptance _acceptance;
         private PrimaryReference? _specPrimaries;
+        private bool _isTvLocked;
+        private bool _awaitsSpecTvFlag;
+        private string _configurationBeforeSelection = string.Empty;
+        private bool _isRevertingConfiguration;
         private readonly IDeviceConfigurationService _deviceConfigurationService;
         private readonly IReportGenerationService _reportGenerationService;
         private int _measurementTime = 2;
@@ -110,6 +114,32 @@ namespace ScreenChecker.ViewModels.MeasurementPage
         /// </summary>
         public string PendingReportsSuffix => _pendingReportsCount > 0 ? $" ({_pendingReportsCount})" : string.Empty;
 
+        /// <summary>
+        /// Gets whether the TV check box is fixed by the selected configuration (it states IsTV) and cannot be changed by the operator.
+        /// </summary>
+        public bool IsTvLocked
+            {
+            get => _isTvLocked;
+            private set
+                {
+                if (SetProperty(ref _isTvLocked, value))
+                    {
+                    OnPropertyChanged(nameof(IsTvEditable));
+                    OnPropertyChanged(nameof(TvCheckBoxToolTip));
+                    }
+                }
+            }
+
+        /// <summary>
+        /// Gets whether the operator may change the TV check box (the opposite of <see cref="IsTvLocked"/>).
+        /// </summary>
+        public bool IsTvEditable => !_isTvLocked;
+
+        /// <summary>
+        /// Gets the tooltip of the TV check box: names the configuration as the source of a locked state, null otherwise.
+        /// </summary>
+        public string? TvCheckBoxToolTip => _isTvLocked ? ResourceManager.GetString("TvLockedToolTip") : null;
+
         public bool IsTvCheckboxChecked
             {
             get => _isTvCheckboxChecked;
@@ -128,6 +158,7 @@ namespace ScreenChecker.ViewModels.MeasurementPage
             get => _selectedDeviceConfiguration;
             set
                 {
+                string oldValue = _selectedDeviceConfiguration;
                 if (SetProperty(ref _selectedDeviceConfiguration, value))
                     {
                     OnPropertyChanged(nameof(SelectedDeviceConfigurationDisplayName));
@@ -135,6 +166,11 @@ namespace ScreenChecker.ViewModels.MeasurementPage
                     UpdateCommandsCanExecute();
                     UpdateSelectedConfigNodeHighlight();
                     _specPrimaries = null;
+                    if (!_isRevertingConfiguration)
+                        {
+                        _configurationBeforeSelection = oldValue;
+                        _awaitsSpecTvFlag = !string.IsNullOrEmpty(value);
+                        }
                     RequestSpecCheck();
                     }
                 }
@@ -987,9 +1023,14 @@ namespace ScreenChecker.ViewModels.MeasurementPage
 
                 case SpecCheckResult.Evaluated evaluated:
                     _specPrimaries ??= PrimaryReference.FromEvaluation(evaluated.Evaluation);
+                    if (_awaitsSpecTvFlag)
+                        {
+                        _awaitsSpecTvFlag = false;
+                        if (!ApplySpecTvFlag(evaluated.Evaluation.SpecIsTv)) break;
+                        }
                     evaluated.Device.ApplyAttemptChoices(evaluated.Evaluation);
                     ShowAttempts(evaluated.Evaluation);
-                    Spec.Show(evaluated.Evaluation, evaluated.MeasuredPoints, evaluated.TotalPoints);
+                    Spec.Show(evaluated.Evaluation, evaluated.Device.Measurements.Count, evaluated.TotalPoints);
                     break;
 
                 case SpecCheckResult.Unavailable unavailable:
@@ -997,6 +1038,68 @@ namespace ScreenChecker.ViewModels.MeasurementPage
                     Spec.ShowMessage(message);
                     if (unavailable.IsNew) _logService.Append(message, LogSeverity.Warning);
                     break;
+                }
+            }
+
+        /// <summary>
+        /// Takes the TV flag of the newly selected configuration: checks or clears the TV check box and locks it, or clears
+        /// and unlocks it when the configuration does not state the flag. A measured white point that the new state drops is
+        /// removed after the operator agrees; when the operator declines, the previous configuration is selected again.
+        /// </summary>
+        /// <param name="specIsTv">The flag of the specification, null when it does not state one.</param>
+        /// <returns>
+        /// False when the evaluation must not be shown: the selection was taken back, or the configuration states no flag, the
+        /// check box changed and the check requested by that change follows. A configuration that states the flag decided
+        /// the kind of the device in the evaluation itself, so it is shown as it is.
+        /// </returns>
+        private bool ApplySpecTvFlag(bool? specIsTv)
+            {
+            bool target = specIsTv ?? false;
+            bool dropsWhitePoint = !target && IsTvCheckboxChecked && _currentDevice?.Measurements.Any(m => m.Location == nameof(MeasurementLocation.WhiteColor)) == true;
+
+            if (dropsWhitePoint)
+                {
+                if (!_dialogService.ShowQuestion(ResourceManager.GetString("TvFlagClearsWhiteQuestion")!, $"{Warning}"))
+                    {
+                    _isRevertingConfiguration = true;
+                    try { SelectedDeviceConfiguration = _configurationBeforeSelection; }
+                    finally { _isRevertingConfiguration = false; }
+                    return false;
+                    }
+                RemoveWhitePoint();
+                }
+
+            bool isChanged = IsTvCheckboxChecked != target;
+            IsTvLocked = specIsTv.HasValue;
+            if (specIsTv.HasValue) ShowTvState(target);
+            else IsTvCheckboxChecked = target;
+            return specIsTv.HasValue || !isChanged;
+            }
+
+        /// <summary>
+        /// Puts the TV check box in a state the evaluation on screen already describes: the table of the results follows,
+        /// no new specification check is requested.
+        /// </summary>
+        /// <param name="isTv">The new state of the check box.</param>
+        private void ShowTvState(bool isTv)
+            {
+            if (!SetProperty(ref _isTvCheckboxChecked, isTv, nameof(IsTvCheckboxChecked))) return;
+            if (_currentDevice != null) _currentDevice.IsTV = isTv;
+            RefreshResults();
+            }
+
+        /// <summary>
+        /// Drops the measurement of the white point and its status of the buttons.
+        /// </summary>
+        private void RemoveWhitePoint()
+            {
+            _currentDevice?.Measurements.RemoveAll(m => m.Location == nameof(MeasurementLocation.WhiteColor));
+            if (_measurementStatusService.AllMeasurementButtonStatuses.FirstOrDefault(s => s.Location == nameof(MeasurementLocation.WhiteColor)) is { } status)
+                {
+                status.IsPassed = null;
+                status.MeasuredValuesString = "";
+                status.SpecRemark = SpecStatus.Pass;
+                status.SpecTooltip = "";
                 }
             }
 
@@ -1019,6 +1122,7 @@ namespace ScreenChecker.ViewModels.MeasurementPage
             OnPropertyChanged(nameof(DeviceStateText));
             OnPropertyChanged(nameof(DeviceActiveChannelStatusText));
             OnPropertyChanged(nameof(DeviceProbeSerialText));
+            OnPropertyChanged(nameof(TvCheckBoxToolTip));
             Spec.Refresh();
             RequestSpecCheck();
             RefreshResults();

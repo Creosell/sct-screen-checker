@@ -18,6 +18,18 @@ namespace ScreenChecker.UnitTests.ModelsTests
             ]}
             """;
 
+        [TestCase("\"spec_is_tv\": true,", true)]
+        [TestCase("\"spec_is_tv\": false,", false)]
+        [TestCase("\"spec_is_tv\": null,", null)]
+        [TestCase("\"spec_is_tv\": \"yes\",", null)]
+        [TestCase("", null)]
+        public void Parse_ReadsTheTvFlagOfTheSpecOrNullWhenItIsNotStated(string field, bool? expected)
+            {
+            var evaluation = SpecEvaluation.Parse(Json.Replace("{\"schema\": 1,", "{\"schema\": 1, " + field));
+
+            Assert.That(evaluation.SpecIsTv, Is.EqualTo(expected));
+            }
+
         [Test]
         public void Parse_ReadsVerdictCompletenessAndChecks()
             {

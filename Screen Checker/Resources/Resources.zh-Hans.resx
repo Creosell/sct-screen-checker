@@ -672,6 +672,14 @@
   <data name="SaveColLimit" xml:space="preserve">
     <value>限值</value>
   </data>
+  <data name="TvFlagClearsWhiteQuestion" xml:space="preserve">
+    <value>所选配置未将该设备标记为电视，因此不测量白点。白点的测量结果将被删除。
+
+是否继续？</value>
+  </data>
+  <data name="TvLockedToolTip" xml:space="preserve">
+    <value>电视标志由设备配置设定</value>
+  </data>
   <data name="CloseUnsavedQuestion" xml:space="preserve">
     <value>当前设备的测量结果尚未保存。
 

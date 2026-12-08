@@ -59,7 +59,6 @@ namespace ScreenChecker.Services
             device.IsTV = request.IsTv;
             string deviceJson = _fileService.SerializeDevice(device);
             int measuredPoints = device.Measurements.Count;
-            int totalPoints = _measurementStatusService.AllMeasurementButtonStatuses.Count - (device.IsTV ? 0 : 1);
 
             SpecEvaluationOutcome outcome;
             try
@@ -71,6 +70,9 @@ namespace ScreenChecker.Services
                 return;
                 }
             if (cts.IsCancellationRequested) return;
+
+            if (outcome.Evaluation?.SpecIsTv is bool specIsTv) device.IsTV = specIsTv;
+            int totalPoints = _measurementStatusService.AllMeasurementButtonStatuses.Count - (device.IsTV ? 0 : 1);
 
             RunOnUiThread(() =>
             {

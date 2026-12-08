@@ -453,7 +453,7 @@ for idx in [-2, -1, -2, -1, -2, -1]:
 a.close()
 ```
 
-Measured on 1 Dec 2026 (Debug build 1.5.1, generator 1.5.4 from source, `--evaluate-server`): 116-120 ms for all six switches; the generator of 26 Nov (1.5.2, no server mode, a process per check) gave 480-580 ms. Whether the server is used is also visible in the trace `logspp_*.log`: the `ISpecEvaluationService.EvaluateAsync` lines carry the time of the call, and the application asks twice per choice. The `Report Generator.exe` of a sandbox is a launcher, the code is in `apps
+Measured on 1 Dec 2026 (Debug build 1.5.1, generator 1.5.4 from source, `--evaluate-server`): 116-120 ms for all six switches; the generator of 26 Nov (1.5.2, no server mode, a process per check) gave 480-580 ms. Whether the server is used is also visible in the trace `logspp_*.log`: the `ISpecEvaluationService.EvaluateAsync` lines carry the time of the call (a call is two lines: the start and the `completed` one); a choice makes one request; a second one only when the configuration states no `IsTV` and the check box was checked (the box is cleared and the check is asked again with the flag of the box). The `Report Generator.exe` of a sandbox is a launcher, the code is in `apps
 eport_generator` (`main.py` of the generator repository is its `__main__.py`, `src` is `src`): the build copy command of section 1 does not refresh it, and `local_versions.json` may name a newer version than the files hold, so check `--evaluate-server` stays alive (`APP_VERSION` in `__main__.py`).
 
 **Language / theme / interface size live:** go to the settings page, open the combo box and pick; the whole interface changes at once; record `WINDOW` with `scale=0.5` to keep the GIF small.

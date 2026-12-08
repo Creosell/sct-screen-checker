@@ -82,6 +82,12 @@ namespace ScreenChecker.Models
         public IReadOnlyDictionary<string, SpecAttemptInfo> Attempts { get; init; } = new Dictionary<string, SpecAttemptInfo>();
 
         /// <summary>
+        /// Gets whether the specification says the device is a TV (true) or a monitor (false); null when the specification
+        /// does not state it or the generator is older than the field.
+        /// </summary>
+        public bool? SpecIsTv { get; init; }
+
+        /// <summary>
         /// Tells whether any check that uses the point (a metric of the point itself or a composite one such as the gamut)
         /// has a warning or a failure.
         /// </summary>
@@ -108,13 +114,18 @@ namespace ScreenChecker.Models
                     }
 
                 var checks = root.GetProperty("checks").EnumerateArray().Select(ParseCheck).ToList();
-                return new SpecEvaluation(ParseVerdict(root.GetProperty("device").GetString()), root.GetProperty("complete").GetBoolean(), checks) { Attempts = ParseAttempts(root) };
+                return new SpecEvaluation(ParseVerdict(root.GetProperty("device").GetString()), root.GetProperty("complete").GetBoolean(), checks) { Attempts = ParseAttempts(root), SpecIsTv = ParseSpecIsTv(root) };
                 }
             catch (Exception ex) when (ex is JsonException or KeyNotFoundException or InvalidOperationException)
                 {
                 throw new FormatException($"Unexpected evaluation result: {ex.Message}", ex);
                 }
             }
+
+        private static bool? ParseSpecIsTv(JsonElement root) =>
+            root.TryGetProperty("spec_is_tv", out var element) && element.ValueKind is JsonValueKind.True or JsonValueKind.False
+                ? element.GetBoolean()
+                : null;
 
         private static Dictionary<string, SpecAttemptInfo> ParseAttempts(JsonElement root)
             {
