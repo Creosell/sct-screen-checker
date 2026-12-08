@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [Unreleased]
+## [1.5.2] - 2026-12-08
 
 ### Added
 - The TV check box follows the device configuration: when the specification states `IsTV: true|false` (the Report Generator answers it as `spec_is_tv` of the evaluation), selecting the configuration checks or clears the box and locks it; a configuration without the key clears and unlocks it. When the new state drops a measured white point the operator is asked first (the point is deleted on yes, the previous configuration stays on no). The Report Generator evaluates by the flag of the configuration, so the choice makes one specification check; a configuration without the key is checked with the flag of the box, then the box is cleared and checked again. Needs the Report Generator that answers `spec_is_tv`, an older one leaves the box as it was
